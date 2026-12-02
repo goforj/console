@@ -43,38 +43,52 @@ go get github.com/goforj/console
 ```go
 package main
 
-import (
-	"io"
-	"os"
+import "github.com/goforj/console"
 
-	"github.com/goforj/console"
-)
-
-// main prints the same semantic messages used by a typical command lifecycle.
+// main shows the stages of a command with the default console.
 func main() {
-	run(os.Stdout, os.Stderr)
+	console.Action("Building application")
+	// - Building application
+	console.Infof("Environment: %s", "development")
+	// i Environment: development
+	console.Success("Application ready")
+	// + Application ready
 }
+```
 
-// run writes the example to injected streams so its documented output stays testable.
-func run(stdout, stderr io.Writer) {
-	// Pin the output style so the markers are the same in terminals and logs.
+The example shows plain output when redirected. The default console can use
+color and Unicode markers in an interactive terminal.
+
+### Use a consistent output style
+
+Create a separate console when the markers and color need to stay the same
+in a terminal and in logs.
+
+```go
+package main
+
+import "github.com/goforj/console"
+
+// main prints the same messages with a fixed output style.
+func main() {
+	// Keep the Unicode markers and disable ANSI color.
 	color := false
 	unicode := true
-	console.SetDefault(console.New(console.Config{
-		Stdout:         stdout,
-		Stderr:         stderr,
+	output := console.New(console.Config{
 		ColorEnabled:   &color,
 		UnicodeEnabled: &unicode,
-	}))
+	})
 
-	console.Action("Building application")
+	output.Action("Building application")
 	// · Building application
-	console.Infof("Environment: %s", "development")
+	output.Infof("Environment: %s", "development")
 	// · Environment: development
-	console.Success("Application ready")
+	output.Success("Application ready")
 	// ✔ Application ready
 }
 ```
+
+### Capture or style output
 
 Common operations are available both as package-level helpers and as methods on `*Console`. The examples lead with the concise package helpers, which use the process-wide default console. Libraries and applications that need isolated writers or independent runtime policy should construct an instance instead. Construction is the only naming exception: package helpers use `console.NewLoader` and `console.NewProgress`, while instances use `Loader` and `Progress`.
 
