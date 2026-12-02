@@ -166,11 +166,12 @@ func (c *Console) RenderTable(headers []string, rows [][]string, options ...Tabl
 	}
 	c.fitTableWidths(widths, configuration.compact)
 
-	borders := c.borders()
+	style := c.renderStyle(c.stdout)
+	borders := style.borders()
 	if configuration.compact {
-		return c.renderCompactTable(headers, rows, widths, borders, configuration.alignments)
+		return style.renderCompactTable(headers, rows, widths, borders, configuration.alignments)
 	}
-	return c.renderBorderedTable(headers, rows, widths, borders, configuration.alignments)
+	return style.renderBorderedTable(headers, rows, widths, borders, configuration.alignments)
 }
 
 // Table prints a table through the default console.
@@ -224,7 +225,7 @@ const (
 )
 
 // renderBorderedTable assembles the default framed presentation.
-func (c *Console) renderBorderedTable(
+func (r outputRender) renderBorderedTable(
 	headers []string,
 	rows [][]string,
 	widths []int,
@@ -241,25 +242,25 @@ func (c *Console) renderBorderedTable(
 			line.WriteString(strings.Repeat(borders.horizontal, width+2))
 		}
 		line.WriteString(right)
-		return c.Colorize(ColorGray, line.String())
+		return r.colorize(ColorGray, line.String())
 	}
 
 	lines := []string{borderLine(borders.topLeft, borders.topJoin, borders.topRight)}
 	if len(headers) > 0 {
-		lines = append(lines, c.renderTableRow(headers, widths, borders, alignments, true, false)...)
+		lines = append(lines, r.renderTableRow(headers, widths, borders, alignments, true, false)...)
 		if len(rows) > 0 {
 			lines = append(lines, borderLine(borders.middleLeft, borders.middleJoin, borders.middleRight))
 		}
 	}
 	for _, row := range rows {
-		lines = append(lines, c.renderTableRow(row, widths, borders, alignments, false, false)...)
+		lines = append(lines, r.renderTableRow(row, widths, borders, alignments, false, false)...)
 	}
 	lines = append(lines, borderLine(borders.bottomLeft, borders.bottomJoin, borders.bottomRight))
 	return strings.Join(lines, "\n")
 }
 
 // renderCompactTable assembles aligned columns without an outer or vertical frame.
-func (c *Console) renderCompactTable(
+func (r outputRender) renderCompactTable(
 	headers []string,
 	rows [][]string,
 	widths []int,
@@ -268,15 +269,15 @@ func (c *Console) renderCompactTable(
 ) string {
 	lines := make([]string, 0, len(rows)+2)
 	if len(headers) > 0 {
-		lines = append(lines, c.renderTableRow(headers, widths, borders, alignments, true, true)...)
+		lines = append(lines, r.renderTableRow(headers, widths, borders, alignments, true, true)...)
 		segments := make([]string, len(widths))
 		for column, width := range widths {
 			segments[column] = strings.Repeat(borders.horizontal, width)
 		}
-		lines = append(lines, c.Colorize(ColorGray, strings.Join(segments, "  ")))
+		lines = append(lines, r.colorize(ColorGray, strings.Join(segments, "  ")))
 	}
 	for _, row := range rows {
-		lines = append(lines, c.renderTableRow(row, widths, borders, alignments, false, true)...)
+		lines = append(lines, r.renderTableRow(row, widths, borders, alignments, false, true)...)
 	}
 	return strings.Join(lines, "\n")
 }
@@ -334,7 +335,7 @@ func tableWidth(widths []int, compact bool) int {
 }
 
 // renderTableRow normalizes ragged, multiline, and wrapped cells into equal-height physical rows.
-func (c *Console) renderTableRow(
+func (r outputRender) renderTableRow(
 	cells []string,
 	widths []int,
 	borders borderCharacters,
@@ -351,7 +352,7 @@ func (c *Console) renderTableRow(
 		}
 		cellLines[column] = strings.Split(Wrap(cell, width), "\n")
 		for index, line := range cellLines[column] {
-			cellLines[column][index] = c.truncate(line, width)
+			cellLines[column][index] = r.truncate(line, width)
 		}
 		height = max(height, len(cellLines[column]))
 	}
@@ -360,14 +361,14 @@ func (c *Console) renderTableRow(
 	for rowLine := 0; rowLine < height; rowLine++ {
 		var line strings.Builder
 		if !compact {
-			line.WriteString(c.Colorize(ColorGray, borders.vertical))
+			line.WriteString(r.colorize(ColorGray, borders.vertical))
 		}
 		for column, width := range widths {
 			if column > 0 {
 				if compact {
 					line.WriteString("  ")
 				} else {
-					line.WriteString(c.Colorize(ColorGray, borders.vertical))
+					line.WriteString(r.colorize(ColorGray, borders.vertical))
 				}
 			}
 			value := ""
@@ -379,7 +380,7 @@ func (c *Console) renderTableRow(
 				value = strings.TrimRight(value, " ")
 			}
 			if header {
-				value = c.Style(value, StyleBold)
+				value = r.styled(value, StyleBold)
 			}
 			if compact {
 				line.WriteString(value)
@@ -390,7 +391,7 @@ func (c *Console) renderTableRow(
 			}
 		}
 		if !compact {
-			line.WriteString(c.Colorize(ColorGray, borders.vertical))
+			line.WriteString(r.colorize(ColorGray, borders.vertical))
 		} else {
 			trimmed := strings.TrimRight(line.String(), " ")
 			line.Reset()

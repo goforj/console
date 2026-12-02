@@ -13,12 +13,10 @@ import (
 // Example: run a loader to completion
 //
 //	animations := false
-//	color := false
-//	unicode := true
 //	console.SetDefault(console.New(console.Config{
 //		AnimationsEnabled: &animations,
-//		ColorEnabled:      &color,
-//		UnicodeEnabled:    &unicode,
+//		Color: console.ColorNever,
+//		Characters: console.Unicode,
 //	}))
 //	var loader *console.Loader = console.NewLoader("Building application")
 //	if err := loader.Start(); err != nil {
@@ -86,12 +84,10 @@ func (c *Console) Loader(message string) *Loader {
 // Example:
 //
 //	animations := false
-//	color := false
-//	unicode := true
 //	console.SetDefault(console.New(console.Config{
 //		AnimationsEnabled: &animations,
-//		ColorEnabled:      &color,
-//		UnicodeEnabled:    &unicode,
+//		Color: console.ColorNever,
+//		Characters: console.Unicode,
 //	}))
 //	loader := console.NewLoader("Downloading modules")
 //	if err := loader.Start(); err != nil {
@@ -110,10 +106,9 @@ func NewLoader(message string) *Loader {
 // Example:
 //
 //	animations := false
-//	unicode := true
 //	console.SetDefault(console.New(console.Config{
 //		AnimationsEnabled: &animations,
-//		UnicodeEnabled:    &unicode,
+//		Characters: console.Unicode,
 //	}))
 //	loader := console.NewLoader("Building application")
 //	if err := loader.Start(); err != nil {
@@ -128,7 +123,7 @@ func (l *Loader) Start() error {
 		return nil
 	}
 
-	l.dynamic = l.console.shouldAnimate() && len(l.console.marks.SpinnerFrames) > 0
+	l.dynamic = l.console.shouldAnimate() && len(l.console.outputStyle.Load().marks.SpinnerFrames) > 0
 	if l.dynamic {
 		if err := l.console.acquireTransient(l); err != nil {
 			l.mu.Unlock()
@@ -158,10 +153,9 @@ func (l *Loader) Start() error {
 // Example:
 //
 //	animations := false
-//	unicode := true
 //	console.SetDefault(console.New(console.Config{
 //		AnimationsEnabled: &animations,
-//		UnicodeEnabled:    &unicode,
+//		Characters: console.Unicode,
 //	}))
 //	loader := console.NewLoader("Downloading modules")
 //	if err := loader.Start(); err != nil {
@@ -190,10 +184,9 @@ func (l *Loader) Update(message string) {
 // Example:
 //
 //	animations := false
-//	unicode := true
 //	console.SetDefault(console.New(console.Config{
 //		AnimationsEnabled: &animations,
-//		UnicodeEnabled:    &unicode,
+//		Characters: console.Unicode,
 //	}))
 //	loader := console.NewLoader("Checking configuration")
 //	if err := loader.Start(); err != nil {
@@ -211,10 +204,9 @@ func (l *Loader) Stop() {
 // Example:
 //
 //	animations := false
-//	unicode := true
 //	console.SetDefault(console.New(console.Config{
 //		AnimationsEnabled: &animations,
-//		UnicodeEnabled:    &unicode,
+//		Characters: console.Unicode,
 //	}))
 //	loader := console.NewLoader("Publishing release")
 //	if err := loader.Start(); err != nil {
@@ -233,10 +225,9 @@ func (l *Loader) Success(message string) {
 // Example:
 //
 //	animations := false
-//	unicode := true
 //	console.SetDefault(console.New(console.Config{
 //		AnimationsEnabled: &animations,
-//		UnicodeEnabled:    &unicode,
+//		Characters: console.Unicode,
 //	}))
 //	loader := console.NewLoader("Checking optional tools")
 //	if err := loader.Start(); err != nil {
@@ -255,10 +246,9 @@ func (l *Loader) Warn(message string) {
 // Example:
 //
 //	animations := false
-//	unicode := true
 //	console.SetDefault(console.New(console.Config{
 //		AnimationsEnabled: &animations,
-//		UnicodeEnabled:    &unicode,
+//		Characters: console.Unicode,
 //	}))
 //	loader := console.NewLoader("Uploading release")
 //	if err := loader.Start(); err != nil {
@@ -350,22 +340,26 @@ func (l *Loader) animate(stop <-chan struct{}, done chan<- struct{}) {
 func (l *Loader) renderTransient() string {
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	if l.state != loaderRunning || !l.dynamic || len(l.console.marks.SpinnerFrames) == 0 {
+	if l.state != loaderRunning || !l.dynamic {
 		return ""
 	}
-	frames := l.console.marks.SpinnerFrames
+	style := l.console.renderStyle(l.console.stdout)
+	frames := style.marks.SpinnerFrames
+	if len(frames) == 0 {
+		return ""
+	}
 	width := max(l.console.Width(), 1)
-	frame := l.console.truncate(singleLineLayoutText(frames[l.frame%len(frames)]), width)
+	frame := style.truncate(singleLineLayoutText(frames[l.frame%len(frames)]), width)
 	frameWidth := VisibleWidth(frame)
 	if frameWidth == 0 {
 		return clearTransientLine
 	}
-	value := l.console.Colorize(ColorGreen, frame)
+	value := style.colorize(ColorGreen, frame)
 	messageWidth := width - frameWidth - 1
 	if messageWidth < 1 {
 		return clearTransientLine + value
 	}
-	message := l.console.truncate(l.message, messageWidth)
+	message := style.truncate(l.message, messageWidth)
 	if message == "" {
 		return clearTransientLine + value
 	}

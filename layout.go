@@ -42,20 +42,21 @@ func (c *Console) Section(title string) {
 
 // RenderSection returns a visually distinct section heading without a trailing newline.
 func (c *Console) RenderSection(title string) string {
+	style := c.renderStyle(c.stdout)
 	title = singleLineLayoutText(title)
 	mark := "◇"
-	if !c.unicodeEnabled {
+	if !style.unicode {
 		mark = ">"
 	}
 	width := max(c.Width(), 1)
-	mark = c.truncate(mark, width)
+	mark = style.truncate(mark, width)
 	remaining := width - VisibleWidth(mark)
-	styledMark := c.Colorize(ColorCyan, mark)
+	styledMark := style.colorize(ColorCyan, mark)
 	if title == "" || remaining < 2 {
 		return styledMark
 	}
-	title = c.truncate(title, remaining-1)
-	return styledMark + " " + c.Style(title, ColorBoldWhite)
+	title = style.truncate(title, remaining-1)
+	return styledMark + " " + style.styled(title, ColorBoldWhite)
 }
 
 // Rule prints a horizontal rule, optionally interrupted by title.
@@ -66,20 +67,21 @@ func (c *Console) Rule(title string) {
 // RenderRule returns a horizontal rule without a trailing newline.
 // The optional title interrupts the rule when the configured width allows it.
 func (c *Console) RenderRule(title string) string {
+	style := c.renderStyle(c.stdout)
 	title = singleLineLayoutText(title)
 	character := "─"
-	if !c.unicodeEnabled {
+	if !style.unicode {
 		character = "-"
 	}
 	width := max(c.Width(), 1)
 	line := strings.Repeat(character, width)
 	if title != "" && width > 4 {
-		label := " " + c.truncate(title, width-4) + " "
+		label := " " + style.truncate(title, width-4) + " "
 		prefixWidth := min(2, max(width-VisibleWidth(label), 0))
 		remaining := max(width-prefixWidth-VisibleWidth(label), 0)
 		line = strings.Repeat(character, prefixWidth) + label + strings.Repeat(character, remaining)
 	}
-	return c.Colorize(ColorGray, line)
+	return style.colorize(ColorGray, line)
 }
 
 // KeyValues prints ordered and visibly aligned key/value entries.
@@ -93,6 +95,7 @@ func (c *Console) RenderKeyValues(entries ...KeyValue) string {
 	if len(entries) == 0 {
 		return ""
 	}
+	style := c.renderStyle(c.stdout)
 
 	keyWidth := 0
 	for _, entry := range entries {
@@ -108,16 +111,16 @@ func (c *Console) RenderKeyValues(entries ...KeyValue) string {
 
 	var output strings.Builder
 	for _, entry := range entries {
-		key := c.truncate(singleLineLayoutText(entry.Key), keyWidth)
+		key := style.truncate(singleLineLayoutText(entry.Key), keyWidth)
 		value := ExpandTabs(sanitizeLayoutText(fmt.Sprint(entry.Value), true))
 		valueLines := strings.Split(Wrap(value, valueWidth), "\n")
 		if len(valueLines) == 0 {
 			valueLines = []string{""}
 		}
 		for index, line := range valueLines {
-			valueLines[index] = c.truncate(line, valueWidth)
+			valueLines[index] = style.truncate(line, valueWidth)
 		}
-		output.WriteString(c.Colorize(ColorGray, PadRight(key, keyWidth)))
+		output.WriteString(style.colorize(ColorGray, PadRight(key, keyWidth)))
 		output.WriteString("  ")
 		output.WriteString(valueLines[0])
 		output.WriteByte('\n')
@@ -303,8 +306,9 @@ func (c *Console) renderList(items []string, numbered bool) string {
 	if len(items) == 0 {
 		return ""
 	}
+	style := c.renderStyle(c.stdout)
 
-	bullet := singleLineLayoutText(c.marks.Bullet)
+	bullet := singleLineLayoutText(style.marks.Bullet)
 	prefixWidth := VisibleWidth(bullet) + 1
 	if numbered {
 		prefixWidth = len(strconv.Itoa(len(items))) + 2
@@ -313,10 +317,10 @@ func (c *Console) renderList(items []string, numbered bool) string {
 
 	var output strings.Builder
 	for index, item := range items {
-		prefix := c.Colorize(ColorGray, bullet) + " "
+		prefix := style.colorize(ColorGray, bullet) + " "
 		if numbered {
 			number := strconv.Itoa(index+1) + "."
-			prefix = c.Colorize(ColorGray, strings.Repeat(" ", prefixWidth-1-VisibleWidth(number))+number) + " "
+			prefix = style.colorize(ColorGray, strings.Repeat(" ", prefixWidth-1-VisibleWidth(number))+number) + " "
 		}
 		item = ExpandTabs(sanitizeLayoutText(item, true))
 		lines := strings.Split(Wrap(item, contentWidth), "\n")
@@ -324,7 +328,7 @@ func (c *Console) renderList(items []string, numbered bool) string {
 			lines = []string{""}
 		}
 		for lineIndex, line := range lines {
-			lines[lineIndex] = c.truncate(line, contentWidth)
+			lines[lineIndex] = style.truncate(line, contentWidth)
 		}
 		output.WriteString(prefix)
 		output.WriteString(lines[0])

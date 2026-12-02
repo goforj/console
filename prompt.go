@@ -148,12 +148,11 @@ func (c *Console) ChooseIndex(prompt string, options []string, defaultIndex int)
 //
 //	var output bytes.Buffer
 //	interactive := true
-//	unicode := true
 //	console.SetDefault(console.New(console.Config{
 //		Stdin:              strings.NewReader("Ada\n"),
 //		Stdout:             &output,
 //		InteractiveEnabled: &interactive,
-//		UnicodeEnabled:     &unicode,
+//		Characters: console.Unicode,
 //	}))
 //	name, err := console.Ask("Name")
 //	fmt.Println(strings.TrimSpace(output.String()))
@@ -168,12 +167,11 @@ func Ask(prompt string) (string, error) { return Default().Ask(prompt) }
 //
 //	var output bytes.Buffer
 //	interactive := true
-//	unicode := true
 //	console.SetDefault(console.New(console.Config{
 //		Stdin:              strings.NewReader("\n"),
 //		Stdout:             &output,
 //		InteractiveEnabled: &interactive,
-//		UnicodeEnabled:     &unicode,
+//		Characters: console.Unicode,
 //	}))
 //	environment, err := console.AskDefault("Environment", "production")
 //	fmt.Println(strings.TrimSpace(output.String()))
@@ -190,11 +188,10 @@ func AskDefault(prompt, defaultValue string) (string, error) {
 //
 //	var output bytes.Buffer
 //	interactive := true
-//	unicode := true
 //	console.SetDefault(console.New(console.Config{
 //		Stdout:             &output,
 //		InteractiveEnabled: &interactive,
-//		UnicodeEnabled:     &unicode,
+//		Characters: console.Unicode,
 //		ReadSecret: func() (string, error) {
 //			return "token-value", nil
 //		},
@@ -214,12 +211,11 @@ func AskSecret(prompt string) (string, error) {
 //
 //	var output bytes.Buffer
 //	interactive := true
-//	unicode := true
 //	console.SetDefault(console.New(console.Config{
 //		Stdin:              strings.NewReader("yes\n"),
 //		Stdout:             &output,
 //		InteractiveEnabled: &interactive,
-//		UnicodeEnabled:     &unicode,
+//		Characters: console.Unicode,
 //	}))
 //	confirmed, err := console.Confirm("Deploy now", false)
 //	fmt.Println(strings.TrimSpace(output.String()))
@@ -236,12 +232,11 @@ func Confirm(prompt string, defaultValue bool) (bool, error) {
 //
 //	var output bytes.Buffer
 //	interactive := true
-//	unicode := true
 //	console.SetDefault(console.New(console.Config{
 //		Stdin:              strings.NewReader("2\n"),
 //		Stdout:             &output,
 //		InteractiveEnabled: &interactive,
-//		UnicodeEnabled:     &unicode,
+//		Characters: console.Unicode,
 //	}))
 //	channel, err := console.Choose("Release channel", []string{"stable", "beta"}, 0)
 //	fmt.Println(strings.TrimSpace(output.String()))
@@ -261,12 +256,11 @@ func Choose(prompt string, options []string, defaultIndex int) (string, error) {
 //
 //	var output bytes.Buffer
 //	interactive := true
-//	unicode := true
 //	console.SetDefault(console.New(console.Config{
 //		Stdin:              strings.NewReader("2\n"),
 //		Stdout:             &output,
 //		InteractiveEnabled: &interactive,
-//		UnicodeEnabled:     &unicode,
+//		Characters: console.Unicode,
 //	}))
 //	index, err := console.ChooseIndex("Release channel", []string{"stable", "beta"}, 0)
 //	fmt.Println(strings.TrimSpace(output.String()))
@@ -320,7 +314,8 @@ func (c *Console) promptLine(prompt string) (string, error) {
 
 // writePrompt renders one prompt without a newline because interactive terminals echo submitted input.
 func (c *Console) writePrompt(prompt string) error {
-	pointer := c.Colorize(ColorCyan, singleLineLayoutText(c.marks.Pointer))
+	style := c.renderStyle(c.stdout)
+	pointer := style.colorize(ColorCyan, singleLineLayoutText(style.marks.Pointer))
 	_, err := c.writeCoordinated(c.stdout, pointer+" "+singleLineLayoutText(prompt)+": ", true)
 	return err
 }

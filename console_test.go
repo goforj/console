@@ -159,10 +159,10 @@ func TestNewCopiesMutableConfiguration(t *testing.T) {
 	if got := console.loaderInterval; got != 17*time.Millisecond {
 		t.Fatalf("loaderInterval = %s, want %s", got, 17*time.Millisecond)
 	}
-	if got := console.marks.Action; got != "action" {
+	if got := console.outputStyle.Load().marks.Action; got != "action" {
 		t.Fatalf("marks.Action = %q after caller mutation, want %q", got, "action")
 	}
-	if got := console.marks.SpinnerFrames[0]; got != "one" {
+	if got := console.outputStyle.Load().marks.SpinnerFrames[0]; got != "one" {
 		t.Fatalf("marks.SpinnerFrames[0] = %q after caller mutation, want %q", got, "one")
 	}
 }
@@ -180,7 +180,7 @@ func TestNewSelectsFallbackRuntimeValues(t *testing.T) {
 	if console.SupportsUnicode() {
 		t.Fatal("SupportsUnicode() = true for TERM=dumb, want false")
 	}
-	if got := console.marks; !reflect.DeepEqual(got, ASCIIMarks()) {
+	if got := console.outputStyle.Load().marks; !reflect.DeepEqual(got, ASCIIMarks()) {
 		t.Fatalf("marks = %#v for TERM=dumb, want %#v", got, ASCIIMarks())
 	}
 	if got := console.loaderInterval; got != defaultLoaderInterval {

@@ -61,6 +61,7 @@ func TestConsoleMethodsHavePackageHelpers(t *testing.T) {
 		"RenderTree":         RenderTree,
 		"Rule":               Rule,
 		"Section":            Section,
+		"SetOutputStyle":     SetOutputStyle,
 		"StderrWriter":       StderrWriter,
 		"StripANSI":          StripANSI,
 		"StdoutWriter":       StdoutWriter,
