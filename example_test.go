@@ -23,13 +23,11 @@ func useExampleDefault(config console.Config) func() {
 // @readme messages
 func ExampleAction() {
 	// @readme:setup:start
-	color := false
-	unicode := true
 	defer useExampleDefault(console.Config{
-		Stdout:         os.Stdout,
-		Stderr:         os.Stdout,
-		ColorEnabled:   &color,
-		UnicodeEnabled: &unicode,
+		Stdout:     os.Stdout,
+		Stderr:     os.Stdout,
+		Color:      console.ColorNever,
+		Characters: console.Unicode,
 	})()
 	// @readme:setup:end
 
@@ -56,13 +54,11 @@ func ExampleAction() {
 // @readme output
 func ExamplePrintln() {
 	// @readme:setup:start
-	color := false
-	unicode := true
 	defer useExampleDefault(console.Config{
-		Stdout:         os.Stdout,
-		Stderr:         os.Stdout,
-		ColorEnabled:   &color,
-		UnicodeEnabled: &unicode,
+		Stdout:     os.Stdout,
+		Stderr:     os.Stdout,
+		Color:      console.ColorNever,
+		Characters: console.Unicode,
 	})()
 	// @readme:setup:end
 
@@ -84,11 +80,9 @@ func ExamplePrintln() {
 // @readme styling
 func ExampleStyle() {
 	// @readme:setup:start
-	color := false
-	unicode := true
 	defer useExampleDefault(console.Config{
-		ColorEnabled:   &color,
-		UnicodeEnabled: &unicode,
+		Color:      console.ColorNever,
+		Characters: console.Unicode,
 	})()
 	// @readme:setup:end
 
@@ -107,12 +101,10 @@ func ExampleStyle() {
 // @readme summaries
 func ExampleSection() {
 	// @readme:setup:start
-	color := false
-	unicode := true
 	defer useExampleDefault(console.Config{
-		ColorEnabled:   &color,
-		UnicodeEnabled: &unicode,
-		Width:          24,
+		Color:      console.ColorNever,
+		Characters: console.Unicode,
+		Width:      24,
 	})()
 	// @readme:setup:end
 
@@ -139,12 +131,10 @@ func ExampleSection() {
 // @readme lists
 func ExampleList() {
 	// @readme:setup:start
-	color := false
-	unicode := true
 	defer useExampleDefault(console.Config{
-		Stdout:         os.Stdout,
-		ColorEnabled:   &color,
-		UnicodeEnabled: &unicode,
+		Stdout:     os.Stdout,
+		Color:      console.ColorNever,
+		Characters: console.Unicode,
 	})()
 	// @readme:setup:end
 
@@ -169,12 +159,10 @@ func ExampleList() {
 // @readme trees
 func ExampleTree() {
 	// @readme:setup:start
-	color := false
-	unicode := true
 	defer useExampleDefault(console.Config{
-		Stdout:         os.Stdout,
-		ColorEnabled:   &color,
-		UnicodeEnabled: &unicode,
+		Stdout:     os.Stdout,
+		Color:      console.ColorNever,
+		Characters: console.Unicode,
 	})()
 	// @readme:setup:end
 
@@ -202,12 +190,10 @@ func ExampleTree() {
 // @readme boxes
 func ExampleBox() {
 	// @readme:setup:start
-	color := false
-	unicode := true
 	defer useExampleDefault(console.Config{
-		Stdout:         os.Stdout,
-		ColorEnabled:   &color,
-		UnicodeEnabled: &unicode,
+		Stdout:     os.Stdout,
+		Color:      console.ColorNever,
+		Characters: console.Unicode,
 	})()
 	// @readme:setup:end
 
@@ -231,12 +217,10 @@ func ExampleBox() {
 // @readme tables
 func ExampleTable() {
 	// @readme:setup:start
-	color := false
-	unicode := true
 	defer useExampleDefault(console.Config{
-		Stdout:         os.Stdout,
-		ColorEnabled:   &color,
-		UnicodeEnabled: &unicode,
+		Stdout:     os.Stdout,
+		Color:      console.ColorNever,
+		Characters: console.Unicode,
 	})()
 	// @readme:setup:end
 
@@ -265,12 +249,10 @@ func ExampleTable() {
 // @readme table-options
 func ExampleTable_options() {
 	// @readme:setup:start
-	color := false
-	unicode := true
 	defer useExampleDefault(console.Config{
-		Stdout:         os.Stdout,
-		ColorEnabled:   &color,
-		UnicodeEnabled: &unicode,
+		Stdout:     os.Stdout,
+		Color:      console.ColorNever,
+		Characters: console.Unicode,
 	})()
 	// @readme:setup:end
 
@@ -300,12 +282,10 @@ func ExampleTable_options() {
 // @readme table-ascii
 func ExampleTable_ascii() {
 	// @readme:setup:start
-	color := false
-	unicode := false
 	defer useExampleDefault(console.Config{
-		Stdout:         os.Stdout,
-		ColorEnabled:   &color,
-		UnicodeEnabled: &unicode,
+		Stdout:     os.Stdout,
+		Color:      console.ColorNever,
+		Characters: console.ASCII,
 	})()
 	// @readme:setup:end
 
@@ -337,14 +317,12 @@ func ExampleTable_ascii() {
 // @readme loader
 func ExampleNewLoader() {
 	// @readme:setup:start
-	color := false
 	animations := false
-	unicode := true
 	defer useExampleDefault(console.Config{
 		Stdout:            os.Stdout,
 		Stderr:            os.Stdout,
-		ColorEnabled:      &color,
-		UnicodeEnabled:    &unicode,
+		Color:             console.ColorNever,
+		Characters:        console.Unicode,
 		AnimationsEnabled: &animations,
 	})()
 	// @readme:setup:end
@@ -381,13 +359,11 @@ func ExampleNewLoader() {
 // @readme progress
 func ExampleNewProgress() {
 	// @readme:setup:start
-	color := false
 	animations := false
-	unicode := true
 	defer useExampleDefault(console.Config{
 		Stdout:            os.Stdout,
-		ColorEnabled:      &color,
-		UnicodeEnabled:    &unicode,
+		Color:             console.ColorNever,
+		Characters:        console.Unicode,
 		AnimationsEnabled: &animations,
 	})()
 	// @readme:setup:end
@@ -415,8 +391,6 @@ func ExampleNewProgress() {
 func ExampleAsk() {
 	var output bytes.Buffer
 	interactive := true
-	color := false
-	unicode := true
 	// @readme:setup:start
 	previous := console.Default()
 	defer console.SetDefault(previous)
@@ -425,8 +399,8 @@ func ExampleAsk() {
 		Stdin:              strings.NewReader("Ada\n\nyes\n"),
 		Stdout:             &output,
 		InteractiveEnabled: &interactive,
-		ColorEnabled:       &color,
-		UnicodeEnabled:     &unicode,
+		Color:              console.ColorNever,
+		Characters:         console.Unicode,
 	}))
 
 	name, _ := console.Ask("Name")
@@ -456,8 +430,6 @@ func ExampleAsk() {
 func ExampleChoose() {
 	var output bytes.Buffer
 	interactive := true
-	color := false
-	unicode := true
 	// @readme:setup:start
 	previous := console.Default()
 	defer console.SetDefault(previous)
@@ -466,8 +438,8 @@ func ExampleChoose() {
 		Stdin:              strings.NewReader("2"),
 		Stdout:             &output,
 		InteractiveEnabled: &interactive,
-		ColorEnabled:       &color,
-		UnicodeEnabled:     &unicode,
+		Color:              console.ColorNever,
+		Characters:         console.Unicode,
 		ReadSecret: func() (string, error) {
 			return "token-value", nil
 		},
@@ -532,14 +504,12 @@ func ExampleStripANSI() {
 // @readme deployment-recipe
 func Example_deploymentRecipe() {
 	// @readme:setup:start
-	color := false
 	animations := false
-	unicode := true
 	defer useExampleDefault(console.Config{
 		Stdout:            os.Stdout,
 		Stderr:            os.Stdout,
-		ColorEnabled:      &color,
-		UnicodeEnabled:    &unicode,
+		Color:             console.ColorNever,
+		Characters:        console.Unicode,
 		AnimationsEnabled: &animations,
 	})()
 	// @readme:setup:end
@@ -597,13 +567,11 @@ func Example_deploymentRecipe() {
 // @readme validation-recipe
 func Example_validationRecipe() {
 	// @readme:setup:start
-	color := false
-	unicode := true
 	defer useExampleDefault(console.Config{
-		Stdout:         os.Stdout,
-		Stderr:         os.Stdout,
-		ColorEnabled:   &color,
-		UnicodeEnabled: &unicode,
+		Stdout:     os.Stdout,
+		Stderr:     os.Stdout,
+		Color:      console.ColorNever,
+		Characters: console.Unicode,
 	})()
 	// @readme:setup:end
 
@@ -642,17 +610,15 @@ func Example_validationRecipe() {
 func Example_ciRecipe() {
 	var machineOutput bytes.Buffer
 	var statusOutput bytes.Buffer
-	color := false
-	unicode := false
 	// @readme:setup:start
 	previous := console.Default()
 	defer console.SetDefault(previous)
 	// @readme:setup:end
 	console.SetDefault(console.New(console.Config{
-		Stdout:         &machineOutput,
-		Stderr:         &statusOutput,
-		ColorEnabled:   &color,
-		UnicodeEnabled: &unicode,
+		Stdout:     &machineOutput,
+		Stderr:     &statusOutput,
+		Color:      console.ColorNever,
+		Characters: console.ASCII,
 	}))
 
 	fmt.Fprintln(console.StdoutWriter(), `{"artifact":"app.tar.gz","status":"ready"}`)
@@ -678,12 +644,10 @@ func Example_ciRecipe() {
 // @readme instance
 func ExampleNew() {
 	var output bytes.Buffer
-	color := false
-	unicode := false
 	commandConsole := console.New(console.Config{
-		Stdout:         &output,
-		ColorEnabled:   &color,
-		UnicodeEnabled: &unicode,
+		Stdout:     &output,
+		Color:      console.ColorNever,
+		Characters: console.ASCII,
 	})
 
 	commandConsole.Success("Isolated output")

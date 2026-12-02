@@ -19,12 +19,10 @@ var errInvalidProgressTotal = errors.New("console: progress total must be greate
 // Example: track determinate work to completion
 //
 //	animations := false
-//	color := false
-//	unicode := true
 //	console.SetDefault(console.New(console.Config{
 //		AnimationsEnabled: &animations,
-//		ColorEnabled:      &color,
-//		UnicodeEnabled:    &unicode,
+//		Color: console.ColorNever,
+//		Characters: console.Unicode,
 //	}))
 //	var progress *console.Progress = console.NewProgress(2, "Deploying services")
 //	if err := progress.Start(); err != nil {
@@ -71,12 +69,10 @@ func (c *Console) Progress(total int, message string) *Progress {
 // Example:
 //
 //	animations := false
-//	color := false
-//	unicode := true
 //	console.SetDefault(console.New(console.Config{
 //		AnimationsEnabled: &animations,
-//		ColorEnabled:      &color,
-//		UnicodeEnabled:    &unicode,
+//		Color: console.ColorNever,
+//		Characters: console.Unicode,
 //	}))
 //	progress := console.NewProgress(2, "Deploying services")
 //	if err := progress.Start(); err != nil {
@@ -96,10 +92,9 @@ func NewProgress(total int, message string) *Progress {
 // Example:
 //
 //	animations := false
-//	unicode := true
 //	console.SetDefault(console.New(console.Config{
 //		AnimationsEnabled: &animations,
-//		UnicodeEnabled:    &unicode,
+//		Characters: console.Unicode,
 //	}))
 //	progress := console.NewProgress(3, "Running checks")
 //	if err := progress.Start(); err != nil {
@@ -146,10 +141,9 @@ func (p *Progress) Start() error {
 // Example:
 //
 //	animations := false
-//	unicode := true
 //	console.SetDefault(console.New(console.Config{
 //		AnimationsEnabled: &animations,
-//		UnicodeEnabled:    &unicode,
+//		Characters: console.Unicode,
 //	}))
 //	progress := console.NewProgress(100, "Uploading release")
 //	if err := progress.Start(); err != nil {
@@ -184,10 +178,9 @@ func (p *Progress) Set(current int) {
 // Example:
 //
 //	animations := false
-//	unicode := true
 //	console.SetDefault(console.New(console.Config{
 //		AnimationsEnabled: &animations,
-//		UnicodeEnabled:    &unicode,
+//		Characters: console.Unicode,
 //	}))
 //	progress := console.NewProgress(2, "Deploying services")
 //	if err := progress.Start(); err != nil {
@@ -235,10 +228,9 @@ func (p *Progress) Add(delta int) {
 // Example:
 //
 //	animations := false
-//	unicode := true
 //	console.SetDefault(console.New(console.Config{
 //		AnimationsEnabled: &animations,
-//		UnicodeEnabled:    &unicode,
+//		Characters: console.Unicode,
 //	}))
 //	progress := console.NewProgress(2, "Deploying API")
 //	if err := progress.Start(); err != nil {
@@ -275,10 +267,9 @@ func (p *Progress) Step(current int, message string) {
 // Example:
 //
 //	animations := false
-//	unicode := true
 //	console.SetDefault(console.New(console.Config{
 //		AnimationsEnabled: &animations,
-//		UnicodeEnabled:    &unicode,
+//		Characters: console.Unicode,
 //	}))
 //	progress := console.NewProgress(2, "Deploying API")
 //	if err := progress.Start(); err != nil {
@@ -308,10 +299,9 @@ func (p *Progress) Update(message string) {
 // Example:
 //
 //	animations := false
-//	unicode := true
 //	console.SetDefault(console.New(console.Config{
 //		AnimationsEnabled: &animations,
-//		UnicodeEnabled:    &unicode,
+//		Characters: console.Unicode,
 //	}))
 //	progress := console.NewProgress(1, "Packaging release")
 //	if err := progress.Start(); err != nil {
@@ -330,10 +320,9 @@ func (p *Progress) Complete(message string) {
 // Example:
 //
 //	animations := false
-//	unicode := true
 //	console.SetDefault(console.New(console.Config{
 //		AnimationsEnabled: &animations,
-//		UnicodeEnabled:    &unicode,
+//		Characters: console.Unicode,
 //	}))
 //	progress := console.NewProgress(1, "Publishing release")
 //	if err := progress.Start(); err != nil {
@@ -351,10 +340,9 @@ func (p *Progress) Fail(message string) {
 // Example:
 //
 //	animations := false
-//	unicode := true
 //	console.SetDefault(console.New(console.Config{
 //		AnimationsEnabled: &animations,
-//		UnicodeEnabled:    &unicode,
+//		Characters: console.Unicode,
 //	}))
 //	progress := console.NewProgress(1, "Checking release")
 //	if err := progress.Start(); err != nil {
@@ -431,25 +419,26 @@ func (p *Progress) renderTransient() string {
 
 // renderLine builds one width-bounded progress line with a compact fallback for narrow terminals.
 func (p *Progress) renderLine(message string, current, total int) string {
+	style := p.console.renderStyle(p.console.stdout)
 	width := max(p.console.Width(), 1)
 	percent := progressPercent(current, total)
 	percentText := fmt.Sprintf("%3d%%", percent)
 	if width < 24 {
 		percentText = strings.TrimSpace(percentText)
 		if message == "" {
-			return p.console.truncate(percentText, width)
+			return style.truncate(percentText, width)
 		}
 		messageWidth := width - VisibleWidth(percentText) - 1
 		if messageWidth < 1 {
-			return p.console.truncate(percentText, width)
+			return style.truncate(percentText, width)
 		}
-		return p.console.truncate(message, messageWidth) + " " + percentText
+		return style.truncate(message, messageWidth) + " " + percentText
 	}
 
 	overhead := VisibleWidth(percentText) + 4
 	available := max(width-overhead, 8)
 	messageWidth := min(VisibleWidth(message), max(available-8, 0))
-	message = p.console.truncate(message, messageWidth)
+	message = style.truncate(message, messageWidth)
 	barWidth := min(24, available-messageWidth)
 	if barWidth < 8 {
 		barWidth = 8
@@ -457,11 +446,11 @@ func (p *Progress) renderLine(message string, current, total int) string {
 
 	filledWidth := percent * barWidth / 100
 	filled, empty := "█", "░"
-	if !p.console.unicodeEnabled {
+	if !style.unicode {
 		filled, empty = "=", "-"
 	}
-	bar := p.console.Colorize(ColorGreen, strings.Repeat(filled, filledWidth)) +
-		p.console.Colorize(ColorGray, strings.Repeat(empty, barWidth-filledWidth))
+	bar := style.colorize(ColorGreen, strings.Repeat(filled, filledWidth)) +
+		style.colorize(ColorGray, strings.Repeat(empty, barWidth-filledWidth))
 	value := "[" + bar + "] " + percentText
 	if message != "" {
 		value = message + " " + value

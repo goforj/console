@@ -333,9 +333,11 @@ func TestProgressRenderingStaysWithinConfiguredWidth(t *testing.T) {
 
 	for _, unicodeEnabled := range []bool{false, true} {
 		for width := 1; width <= 96; width++ {
-			console, _, _, _ := newLoaderTestConsole(true)
-			console.unicodeEnabled = unicodeEnabled
-			console.width = width
+			characters := ASCII
+			if unicodeEnabled {
+				characters = Unicode
+			}
+			console := New(Config{Color: ColorNever, Characters: characters, Width: width})
 			progress := console.Progress(100, "download long-lived artifacts")
 			for _, current := range []int{0, 1, 50, 99, 100} {
 				rendered := progress.renderLine(progress.message, current, progress.total)
