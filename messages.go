@@ -503,8 +503,7 @@ func Debugf(format string, arguments ...any) { Default().Debugf(format, argument
 //
 // Example: compose text styles
 //
-//	color := true
-//	console.SetDefault(console.New(console.Config{ColorEnabled: &color}))
+//	console.SetDefault(console.New(console.Config{Color: console.ColorAlways}))
 //	fmt.Printf("%q\n", console.Style("ready", console.StyleBold, console.ColorGreen))
 //	// "\x1b[1m\x1b[32mready\x1b[0m"
 func Style(value string, styles ...string) string { return Default().Style(value, styles...) }
@@ -513,8 +512,7 @@ func Style(value string, styles ...string) string { return Default().Style(value
 //
 // Example: color text
 //
-//	color := true
-//	console.SetDefault(console.New(console.Config{ColorEnabled: &color}))
+//	console.SetDefault(console.New(console.Config{Color: console.ColorAlways}))
 //	fmt.Printf("%q\n", console.Colorize(console.ColorCyan, "connected"))
 //	// "\x1b[36mconnected\x1b[0m"
 func Colorize(color, value string) string { return Default().Colorize(color, value) }

@@ -13,12 +13,10 @@ import (
 // Example: run a loader to completion
 //
 //	animations := false
-//	color := false
-//	unicode := true
 //	console.SetDefault(console.New(console.Config{
 //		AnimationsEnabled: &animations,
-//		ColorEnabled:      &color,
-//		UnicodeEnabled:    &unicode,
+//		Color: console.ColorNever,
+//		Unicode: console.UnicodeAlways,
 //	}))
 //	var loader *console.Loader = console.NewLoader("Building application")
 //	if err := loader.Start(); err != nil {
@@ -86,12 +84,10 @@ func (c *Console) Loader(message string) *Loader {
 // Example:
 //
 //	animations := false
-//	color := false
-//	unicode := true
 //	console.SetDefault(console.New(console.Config{
 //		AnimationsEnabled: &animations,
-//		ColorEnabled:      &color,
-//		UnicodeEnabled:    &unicode,
+//		Color: console.ColorNever,
+//		Unicode: console.UnicodeAlways,
 //	}))
 //	loader := console.NewLoader("Downloading modules")
 //	if err := loader.Start(); err != nil {
@@ -110,10 +106,9 @@ func NewLoader(message string) *Loader {
 // Example:
 //
 //	animations := false
-//	unicode := true
 //	console.SetDefault(console.New(console.Config{
 //		AnimationsEnabled: &animations,
-//		UnicodeEnabled:    &unicode,
+//		Unicode: console.UnicodeAlways,
 //	}))
 //	loader := console.NewLoader("Building application")
 //	if err := loader.Start(); err != nil {
@@ -158,10 +153,9 @@ func (l *Loader) Start() error {
 // Example:
 //
 //	animations := false
-//	unicode := true
 //	console.SetDefault(console.New(console.Config{
 //		AnimationsEnabled: &animations,
-//		UnicodeEnabled:    &unicode,
+//		Unicode: console.UnicodeAlways,
 //	}))
 //	loader := console.NewLoader("Downloading modules")
 //	if err := loader.Start(); err != nil {
@@ -190,10 +184,9 @@ func (l *Loader) Update(message string) {
 // Example:
 //
 //	animations := false
-//	unicode := true
 //	console.SetDefault(console.New(console.Config{
 //		AnimationsEnabled: &animations,
-//		UnicodeEnabled:    &unicode,
+//		Unicode: console.UnicodeAlways,
 //	}))
 //	loader := console.NewLoader("Checking configuration")
 //	if err := loader.Start(); err != nil {
@@ -211,10 +204,9 @@ func (l *Loader) Stop() {
 // Example:
 //
 //	animations := false
-//	unicode := true
 //	console.SetDefault(console.New(console.Config{
 //		AnimationsEnabled: &animations,
-//		UnicodeEnabled:    &unicode,
+//		Unicode: console.UnicodeAlways,
 //	}))
 //	loader := console.NewLoader("Publishing release")
 //	if err := loader.Start(); err != nil {
@@ -233,10 +225,9 @@ func (l *Loader) Success(message string) {
 // Example:
 //
 //	animations := false
-//	unicode := true
 //	console.SetDefault(console.New(console.Config{
 //		AnimationsEnabled: &animations,
-//		UnicodeEnabled:    &unicode,
+//		Unicode: console.UnicodeAlways,
 //	}))
 //	loader := console.NewLoader("Checking optional tools")
 //	if err := loader.Start(); err != nil {
@@ -255,10 +246,9 @@ func (l *Loader) Warn(message string) {
 // Example:
 //
 //	animations := false
-//	unicode := true
 //	console.SetDefault(console.New(console.Config{
 //		AnimationsEnabled: &animations,
-//		UnicodeEnabled:    &unicode,
+//		Unicode: console.UnicodeAlways,
 //	}))
 //	loader := console.NewLoader("Uploading release")
 //	if err := loader.Start(); err != nil {

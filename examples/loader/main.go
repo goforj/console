@@ -15,14 +15,12 @@ func main() {
 
 // run writes the loader lifecycle to injected streams so its durable output is testable.
 func run(stdout, stderr io.Writer) {
-	color := false
 	animations := false
-	unicode := true
 	console.SetDefault(console.New(console.Config{
 		Stdout:            stdout,
 		Stderr:            stderr,
-		ColorEnabled:      &color,
-		UnicodeEnabled:    &unicode,
+		Color:             console.ColorNever,
+		Unicode:           console.UnicodeAlways,
 		AnimationsEnabled: &animations,
 	}))
 

@@ -15,12 +15,10 @@ func main() {
 
 // run writes the table examples to an injected stream for deterministic verification.
 func run(stdout io.Writer) {
-	color := false
-	unicode := true
 	console.SetDefault(console.New(console.Config{
-		Stdout:         stdout,
-		ColorEnabled:   &color,
-		UnicodeEnabled: &unicode,
+		Stdout:  stdout,
+		Color:   console.ColorNever,
+		Unicode: console.UnicodeAlways,
 	}))
 
 	console.Table(
@@ -47,11 +45,10 @@ func run(stdout io.Writer) {
 	// packages
 	// test            3
 
-	ascii := false
 	console.SetDefault(console.New(console.Config{
-		Stdout:         stdout,
-		ColorEnabled:   &color,
-		UnicodeEnabled: &ascii,
+		Stdout:  stdout,
+		Color:   console.ColorNever,
+		Unicode: console.UnicodeNever,
 	}))
 	console.Table(
 		[]string{"Status", "Count"},

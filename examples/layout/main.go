@@ -15,13 +15,11 @@ func main() {
 
 // run writes the layout example to an injected stream for deterministic verification.
 func run(stdout io.Writer) {
-	color := false
-	unicode := true
 	console.SetDefault(console.New(console.Config{
-		Stdout:         stdout,
-		ColorEnabled:   &color,
-		UnicodeEnabled: &unicode,
-		Width:          48,
+		Stdout:  stdout,
+		Color:   console.ColorNever,
+		Unicode: console.UnicodeAlways,
+		Width:   48,
 	}))
 
 	console.Section("Deployment")

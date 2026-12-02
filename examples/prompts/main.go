@@ -20,14 +20,12 @@ func main() {
 func run(stdout io.Writer) {
 	var output bytes.Buffer
 	interactive := true
-	color := false
-	unicode := true
 	console.SetDefault(console.New(console.Config{
 		Stdin:              strings.NewReader("Ada\n\nyes\n"),
 		Stdout:             &output,
 		InteractiveEnabled: &interactive,
-		ColorEnabled:       &color,
-		UnicodeEnabled:     &unicode,
+		Color:              console.ColorNever,
+		Unicode:            console.UnicodeAlways,
 	}))
 
 	name, _ := console.Ask("Name")

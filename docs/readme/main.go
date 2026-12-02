@@ -64,7 +64,8 @@ var apiGroupManifest = []apiGroupDefinition{
 		"Ask", "AskDefault", "AskSecret", "Choose", "ChooseIndex", "Confirm", "ErrNonInteractive",
 	}},
 	{name: "Runtime", symbols: []string{
-		"ASCIIMarks", "Config", "Console", "Default", "DefaultMarks", "Marks", "New", "SetDefault",
+		"ASCIIMarks", "ColorAlways", "ColorAuto", "ColorMode", "ColorNever", "Config", "Console",
+		"Default", "DefaultMarks", "Marks", "New", "SetDefault", "UnicodeAlways", "UnicodeAuto", "UnicodeMode", "UnicodeNever",
 	}},
 	{name: "Styling", symbols: []string{
 		"ColorBlack", "ColorBlue", "ColorBoldGreen", "ColorBoldWhite", "ColorCyan", "ColorGray",
@@ -923,6 +924,14 @@ func planAPIExamples(symbols []apiSymbol) (apiExamplePlan, error) {
 
 // apiExampleTargetIdentity applies the global-first README policy without hiding instance API entries.
 func apiExampleTargetIdentity(symbol apiSymbol, symbols map[string]apiSymbol) string {
+	if symbol.receiver == "" {
+		switch symbol.name {
+		case "ColorAuto", "ColorAlways", "ColorNever":
+			return "ColorMode"
+		case "UnicodeAuto", "UnicodeAlways", "UnicodeNever":
+			return "UnicodeMode"
+		}
+	}
 	if symbol.receiver != "Console" {
 		return symbol.identity()
 	}
@@ -1042,11 +1051,11 @@ func renderAPI(symbols []apiSymbol, plan apiExamplePlan) string {
 
 		packageAPI := strings.Join(packageLinks, " · ")
 		if packageAPI == "" {
-			packageAPI = "—"
+			packageAPI = "-"
 		}
 		methodAPI := strings.Join(methodLinks, " · ")
 		if methodAPI == "" {
-			methodAPI = "—"
+			methodAPI = "-"
 		}
 		fmt.Fprintf(&output, "| %s | %s | %s |\n", ordered[start].group, packageAPI, methodAPI)
 		start = end

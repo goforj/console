@@ -15,14 +15,12 @@ func main() {
 
 // run writes a deterministic deployment lifecycle to injected streams.
 func run(stdout, stderr io.Writer) {
-	color := false
 	animations := false
-	unicode := true
 	console.SetDefault(console.New(console.Config{
 		Stdout:            stdout,
 		Stderr:            stderr,
-		ColorEnabled:      &color,
-		UnicodeEnabled:    &unicode,
+		Color:             console.ColorNever,
+		Unicode:           console.UnicodeAlways,
 		AnimationsEnabled: &animations,
 	}))
 

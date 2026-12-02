@@ -20,6 +20,42 @@ const (
 	defaultLoaderInterval = 80 * time.Millisecond
 )
 
+// ColorMode controls how a Console decides whether to emit ANSI styling.
+//
+// Example:
+//
+//	output := console.New(console.Config{Color: console.ColorNever})
+//	fmt.Println(output.SupportsColor())
+//	// false
+type ColorMode uint8
+
+const (
+	// ColorAuto uses ColorEnabled if set, then falls back to environment and terminal detection.
+	ColorAuto ColorMode = iota
+	// ColorAlways enables ANSI styling even when output is redirected.
+	ColorAlways
+	// ColorNever disables ANSI styling.
+	ColorNever
+)
+
+// UnicodeMode controls whether a Console uses Unicode presentation characters.
+//
+// Example:
+//
+//	output := console.New(console.Config{Unicode: console.UnicodeAlways})
+//	fmt.Println(output.SupportsUnicode())
+//	// true
+type UnicodeMode uint8
+
+const (
+	// UnicodeAuto uses UnicodeEnabled if set, then falls back to environment detection.
+	UnicodeAuto UnicodeMode = iota
+	// UnicodeAlways uses Unicode presentation characters.
+	UnicodeAlways
+	// UnicodeNever uses ASCII presentation characters.
+	UnicodeNever
+)
+
 // Config configures a Console instance.
 //
 // Every field is optional. Nil functions and writers use their operating-system
@@ -39,13 +75,21 @@ type Config struct {
 	// Stderr receives errors and fatal messages.
 	Stderr io.Writer
 
-	// ColorEnabled forces ANSI styling on or off. Nil enables environment and terminal detection.
+	// Color selects ANSI styling policy. Explicit modes take priority over ColorEnabled.
+	Color ColorMode
+	// ColorEnabled overrides detection when Color is ColorAuto.
+	//
+	// Deprecated: Use Color with ColorAlways or ColorNever.
 	ColorEnabled *bool
 	// DebugEnabled forces debug messages on or off. Nil reads the supported debug environment variables.
 	DebugEnabled *bool
 	// InteractiveEnabled overrides terminal detection for prompt-oriented callers.
 	InteractiveEnabled *bool
-	// UnicodeEnabled selects Unicode or ASCII presentation characters. Nil enables conservative environment detection.
+	// Unicode selects presentation characters. Explicit modes take priority over UnicodeEnabled.
+	Unicode UnicodeMode
+	// UnicodeEnabled overrides detection when Unicode is UnicodeAuto.
+	//
+	// Deprecated: Use Unicode with UnicodeAlways or UnicodeNever.
 	UnicodeEnabled *bool
 	// AnimationsEnabled permits or disables transient loader and progress output. Even when true, stdout must be a terminal.
 	AnimationsEnabled *bool
@@ -195,16 +239,15 @@ var defaultState = struct {
 }{console: New(Config{})}
 
 // New creates an isolated console with optional runtime overrides.
+// New panics if Color or Unicode has an unknown mode.
 //
 // Example:
 //
 //	var output bytes.Buffer
-//	color := false
-//	unicode := true
 //	commandConsole := console.New(console.Config{
-//		Stdout:         &output,
-//		ColorEnabled:   &color,
-//		UnicodeEnabled: &unicode,
+//		Stdout:  &output,
+//		Color:   console.ColorNever,
+//		Unicode: console.UnicodeAlways,
 //	})
 //	commandConsole.Success("ready")
 //	fmt.Print(output.String())
@@ -250,7 +293,7 @@ func New(config Config) *Console {
 		}
 	}
 
-	unicodeEnabled := detectUnicode(config.UnicodeEnabled, getenv)
+	unicodeEnabled := detectUnicode(unicodeOverride(config), getenv)
 	marks := DefaultMarks()
 	if !unicodeEnabled {
 		marks = ASCIIMarks()
@@ -270,7 +313,7 @@ func New(config Config) *Console {
 		stdout:                  stdout,
 		stderr:                  stderr,
 		stderrSharesStdout:      sameWriter(stdout, stderr),
-		colorEnabled:            cloneBool(config.ColorEnabled),
+		colorEnabled:            colorOverride(config),
 		debugEnabled:            cloneBool(config.DebugEnabled),
 		interactiveEnabled:      cloneBool(config.InteractiveEnabled),
 		unicodeEnabled:          unicodeEnabled,
@@ -400,8 +443,7 @@ func IsInteractive() bool {
 //
 //	previous := console.Default()
 //	defer console.SetDefault(previous)
-//	color := true
-//	console.SetDefault(console.New(console.Config{ColorEnabled: &color}))
+//	console.SetDefault(console.New(console.Config{Color: console.ColorAlways}))
 //
 //	fmt.Println(console.SupportsColor())
 //	// true
@@ -415,13 +457,38 @@ func SupportsColor() bool {
 //
 //	previous := console.Default()
 //	defer console.SetDefault(previous)
-//	unicode := false
-//	console.SetDefault(console.New(console.Config{UnicodeEnabled: &unicode}))
+//	console.SetDefault(console.New(console.Config{Unicode: console.UnicodeNever}))
 //
 //	fmt.Println(console.SupportsUnicode())
 //	// false
 func SupportsUnicode() bool {
 	return Default().SupportsUnicode()
+}
+
+// colorOverride resolves the named policy before consulting the legacy override.
+func colorOverride(config Config) *bool {
+	switch config.Color {
+	case ColorAuto:
+		return cloneBool(config.ColorEnabled)
+	case ColorAlways, ColorNever:
+		enabled := config.Color == ColorAlways
+		return &enabled
+	default:
+		panic("console: invalid color mode")
+	}
+}
+
+// unicodeOverride resolves the named policy before consulting the legacy override.
+func unicodeOverride(config Config) *bool {
+	switch config.Unicode {
+	case UnicodeAuto:
+		return config.UnicodeEnabled
+	case UnicodeAlways, UnicodeNever:
+		enabled := config.Unicode == UnicodeAlways
+		return &enabled
+	default:
+		panic("console: invalid Unicode mode")
+	}
 }
 
 // cloneBool copies an optional override so later caller mutation cannot race with output.

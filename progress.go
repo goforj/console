@@ -19,12 +19,10 @@ var errInvalidProgressTotal = errors.New("console: progress total must be greate
 // Example: track determinate work to completion
 //
 //	animations := false
-//	color := false
-//	unicode := true
 //	console.SetDefault(console.New(console.Config{
 //		AnimationsEnabled: &animations,
-//		ColorEnabled:      &color,
-//		UnicodeEnabled:    &unicode,
+//		Color: console.ColorNever,
+//		Unicode: console.UnicodeAlways,
 //	}))
 //	var progress *console.Progress = console.NewProgress(2, "Deploying services")
 //	if err := progress.Start(); err != nil {
@@ -71,12 +69,10 @@ func (c *Console) Progress(total int, message string) *Progress {
 // Example:
 //
 //	animations := false
-//	color := false
-//	unicode := true
 //	console.SetDefault(console.New(console.Config{
 //		AnimationsEnabled: &animations,
-//		ColorEnabled:      &color,
-//		UnicodeEnabled:    &unicode,
+//		Color: console.ColorNever,
+//		Unicode: console.UnicodeAlways,
 //	}))
 //	progress := console.NewProgress(2, "Deploying services")
 //	if err := progress.Start(); err != nil {
@@ -96,10 +92,9 @@ func NewProgress(total int, message string) *Progress {
 // Example:
 //
 //	animations := false
-//	unicode := true
 //	console.SetDefault(console.New(console.Config{
 //		AnimationsEnabled: &animations,
-//		UnicodeEnabled:    &unicode,
+//		Unicode: console.UnicodeAlways,
 //	}))
 //	progress := console.NewProgress(3, "Running checks")
 //	if err := progress.Start(); err != nil {
@@ -146,10 +141,9 @@ func (p *Progress) Start() error {
 // Example:
 //
 //	animations := false
-//	unicode := true
 //	console.SetDefault(console.New(console.Config{
 //		AnimationsEnabled: &animations,
-//		UnicodeEnabled:    &unicode,
+//		Unicode: console.UnicodeAlways,
 //	}))
 //	progress := console.NewProgress(100, "Uploading release")
 //	if err := progress.Start(); err != nil {
@@ -184,10 +178,9 @@ func (p *Progress) Set(current int) {
 // Example:
 //
 //	animations := false
-//	unicode := true
 //	console.SetDefault(console.New(console.Config{
 //		AnimationsEnabled: &animations,
-//		UnicodeEnabled:    &unicode,
+//		Unicode: console.UnicodeAlways,
 //	}))
 //	progress := console.NewProgress(2, "Deploying services")
 //	if err := progress.Start(); err != nil {
@@ -235,10 +228,9 @@ func (p *Progress) Add(delta int) {
 // Example:
 //
 //	animations := false
-//	unicode := true
 //	console.SetDefault(console.New(console.Config{
 //		AnimationsEnabled: &animations,
-//		UnicodeEnabled:    &unicode,
+//		Unicode: console.UnicodeAlways,
 //	}))
 //	progress := console.NewProgress(2, "Deploying API")
 //	if err := progress.Start(); err != nil {
@@ -275,10 +267,9 @@ func (p *Progress) Step(current int, message string) {
 // Example:
 //
 //	animations := false
-//	unicode := true
 //	console.SetDefault(console.New(console.Config{
 //		AnimationsEnabled: &animations,
-//		UnicodeEnabled:    &unicode,
+//		Unicode: console.UnicodeAlways,
 //	}))
 //	progress := console.NewProgress(2, "Deploying API")
 //	if err := progress.Start(); err != nil {
@@ -308,10 +299,9 @@ func (p *Progress) Update(message string) {
 // Example:
 //
 //	animations := false
-//	unicode := true
 //	console.SetDefault(console.New(console.Config{
 //		AnimationsEnabled: &animations,
-//		UnicodeEnabled:    &unicode,
+//		Unicode: console.UnicodeAlways,
 //	}))
 //	progress := console.NewProgress(1, "Packaging release")
 //	if err := progress.Start(); err != nil {
@@ -330,10 +320,9 @@ func (p *Progress) Complete(message string) {
 // Example:
 //
 //	animations := false
-//	unicode := true
 //	console.SetDefault(console.New(console.Config{
 //		AnimationsEnabled: &animations,
-//		UnicodeEnabled:    &unicode,
+//		Unicode: console.UnicodeAlways,
 //	}))
 //	progress := console.NewProgress(1, "Publishing release")
 //	if err := progress.Start(); err != nil {
@@ -351,10 +340,9 @@ func (p *Progress) Fail(message string) {
 // Example:
 //
 //	animations := false
-//	unicode := true
 //	console.SetDefault(console.New(console.Config{
 //		AnimationsEnabled: &animations,
-//		UnicodeEnabled:    &unicode,
+//		Unicode: console.UnicodeAlways,
 //	}))
 //	progress := console.NewProgress(1, "Checking release")
 //	if err := progress.Start(); err != nil {
