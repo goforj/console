@@ -73,7 +73,7 @@ func main() {
 	// Keep the same plain ASCII output in terminals and logs.
 	output := console.New(console.Config{
 		Color:   console.ColorNever,
-		Unicode: console.UnicodeNever,
+		Characters: console.ASCII,
 	})
 
 	output.Action("Building application")
@@ -88,6 +88,10 @@ func main() {
 Omit either setting to let Console auto-detect. An explicit mode takes
 priority over the corresponding legacy field, `ColorEnabled` or
 `UnicodeEnabled`.
+
+To change an existing console, call
+[`SetOutputStyle`](#setoutputstyle). Active displays pick up the
+new style on their next redraw.
 
 ### Capture or style output
 
@@ -114,7 +118,7 @@ var output bytes.Buffer
 console.SetDefault(console.New(console.Config{
 	Stdout:  &output,
 	Color:   console.ColorAlways,
-	Unicode: console.UnicodeAlways,
+	Characters: console.Unicode,
 }))
 console.Success("ANSI styling is forced")
 fmt.Printf("%q\n", strings.TrimSuffix(output.String(), "\n"))
@@ -152,7 +156,7 @@ Layout helpers write through a `Console`. Their `RenderSection`, `RenderRule`, `
 ```go
 console.SetDefault(console.New(console.Config{
 	Color:   console.ColorNever,
-	Unicode: console.UnicodeAlways,
+	Characters: console.Unicode,
 }))
 
 fmt.Println(console.RenderBox(
@@ -167,7 +171,7 @@ fmt.Println(console.RenderBox(
 
 Tables are bordered and content-preserving by default: columns shrink and wrap when needed. `TableCompact`, `TableWidths`, `TableRightAlign`, and `TableCenterAlign` cover the common presentation changes without exposing a theme system or a large style vocabulary. Trees intentionally have no options beyond the console's Unicode/ASCII policy.
 
-Borders, marks, list bullets, tree connectors, progress bars, and loader frames have ASCII fallbacks. Set `Unicode` to `console.UnicodeNever` for a constrained terminal. Text measurement remains Unicode-aware.
+Borders, marks, list bullets, tree connectors, progress bars, and loader frames have ASCII fallbacks. Set `Characters` to `console.ASCII` for a constrained terminal. Text measurement remains Unicode-aware.
 
 ## Loaders and progress
 
@@ -179,7 +183,7 @@ animations := false
 console.SetDefault(console.New(console.Config{
 	Stdout:            &output,
 	Color:             console.ColorNever,
-	Unicode:           console.UnicodeAlways,
+	Characters:           console.Unicode,
 	AnimationsEnabled: &animations,
 }))
 
@@ -227,7 +231,7 @@ console.SetDefault(console.New(console.Config{
 	Stdout:             &output,
 	InteractiveEnabled: &interactive,
 	Color:              console.ColorNever,
-	Unicode:            console.UnicodeAlways,
+	Characters:            console.Unicode,
 }))
 
 confirmed, err := console.Confirm("Deploy now", false)
@@ -292,7 +296,7 @@ Complete declaration documentation is available on [pkg.go.dev](https://pkg.go.d
 | Output | [NewLine](#newline) · [Print](#print) · [Printf](#printf) · [Println](#println) · [StderrWriter](#stderrwriter) · [StdoutWriter](#stdoutwriter) | [Console.NewLine](#newline) · [Console.Print](#print) · [Console.Printf](#printf) · [Console.Println](#println) · [Console.StderrWriter](#stderrwriter) · [Console.StdoutWriter](#stdoutwriter) |
 | Progress | [NewProgress](#newprogress) · [Progress](#progress) | [Console.Progress](#newprogress) · [Progress.Add](#progress-add) · [Progress.Complete](#progress-complete) · [Progress.Fail](#progress-fail) · [Progress.Set](#progress-set) · [Progress.Start](#progress-start) · [Progress.Step](#progress-step) · [Progress.Stop](#progress-stop) · [Progress.Update](#progress-update) |
 | Prompts | [Ask](#ask) · [AskDefault](#askdefault) · [AskSecret](#asksecret) · [Choose](#choose) · [ChooseIndex](#chooseindex) · [Confirm](#confirm) · [ErrNonInteractive](#errnoninteractive) | [Console.Ask](#ask) · [Console.AskDefault](#askdefault) · [Console.AskSecret](#asksecret) · [Console.Choose](#choose) · [Console.ChooseIndex](#chooseindex) · [Console.Confirm](#confirm) |
-| Runtime | [ASCIIMarks](#asciimarks) · [ColorAlways](#colormode) · [ColorAuto](#colormode) · [ColorMode](#colormode) · [ColorNever](#colormode) · [Config](#config) · [Console](#console) · [Default](#default) · [DefaultMarks](#defaultmarks) · [Marks](#marks) · [New](#new) · [SetDefault](#setdefault) · [UnicodeAlways](#unicodemode) · [UnicodeAuto](#unicodemode) · [UnicodeMode](#unicodemode) · [UnicodeNever](#unicodemode) | - |
+| Runtime | [ASCII](#charactermode) · [ASCIIMarks](#asciimarks) · [CharacterMode](#charactermode) · [CharactersAuto](#charactermode) · [ColorAlways](#colormode) · [ColorAuto](#colormode) · [ColorMode](#colormode) · [ColorNever](#colormode) · [Config](#config) · [Console](#console) · [Default](#default) · [DefaultMarks](#defaultmarks) · [Marks](#marks) · [New](#new) · [SetDefault](#setdefault) · [SetOutputStyle](#setoutputstyle) · [Unicode](#charactermode) | [Console.SetOutputStyle](#setoutputstyle) |
 | Styling | [ColorBlack](#colorblack) · [ColorBlue](#colorblue) · [ColorBoldGreen](#colorboldgreen) · [ColorBoldWhite](#colorboldwhite) · [ColorCyan](#colorcyan) · [ColorGray](#colorgray) · [ColorGreen](#colorgreen) · [ColorMagenta](#colormagenta) · [ColorRed](#colorred) · [ColorReset](#colorreset) · [ColorWhite](#colorwhite) · [ColorYellow](#coloryellow) · [Colorize](#colorize) · [Style](#style) · [StyleBold](#stylebold) · [StyleDim](#styledim) · [StyleUnderline](#styleunderline) | [Console.Colorize](#colorize) · [Console.Style](#style) |
 | Tables | [RenderTable](#rendertable) · [Table](#table) · [TableCenterAlign](#tablecenteralign) · [TableCompact](#tablecompact) · [TableOption](#tableoption) · [TableRightAlign](#tablerightalign) · [TableWidths](#tablewidths) | [Console.RenderTable](#rendertable) · [Console.Table](#table) |
 | Terminal | [ErrTransientActive](#errtransientactive) · [IsInteractive](#isinteractive) · [SupportsColor](#supportscolor) · [SupportsUnicode](#supportsunicode) · [Width](#width) | [Console.IsInteractive](#isinteractive) · [Console.SupportsColor](#supportscolor) · [Console.SupportsUnicode](#supportsunicode) · [Console.Width](#width) |
@@ -561,7 +565,7 @@ animations := false
 console.SetDefault(console.New(console.Config{
 	AnimationsEnabled: &animations,
 	Color: console.ColorNever,
-	Unicode: console.UnicodeAlways,
+	Characters: console.Unicode,
 }))
 var loader *console.Loader = console.NewLoader("Building application")
 if err := loader.Start(); err != nil {
@@ -582,7 +586,7 @@ animations := false
 console.SetDefault(console.New(console.Config{
 	AnimationsEnabled: &animations,
 	Color: console.ColorNever,
-	Unicode: console.UnicodeAlways,
+	Characters: console.Unicode,
 }))
 loader := console.NewLoader("Downloading modules")
 if err := loader.Start(); err != nil {
@@ -602,7 +606,7 @@ An empty message reuses the loader's current message.
 animations := false
 console.SetDefault(console.New(console.Config{
 	AnimationsEnabled: &animations,
-	Unicode: console.UnicodeAlways,
+	Characters: console.Unicode,
 }))
 loader := console.NewLoader("Uploading release")
 if err := loader.Start(); err != nil {
@@ -622,7 +626,7 @@ Animated loaders can return ErrTransientActive when another live display owns th
 animations := false
 console.SetDefault(console.New(console.Config{
 	AnimationsEnabled: &animations,
-	Unicode: console.UnicodeAlways,
+	Characters: console.Unicode,
 }))
 loader := console.NewLoader("Building application")
 if err := loader.Start(); err != nil {
@@ -640,7 +644,7 @@ Stop removes the transient loader without printing a completion message.
 animations := false
 console.SetDefault(console.New(console.Config{
 	AnimationsEnabled: &animations,
-	Unicode: console.UnicodeAlways,
+	Characters: console.Unicode,
 }))
 loader := console.NewLoader("Checking configuration")
 if err := loader.Start(); err != nil {
@@ -659,7 +663,7 @@ An empty message reuses the loader's current message.
 animations := false
 console.SetDefault(console.New(console.Config{
 	AnimationsEnabled: &animations,
-	Unicode: console.UnicodeAlways,
+	Characters: console.Unicode,
 }))
 loader := console.NewLoader("Publishing release")
 if err := loader.Start(); err != nil {
@@ -679,7 +683,7 @@ Updates after a terminal operation are ignored.
 animations := false
 console.SetDefault(console.New(console.Config{
 	AnimationsEnabled: &animations,
-	Unicode: console.UnicodeAlways,
+	Characters: console.Unicode,
 }))
 loader := console.NewLoader("Downloading modules")
 if err := loader.Start(); err != nil {
@@ -700,7 +704,7 @@ An empty message reuses the loader's current message.
 animations := false
 console.SetDefault(console.New(console.Config{
 	AnimationsEnabled: &animations,
-	Unicode: console.UnicodeAlways,
+	Characters: console.Unicode,
 }))
 loader := console.NewLoader("Checking optional tools")
 if err := loader.Start(); err != nil {
@@ -991,7 +995,7 @@ animations := false
 console.SetDefault(console.New(console.Config{
 	AnimationsEnabled: &animations,
 	Color: console.ColorNever,
-	Unicode: console.UnicodeAlways,
+	Characters: console.Unicode,
 }))
 progress := console.NewProgress(2, "Deploying services")
 if err := progress.Start(); err != nil {
@@ -1014,7 +1018,7 @@ animations := false
 console.SetDefault(console.New(console.Config{
 	AnimationsEnabled: &animations,
 	Color: console.ColorNever,
-	Unicode: console.UnicodeAlways,
+	Characters: console.Unicode,
 }))
 var progress *console.Progress = console.NewProgress(2, "Deploying services")
 if err := progress.Start(); err != nil {
@@ -1034,7 +1038,7 @@ Add changes the completed amount by delta and clamps it between zero and the tot
 animations := false
 console.SetDefault(console.New(console.Config{
 	AnimationsEnabled: &animations,
-	Unicode: console.UnicodeAlways,
+	Characters: console.Unicode,
 }))
 progress := console.NewProgress(2, "Deploying services")
 if err := progress.Start(); err != nil {
@@ -1056,7 +1060,7 @@ An empty message reuses the current progress message.
 animations := false
 console.SetDefault(console.New(console.Config{
 	AnimationsEnabled: &animations,
-	Unicode: console.UnicodeAlways,
+	Characters: console.Unicode,
 }))
 progress := console.NewProgress(1, "Packaging release")
 if err := progress.Start(); err != nil {
@@ -1076,7 +1080,7 @@ An empty message reuses the current progress message.
 animations := false
 console.SetDefault(console.New(console.Config{
 	AnimationsEnabled: &animations,
-	Unicode: console.UnicodeAlways,
+	Characters: console.Unicode,
 }))
 progress := console.NewProgress(1, "Publishing release")
 if err := progress.Start(); err != nil {
@@ -1096,7 +1100,7 @@ Reaching the total does not complete the display; Complete records the durable o
 animations := false
 console.SetDefault(console.New(console.Config{
 	AnimationsEnabled: &animations,
-	Unicode: console.UnicodeAlways,
+	Characters: console.Unicode,
 }))
 progress := console.NewProgress(100, "Uploading release")
 if err := progress.Start(); err != nil {
@@ -1117,7 +1121,7 @@ Live terminal displays can return ErrTransientActive when another display owns t
 animations := false
 console.SetDefault(console.New(console.Config{
 	AnimationsEnabled: &animations,
-	Unicode: console.UnicodeAlways,
+	Characters: console.Unicode,
 }))
 progress := console.NewProgress(3, "Running checks")
 if err := progress.Start(); err != nil {
@@ -1137,7 +1141,7 @@ operation are ignored.
 animations := false
 console.SetDefault(console.New(console.Config{
 	AnimationsEnabled: &animations,
-	Unicode: console.UnicodeAlways,
+	Characters: console.Unicode,
 }))
 progress := console.NewProgress(2, "Deploying API")
 if err := progress.Start(); err != nil {
@@ -1157,7 +1161,7 @@ Stop removes the transient display without printing a completion message.
 animations := false
 console.SetDefault(console.New(console.Config{
 	AnimationsEnabled: &animations,
-	Unicode: console.UnicodeAlways,
+	Characters: console.Unicode,
 }))
 progress := console.NewProgress(1, "Checking release")
 if err := progress.Start(); err != nil {
@@ -1176,7 +1180,7 @@ Updates after a terminal operation are ignored.
 animations := false
 console.SetDefault(console.New(console.Config{
 	AnimationsEnabled: &animations,
-	Unicode: console.UnicodeAlways,
+	Characters: console.Unicode,
 }))
 progress := console.NewProgress(2, "Deploying API")
 if err := progress.Start(); err != nil {
@@ -1202,7 +1206,7 @@ console.SetDefault(console.New(console.Config{
 	Stdin:              strings.NewReader("Ada\n"),
 	Stdout:             &output,
 	InteractiveEnabled: &interactive,
-	Unicode: console.UnicodeAlways,
+	Characters: console.Unicode,
 }))
 name, err := console.Ask("Name")
 fmt.Println(strings.TrimSpace(output.String()))
@@ -1222,7 +1226,7 @@ console.SetDefault(console.New(console.Config{
 	Stdin:              strings.NewReader("\n"),
 	Stdout:             &output,
 	InteractiveEnabled: &interactive,
-	Unicode: console.UnicodeAlways,
+	Characters: console.Unicode,
 }))
 environment, err := console.AskDefault("Environment", "production")
 fmt.Println(strings.TrimSpace(output.String()))
@@ -1241,7 +1245,7 @@ interactive := true
 console.SetDefault(console.New(console.Config{
 	Stdout:             &output,
 	InteractiveEnabled: &interactive,
-	Unicode: console.UnicodeAlways,
+	Characters: console.Unicode,
 	ReadSecret: func() (string, error) {
 		return "token-value", nil
 	},
@@ -1264,7 +1268,7 @@ console.SetDefault(console.New(console.Config{
 	Stdin:              strings.NewReader("2\n"),
 	Stdout:             &output,
 	InteractiveEnabled: &interactive,
-	Unicode: console.UnicodeAlways,
+	Characters: console.Unicode,
 }))
 channel, err := console.Choose("Release channel", []string{"stable", "beta"}, 0)
 fmt.Println(strings.TrimSpace(output.String()))
@@ -1287,7 +1291,7 @@ console.SetDefault(console.New(console.Config{
 	Stdin:              strings.NewReader("2\n"),
 	Stdout:             &output,
 	InteractiveEnabled: &interactive,
-	Unicode: console.UnicodeAlways,
+	Characters: console.Unicode,
 }))
 index, err := console.ChooseIndex("Release channel", []string{"stable", "beta"}, 0)
 fmt.Println(strings.TrimSpace(output.String()))
@@ -1310,7 +1314,7 @@ console.SetDefault(console.New(console.Config{
 	Stdin:              strings.NewReader("yes\n"),
 	Stdout:             &output,
 	InteractiveEnabled: &interactive,
-	Unicode: console.UnicodeAlways,
+	Characters: console.Unicode,
 }))
 confirmed, err := console.Confirm("Deploy now", false)
 fmt.Println(strings.TrimSpace(output.String()))
@@ -1334,6 +1338,16 @@ fmt.Println(errors.Is(err, console.ErrNonInteractive))
 
 
 ### Runtime
+
+#### <a id="charactermode"></a>CharacterMode
+
+CharacterMode controls whether a Console uses Unicode presentation characters.
+
+```go
+output := console.New(console.Config{Characters: console.Unicode})
+fmt.Println(output.SupportsUnicode())
+// true
+```
 
 #### <a id="asciimarks"></a>ASCIIMarks
 
@@ -1372,7 +1386,7 @@ fmt.Println(commandConsole.Width())
 #### <a id="console"></a>Console
 
 Console coordinates output policy, terminal capabilities, prompts, and transient displays.
-A Console is safe for concurrent message writes and must be constructed with New.
+A Console is safe for concurrent message writes and style updates. Construct it with New.
 
 ```go
 var commandConsole *console.Console = console.New(console.Config{Width: 120})
@@ -1412,14 +1426,14 @@ fmt.Println(marks.Success)
 #### <a id="new"></a>New
 
 New creates an isolated console with optional runtime overrides.
-New panics if Color or Unicode has an unknown mode.
+New panics if Color or Characters has an unknown mode.
 
 ```go
 var output bytes.Buffer
 commandConsole := console.New(console.Config{
 	Stdout:  &output,
 	Color:   console.ColorNever,
-	Unicode: console.UnicodeAlways,
+	Characters: console.Unicode,
 })
 commandConsole.Success("ready")
 fmt.Print(output.String())
@@ -1442,14 +1456,28 @@ fmt.Print(output.String())
 // ready
 ```
 
-#### <a id="unicodemode"></a>UnicodeMode
+#### <a id="setoutputstyle"></a>SetOutputStyle
 
-UnicodeMode controls whether a Console uses Unicode presentation characters.
+SetOutputStyle changes color and character modes on the default console.
+It panics if either mode is unknown.
 
 ```go
-output := console.New(console.Config{Unicode: console.UnicodeAlways})
-fmt.Println(output.SupportsUnicode())
-// true
+previous := console.Default()
+defer console.SetDefault(previous)
+
+var output bytes.Buffer
+c := console.New(console.Config{
+	Stdout:     &output,
+	Color:      console.ColorNever,
+	Characters: console.Unicode,
+})
+console.SetDefault(c)
+c.Success("Connected")
+console.SetOutputStyle(console.ColorNever, console.ASCII)
+c.Success("Saved")
+fmt.Print(output.String())
+// ✔ Connected
+// + Saved
 ```
 
 
@@ -1778,7 +1806,7 @@ SupportsUnicode reports whether the default console uses Unicode presentation ch
 ```go
 previous := console.Default()
 defer console.SetDefault(previous)
-console.SetDefault(console.New(console.Config{Unicode: console.UnicodeNever}))
+console.SetDefault(console.New(console.Config{Characters: console.ASCII}))
 
 fmt.Println(console.SupportsUnicode())
 // false
@@ -2163,7 +2191,7 @@ console.SetDefault(console.New(console.Config{
 	Stdout:             &output,
 	InteractiveEnabled: &interactive,
 	Color:              console.ColorNever,
-	Unicode:            console.UnicodeAlways,
+	Characters:         console.Unicode,
 }))
 
 name, _ := console.Ask("Name")
@@ -2191,7 +2219,7 @@ console.SetDefault(console.New(console.Config{
 	Stdout:             &output,
 	InteractiveEnabled: &interactive,
 	Color:              console.ColorNever,
-	Unicode:            console.UnicodeAlways,
+	Characters:         console.Unicode,
 	ReadSecret: func() (string, error) {
 		return "token-value", nil
 	},
@@ -2297,10 +2325,10 @@ console.Error("Validation failed")
 var machineOutput bytes.Buffer
 var statusOutput bytes.Buffer
 console.SetDefault(console.New(console.Config{
-	Stdout:  &machineOutput,
-	Stderr:  &statusOutput,
-	Color:   console.ColorNever,
-	Unicode: console.UnicodeNever,
+	Stdout:     &machineOutput,
+	Stderr:     &statusOutput,
+	Color:      console.ColorNever,
+	Characters: console.ASCII,
 }))
 
 fmt.Fprintln(console.StdoutWriter(), `{"artifact":"app.tar.gz","status":"ready"}`)
@@ -2320,9 +2348,9 @@ fmt.Print(statusOutput.String())
 ```go
 var output bytes.Buffer
 commandConsole := console.New(console.Config{
-	Stdout:  &output,
-	Color:   console.ColorNever,
-	Unicode: console.UnicodeNever,
+	Stdout:     &output,
+	Color:      console.ColorNever,
+	Characters: console.ASCII,
 })
 
 commandConsole.Success("Isolated output")

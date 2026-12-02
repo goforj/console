@@ -121,8 +121,8 @@ func truncateWithTail(value string, width int, tail string) string {
 }
 
 // truncate selects the presentation marker that matches the console's Unicode policy.
-func (c *Console) truncate(value string, width int) string {
-	if c.unicodeEnabled {
+func (s *outputStyle) truncate(value string, width int) string {
+	if s.unicode {
 		return Truncate(value, width)
 	}
 	return truncateWithTail(value, width, ".")

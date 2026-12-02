@@ -65,7 +65,7 @@ var apiGroupManifest = []apiGroupDefinition{
 	}},
 	{name: "Runtime", symbols: []string{
 		"ASCIIMarks", "ColorAlways", "ColorAuto", "ColorMode", "ColorNever", "Config", "Console",
-		"Default", "DefaultMarks", "Marks", "New", "SetDefault", "UnicodeAlways", "UnicodeAuto", "UnicodeMode", "UnicodeNever",
+		"Default", "DefaultMarks", "Marks", "New", "SetDefault", "SetOutputStyle", "ASCII", "CharacterMode", "CharactersAuto", "Unicode",
 	}},
 	{name: "Styling", symbols: []string{
 		"ColorBlack", "ColorBlue", "ColorBoldGreen", "ColorBoldWhite", "ColorCyan", "ColorGray",
@@ -928,8 +928,8 @@ func apiExampleTargetIdentity(symbol apiSymbol, symbols map[string]apiSymbol) st
 		switch symbol.name {
 		case "ColorAuto", "ColorAlways", "ColorNever":
 			return "ColorMode"
-		case "UnicodeAuto", "UnicodeAlways", "UnicodeNever":
-			return "UnicodeMode"
+		case "CharactersAuto", "Unicode", "ASCII":
+			return "CharacterMode"
 		}
 	}
 	if symbol.receiver != "Console" {

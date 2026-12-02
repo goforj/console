@@ -17,10 +17,10 @@ func main() {
 // run keeps the two output contracts independently testable.
 func run(stdout, stderr io.Writer) {
 	console.SetDefault(console.New(console.Config{
-		Stdout:  stdout,
-		Stderr:  stderr,
-		Color:   console.ColorNever,
-		Unicode: console.UnicodeNever,
+		Stdout:     stdout,
+		Stderr:     stderr,
+		Color:      console.ColorNever,
+		Characters: console.ASCII,
 	}))
 
 	fmt.Fprintln(console.StdoutWriter(), `{"artifact":"app.tar.gz","status":"ready"}`)

@@ -94,7 +94,8 @@ func (c *Console) RenderBox(content string, options ...BoxOption) string {
 	maximumPadding := max((consoleWidth-3)/2, 0)
 	configuration.padding = min(configuration.padding, maximumPadding)
 
-	borders := c.borders()
+	style := c.renderStyle(c.stdout)
+	borders := style.borders()
 	title := singleLineLayoutText(configuration.title)
 	content = ExpandTabs(sanitizeLayoutText(content, true))
 	contentLines := strings.Split(content, "\n")
@@ -122,7 +123,7 @@ func (c *Console) RenderBox(content string, options ...BoxOption) string {
 	wrappedLines := strings.Split(Wrap(content, innerWidth), "\n")
 	wrapped := make([]string, 0, len(wrappedLines))
 	for _, wrappedLine := range wrappedLines {
-		wrapped = append(wrapped, c.truncate(wrappedLine, innerWidth))
+		wrapped = append(wrapped, style.truncate(wrappedLine, innerWidth))
 	}
 	if len(wrapped) == 0 {
 		wrapped = []string{""}
@@ -132,11 +133,11 @@ func (c *Console) RenderBox(content string, options ...BoxOption) string {
 		if configuration.color == "" {
 			return value
 		}
-		return c.Colorize(configuration.color, value)
+		return style.colorize(configuration.color, value)
 	}
 
 	lines := make([]string, 0, len(wrapped)+2)
-	lines = append(lines, c.renderBoxTop(borders, outerWidth, title, borderStyle))
+	lines = append(lines, style.renderBoxTop(borders, outerWidth, title, borderStyle))
 	for _, line := range wrapped {
 		body := strings.Repeat(" ", configuration.padding) + PadRight(line, innerWidth)
 		body += strings.Repeat(" ", configuration.padding)
@@ -192,8 +193,8 @@ type borderCharacters struct {
 }
 
 // borders returns the Unicode or ASCII border set selected by the console.
-func (c *Console) borders() borderCharacters {
-	if !c.unicodeEnabled {
+func (s *outputStyle) borders() borderCharacters {
+	if !s.unicode {
 		return borderCharacters{
 			horizontal:  "-",
 			vertical:    "|",
@@ -224,7 +225,7 @@ func (c *Console) borders() borderCharacters {
 }
 
 // renderBoxTop lays a title into the border without changing the requested width.
-func (c *Console) renderBoxTop(
+func (r outputRender) renderBoxTop(
 	borders borderCharacters,
 	width int,
 	title string,
@@ -237,12 +238,12 @@ func (c *Console) renderBoxTop(
 			borderStyle(borders.topRight)
 	}
 
-	label := " " + c.truncate(title, max(insideWidth-3, 0)) + " "
+	label := " " + r.truncate(title, max(insideWidth-3, 0)) + " "
 	leftWidth := 1
 	rightWidth := max(insideWidth-leftWidth-VisibleWidth(label), 0)
 	return borderStyle(borders.topLeft) +
 		borderStyle(strings.Repeat(borders.horizontal, leftWidth)) +
-		c.Style(label, ColorBoldWhite) +
+		r.styled(label, ColorBoldWhite) +
 		borderStyle(strings.Repeat(borders.horizontal, rightWidth)) +
 		borderStyle(borders.topRight)
 }

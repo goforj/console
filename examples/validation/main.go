@@ -16,10 +16,10 @@ func main() {
 // run writes the validation report to injected streams for exact verification.
 func run(stdout, stderr io.Writer) {
 	console.SetDefault(console.New(console.Config{
-		Stdout:  stdout,
-		Stderr:  stderr,
-		Color:   console.ColorNever,
-		Unicode: console.UnicodeAlways,
+		Stdout:     stdout,
+		Stderr:     stderr,
+		Color:      console.ColorNever,
+		Characters: console.Unicode,
 	}))
 
 	console.Section("Configuration check")

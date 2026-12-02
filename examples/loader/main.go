@@ -20,7 +20,7 @@ func run(stdout, stderr io.Writer) {
 		Stdout:            stdout,
 		Stderr:            stderr,
 		Color:             console.ColorNever,
-		Unicode:           console.UnicodeAlways,
+		Characters:        console.Unicode,
 		AnimationsEnabled: &animations,
 	}))
 

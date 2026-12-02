@@ -48,10 +48,12 @@ func (c *Console) RenderTree(nodes ...TreeNode) string {
 		return ""
 	}
 
-	characters := c.treeCharacters()
+	style := c.renderStyle(c.stdout)
+	characters := style.treeCharacters()
+	width := c.Width()
 	lines := make([]string, 0, len(nodes))
 	for _, node := range nodes {
-		c.renderTreeNode(node, "", true, true, characters, &lines)
+		style.renderTreeNode(node, "", true, true, characters, width, &lines)
 	}
 	return strings.Join(lines, "\n")
 }
@@ -92,8 +94,8 @@ type treeCharacters struct {
 }
 
 // treeCharacters returns the connector vocabulary selected by the console's Unicode policy.
-func (c *Console) treeCharacters() treeCharacters {
-	if !c.unicodeEnabled {
+func (s *outputStyle) treeCharacters() treeCharacters {
+	if !s.unicode {
 		return treeCharacters{
 			branch:   "|-- ",
 			last:     "`-- ",
@@ -110,12 +112,13 @@ func (c *Console) treeCharacters() treeCharacters {
 }
 
 // renderTreeNode appends one node and its descendants while carrying visible ancestry connectors forward.
-func (c *Console) renderTreeNode(
+func (r outputRender) renderTreeNode(
 	node TreeNode,
 	ancestry string,
 	root bool,
 	last bool,
 	characters treeCharacters,
+	width int,
 	lines *[]string,
 ) {
 	firstPrefix := ""
@@ -133,16 +136,16 @@ func (c *Console) renderTreeNode(
 		childAncestry = continuationPrefix
 	}
 
-	*lines = append(*lines, c.renderTreeLabel(node.Label, firstPrefix, continuationPrefix)...)
+	*lines = append(*lines, r.renderTreeLabel(node.Label, firstPrefix, continuationPrefix, width)...)
 	for index, child := range node.Children {
-		c.renderTreeNode(child, childAncestry, false, index == len(node.Children)-1, characters, lines)
+		r.renderTreeNode(child, childAncestry, false, index == len(node.Children)-1, characters, width, lines)
 	}
 }
 
 // renderTreeLabel sanitizes and wraps one label without allowing it to disturb connector geometry.
-func (c *Console) renderTreeLabel(label, firstPrefix, continuationPrefix string) []string {
+func (r outputRender) renderTreeLabel(label, firstPrefix, continuationPrefix string, width int) []string {
 	label = singleLineLayoutText(label)
-	contentWidth := max(c.Width()-VisibleWidth(firstPrefix), 1)
+	contentWidth := max(width-VisibleWidth(firstPrefix), 1)
 	wrapped := strings.Split(Wrap(label, contentWidth), "\n")
 	lines := make([]string, 0, len(wrapped))
 	for index, line := range wrapped {
@@ -150,15 +153,15 @@ func (c *Console) renderTreeLabel(label, firstPrefix, continuationPrefix string)
 		if index == 0 {
 			prefix = firstPrefix
 		}
-		lines = append(lines, c.styleTreePrefix(prefix)+c.truncate(line, contentWidth))
+		lines = append(lines, r.styleTreePrefix(prefix)+r.truncate(line, contentWidth))
 	}
 	return lines
 }
 
 // styleTreePrefix keeps labels in the caller's style while muting visible connector prefixes.
-func (c *Console) styleTreePrefix(prefix string) string {
+func (r outputRender) styleTreePrefix(prefix string) string {
 	if strings.TrimSpace(prefix) == "" {
 		return prefix
 	}
-	return c.Colorize(ColorGray, prefix)
+	return r.colorize(ColorGray, prefix)
 }

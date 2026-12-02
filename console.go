@@ -9,6 +9,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"golang.org/x/term"
@@ -30,7 +31,7 @@ const (
 type ColorMode uint8
 
 const (
-	// ColorAuto uses ColorEnabled if set, then falls back to environment and terminal detection.
+	// ColorAuto uses ColorEnabled if set at construction, then falls back to environment and terminal detection.
 	ColorAuto ColorMode = iota
 	// ColorAlways enables ANSI styling even when output is redirected.
 	ColorAlways
@@ -38,22 +39,22 @@ const (
 	ColorNever
 )
 
-// UnicodeMode controls whether a Console uses Unicode presentation characters.
+// CharacterMode controls whether a Console uses Unicode presentation characters.
 //
 // Example:
 //
-//	output := console.New(console.Config{Unicode: console.UnicodeAlways})
+//	output := console.New(console.Config{Characters: console.Unicode})
 //	fmt.Println(output.SupportsUnicode())
 //	// true
-type UnicodeMode uint8
+type CharacterMode uint8
 
 const (
-	// UnicodeAuto uses UnicodeEnabled if set, then falls back to environment detection.
-	UnicodeAuto UnicodeMode = iota
-	// UnicodeAlways uses Unicode presentation characters.
-	UnicodeAlways
-	// UnicodeNever uses ASCII presentation characters.
-	UnicodeNever
+	// CharactersAuto uses UnicodeEnabled if set at construction, then falls back to environment detection.
+	CharactersAuto CharacterMode = iota
+	// Unicode uses Unicode presentation characters.
+	Unicode
+	// ASCII uses ASCII presentation characters.
+	ASCII
 )
 
 // Config configures a Console instance.
@@ -85,11 +86,11 @@ type Config struct {
 	DebugEnabled *bool
 	// InteractiveEnabled overrides terminal detection for prompt-oriented callers.
 	InteractiveEnabled *bool
-	// Unicode selects presentation characters. Explicit modes take priority over UnicodeEnabled.
-	Unicode UnicodeMode
-	// UnicodeEnabled overrides detection when Unicode is UnicodeAuto.
+	// Characters selects presentation characters. Explicit modes take priority over UnicodeEnabled.
+	Characters CharacterMode
+	// UnicodeEnabled overrides detection when Characters is CharactersAuto.
 	//
-	// Deprecated: Use Unicode with UnicodeAlways or UnicodeNever.
+	// Deprecated: Use Characters with Unicode or ASCII.
 	UnicodeEnabled *bool
 	// AnimationsEnabled permits or disables transient loader and progress output. Even when true, stdout must be a terminal.
 	AnimationsEnabled *bool
@@ -189,7 +190,7 @@ func ASCIIMarks() Marks {
 }
 
 // Console coordinates output policy, terminal capabilities, prompts, and transient displays.
-// A Console is safe for concurrent message writes and must be constructed with New.
+// A Console is safe for concurrent message writes and style updates. Construct it with New.
 //
 // Example: declare an isolated console
 //
@@ -203,16 +204,15 @@ type Console struct {
 	stderr             io.Writer
 	stderrSharesStdout bool
 
-	colorEnabled            *bool
 	debugEnabled            *bool
 	interactiveEnabled      *bool
-	unicodeEnabled          bool
 	animationsEnabled       *bool
 	terminalProgressEnabled *bool
 
 	width          int
 	loaderInterval time.Duration
-	marks          Marks
+	customMarks    *Marks
+	outputStyle    atomic.Pointer[outputStyle]
 
 	getenv       func(string) string
 	isTerminal   func(int) bool
@@ -239,7 +239,7 @@ var defaultState = struct {
 }{console: New(Config{})}
 
 // New creates an isolated console with optional runtime overrides.
-// New panics if Color or Unicode has an unknown mode.
+// New panics if Color or Characters has an unknown mode.
 //
 // Example:
 //
@@ -247,7 +247,7 @@ var defaultState = struct {
 //	commandConsole := console.New(console.Config{
 //		Stdout:  &output,
 //		Color:   console.ColorNever,
-//		Unicode: console.UnicodeAlways,
+//		Characters: console.Unicode,
 //	})
 //	commandConsole.Success("ready")
 //	fmt.Print(output.String())
@@ -293,35 +293,23 @@ func New(config Config) *Console {
 		}
 	}
 
-	unicodeEnabled := detectUnicode(unicodeOverride(config), getenv)
-	marks := DefaultMarks()
-	if !unicodeEnabled {
-		marks = ASCIIMarks()
-	}
-	if config.Marks != nil {
-		marks = cloneMarks(*config.Marks)
-	}
-
 	loaderInterval := config.LoaderInterval
 	if loaderInterval <= 0 {
 		loaderInterval = defaultLoaderInterval
 	}
 
-	return &Console{
+	c := &Console{
 		stdin:                   bufio.NewReader(stdin),
 		stdinSource:             stdin,
 		stdout:                  stdout,
 		stderr:                  stderr,
 		stderrSharesStdout:      sameWriter(stdout, stderr),
-		colorEnabled:            colorOverride(config),
 		debugEnabled:            cloneBool(config.DebugEnabled),
 		interactiveEnabled:      cloneBool(config.InteractiveEnabled),
-		unicodeEnabled:          unicodeEnabled,
 		animationsEnabled:       cloneBool(config.AnimationsEnabled),
 		terminalProgressEnabled: cloneBool(config.TerminalProgressEnabled),
 		width:                   config.Width,
 		loaderInterval:          loaderInterval,
-		marks:                   marks,
 		getenv:                  getenv,
 		isTerminal:              isTerminal,
 		supportsANSI:            supportsANSI,
@@ -330,6 +318,13 @@ func New(config Config) *Console {
 		readSecret:              readSecret,
 		newTicker:               newRealLoaderTicker,
 	}
+
+	if config.Marks != nil {
+		marks := cloneMarks(*config.Marks)
+		c.customMarks = &marks
+	}
+	c.setOutputStyle(config.Color, config.Characters, config.ColorEnabled, config.UnicodeEnabled)
+	return c
 }
 
 // SetDefault replaces the console used by package-level helpers.
@@ -400,12 +395,12 @@ func (c *Console) IsInteractive() bool {
 
 // SupportsColor reports whether ordinary output should contain ANSI styling.
 func (c *Console) SupportsColor() bool {
-	return c.shouldColor(c.stdout)
+	return c.renderStyle(c.stdout).color
 }
 
 // SupportsUnicode reports whether the console selected Unicode presentation characters.
 func (c *Console) SupportsUnicode() bool {
-	return c.unicodeEnabled
+	return c.outputStyle.Load().unicode
 }
 
 // Width returns the width of the default console.
@@ -457,38 +452,12 @@ func SupportsColor() bool {
 //
 //	previous := console.Default()
 //	defer console.SetDefault(previous)
-//	console.SetDefault(console.New(console.Config{Unicode: console.UnicodeNever}))
+//	console.SetDefault(console.New(console.Config{Characters: console.ASCII}))
 //
 //	fmt.Println(console.SupportsUnicode())
 //	// false
 func SupportsUnicode() bool {
 	return Default().SupportsUnicode()
-}
-
-// colorOverride resolves the named policy before consulting the legacy override.
-func colorOverride(config Config) *bool {
-	switch config.Color {
-	case ColorAuto:
-		return cloneBool(config.ColorEnabled)
-	case ColorAlways, ColorNever:
-		enabled := config.Color == ColorAlways
-		return &enabled
-	default:
-		panic("console: invalid color mode")
-	}
-}
-
-// unicodeOverride resolves the named policy before consulting the legacy override.
-func unicodeOverride(config Config) *bool {
-	switch config.Unicode {
-	case UnicodeAuto:
-		return config.UnicodeEnabled
-	case UnicodeAlways, UnicodeNever:
-		enabled := config.Unicode == UnicodeAlways
-		return &enabled
-	default:
-		panic("console: invalid Unicode mode")
-	}
 }
 
 // cloneBool copies an optional override so later caller mutation cannot race with output.
@@ -529,9 +498,9 @@ func detectUnicode(override *bool, getenv func(string) string) bool {
 }
 
 // shouldColor applies explicit, environment, and terminal policies in that order.
-func (c *Console) shouldColor(writer io.Writer) bool {
-	if c.colorEnabled != nil {
-		return *c.colorEnabled
+func (c *Console) shouldColor(writer io.Writer, override *bool) bool {
+	if override != nil {
+		return *override
 	}
 	if c.getenv("NO_COLOR") != "" {
 		return false

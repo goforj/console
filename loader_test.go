@@ -740,10 +740,16 @@ func TestLoaderRenderingStaysWithinConfiguredWidth(t *testing.T) {
 
 	for _, unicodeEnabled := range []bool{false, true} {
 		for width := 1; width <= 96; width++ {
-			console, _, _, _ := newLoaderTestConsole(true)
-			console.unicodeEnabled = unicodeEnabled
-			console.width = width
-			console.marks.SpinnerFrames = []string{"界界"}
+			characters := ASCII
+			if unicodeEnabled {
+				characters = Unicode
+			}
+			console := New(Config{
+				Color:      ColorNever,
+				Characters: characters,
+				Width:      width,
+				Marks:      &Marks{SpinnerFrames: []string{"界界"}},
+			})
 			loader := console.Loader("download long-lived artifacts")
 			loader.state = loaderRunning
 			loader.dynamic = true

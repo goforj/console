@@ -16,9 +16,9 @@ func main() {
 // run writes the table examples to an injected stream for deterministic verification.
 func run(stdout io.Writer) {
 	console.SetDefault(console.New(console.Config{
-		Stdout:  stdout,
-		Color:   console.ColorNever,
-		Unicode: console.UnicodeAlways,
+		Stdout:     stdout,
+		Color:      console.ColorNever,
+		Characters: console.Unicode,
 	}))
 
 	console.Table(
@@ -46,9 +46,9 @@ func run(stdout io.Writer) {
 	// test            3
 
 	console.SetDefault(console.New(console.Config{
-		Stdout:  stdout,
-		Color:   console.ColorNever,
-		Unicode: console.UnicodeNever,
+		Stdout:     stdout,
+		Color:      console.ColorNever,
+		Characters: console.ASCII,
 	}))
 	console.Table(
 		[]string{"Status", "Count"},

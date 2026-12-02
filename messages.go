@@ -149,32 +149,38 @@ func (c *Console) StderrWriter() io.Writer {
 
 // ActionMark returns the action indicator.
 func (c *Console) ActionMark() string {
-	return c.mark(c.stdout, ColorGray, c.marks.Action)
+	style := c.renderStyle(c.stdout)
+	return style.colorize(ColorGray, singleLineLayoutText(style.marks.Action))
 }
 
 // InfoMark returns the informational indicator.
 func (c *Console) InfoMark() string {
-	return c.mark(c.stdout, ColorGray, c.marks.Info)
+	style := c.renderStyle(c.stdout)
+	return style.colorize(ColorGray, singleLineLayoutText(style.marks.Info))
 }
 
 // SuccessMark returns the success indicator.
 func (c *Console) SuccessMark() string {
-	return c.mark(c.stdout, ColorGreen, c.marks.Success)
+	style := c.renderStyle(c.stdout)
+	return style.colorize(ColorGreen, singleLineLayoutText(style.marks.Success))
 }
 
 // WarnMark returns the warning indicator.
 func (c *Console) WarnMark() string {
-	return c.mark(c.stdout, ColorYellow, c.marks.Warn)
+	style := c.renderStyle(c.stdout)
+	return style.colorize(ColorYellow, singleLineLayoutText(style.marks.Warn))
 }
 
 // ErrorMark returns the error indicator using the stderr color policy.
 func (c *Console) ErrorMark() string {
-	return c.mark(c.stderr, ColorRed, c.marks.Error)
+	style := c.renderStyle(c.stderr)
+	return style.colorize(ColorRed, singleLineLayoutText(style.marks.Error))
 }
 
 // DebugMark returns the debug indicator.
 func (c *Console) DebugMark() string {
-	return c.mark(c.stdout, ColorGray, c.marks.Debug)
+	style := c.renderStyle(c.stdout)
+	return style.colorize(ColorGray, singleLineLayoutText(style.marks.Debug))
 }
 
 // Action prints an action message.
@@ -256,10 +262,10 @@ func (c *Console) Debugf(format string, arguments ...any) {
 
 // Style applies ANSI style sequences to value when color output is enabled.
 func (c *Console) Style(value string, styles ...string) string {
-	if value == "" || len(styles) == 0 || !c.shouldColor(c.stdout) {
+	if value == "" || len(styles) == 0 {
 		return value
 	}
-	return strings.Join(styles, "") + value + ColorReset
+	return c.renderStyle(c.stdout).styled(value, styles...)
 }
 
 // Colorize applies one ANSI color to value when color output is enabled.
@@ -548,13 +554,17 @@ func (c *Console) renderSemanticMessage(mark, message string) string {
 	return mark + " " + strings.Join(lines, "\n"+indent) + "\n"
 }
 
-// mark styles one semantic symbol according to its destination's color capability.
-func (c *Console) mark(writer io.Writer, color, symbol string) string {
-	symbol = singleLineLayoutText(symbol)
-	if symbol == "" || !c.shouldColor(writer) {
-		return symbol
+// styled applies a render's color policy to a string.
+func (r outputRender) styled(value string, styles ...string) string {
+	if value == "" || len(styles) == 0 || !r.color {
+		return value
 	}
-	return color + symbol + ColorReset
+	return strings.Join(styles, "") + value + ColorReset
+}
+
+// colorize applies a single color using the render's color policy.
+func (r outputRender) colorize(color, value string) string {
+	return r.styled(value, color)
 }
 
 // isDebugEnabled resolves the explicit override before the framework and conventional debug variables.

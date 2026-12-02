@@ -17,10 +17,10 @@ func main() {
 func run(stdout, stderr io.Writer) {
 	// Pin the output style so the markers are the same in terminals and logs.
 	console.SetDefault(console.New(console.Config{
-		Stdout:  stdout,
-		Stderr:  stderr,
-		Color:   console.ColorNever,
-		Unicode: console.UnicodeAlways,
+		Stdout:     stdout,
+		Stderr:     stderr,
+		Color:      console.ColorNever,
+		Characters: console.Unicode,
 	}))
 
 	console.Action("Building application")

@@ -25,7 +25,7 @@ func run(stdout io.Writer) {
 		Stdout:             &output,
 		InteractiveEnabled: &interactive,
 		Color:              console.ColorNever,
-		Unicode:            console.UnicodeAlways,
+		Characters:         console.Unicode,
 	}))
 
 	name, _ := console.Ask("Name")
