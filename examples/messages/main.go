@@ -15,6 +15,7 @@ func main() {
 
 // run writes the example to injected streams so its documented output stays testable.
 func run(stdout, stderr io.Writer) {
+	// Pin the output style so the markers are the same in terminals and logs.
 	color := false
 	unicode := true
 	console.SetDefault(console.New(console.Config{
