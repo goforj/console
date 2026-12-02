@@ -48,16 +48,15 @@ import "github.com/goforj/console"
 // main shows the stages of a command with the default console.
 func main() {
 	console.Action("Building application")
-	// - Building application
+	// · Building application
 	console.Infof("Environment: %s", "development")
-	// i Environment: development
+	// · Environment: development
 	console.Success("Application ready")
-	// + Application ready
+	// ✔ Application ready
 }
 ```
 
-The example shows plain output when redirected. The default console can use
-color and Unicode markers in an interactive terminal.
+The default console adapts its colors and markers to the terminal.
 
 ### Use a consistent output style
 
