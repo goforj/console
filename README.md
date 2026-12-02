@@ -70,20 +70,18 @@ import "github.com/goforj/console"
 
 // main prints the same messages with a fixed output style.
 func main() {
-	// Keep the Unicode markers and disable ANSI color.
-	color := false
-	unicode := true
+	// Force plain ASCII output. Each new(bool) points to false.
 	output := console.New(console.Config{
-		ColorEnabled:   &color,
-		UnicodeEnabled: &unicode,
+		ColorEnabled:   new(bool),
+		UnicodeEnabled: new(bool),
 	})
 
 	output.Action("Building application")
-	// · Building application
+	// - Building application
 	output.Infof("Environment: %s", "development")
-	// · Environment: development
+	// i Environment: development
 	output.Success("Application ready")
-	// ✔ Application ready
+	// + Application ready
 }
 ```
 
