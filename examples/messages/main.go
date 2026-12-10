@@ -5,7 +5,7 @@ import (
 	"io"
 	"os"
 
-	"github.com/goforj/console"
+	"goforj.dev/console"
 )
 
 // main prints the same semantic messages used by a typical command lifecycle.

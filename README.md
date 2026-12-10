@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <a href="https://pkg.go.dev/github.com/goforj/console"><img src="https://pkg.go.dev/badge/github.com/goforj/console.svg" alt="Go Reference"></a>
+  <a href="https://pkg.go.dev/goforj.dev/console"><img src="https://pkg.go.dev/badge/goforj.dev/console.svg" alt="Go Reference"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a>
   <a href="https://github.com/goforj/console/actions"><img src="https://github.com/goforj/console/actions/workflows/test.yml/badge.svg" alt="Go Test"></a>
   <a href="https://go.dev"><img src="https://img.shields.io/badge/go-1.26%2B-blue?logo=go" alt="Go 1.26 or newer"></a>
@@ -35,7 +35,7 @@
 Requires Go 1.26 or newer.
 
 ```sh
-go get github.com/goforj/console
+go get goforj.dev/console
 ```
 
 ## Quick start
@@ -43,7 +43,7 @@ go get github.com/goforj/console
 ```go
 package main
 
-import "github.com/goforj/console"
+import "goforj.dev/console"
 
 // main shows the stages of a command with the default console.
 func main() {
@@ -66,7 +66,7 @@ in a terminal and in logs.
 ```go
 package main
 
-import "github.com/goforj/console"
+import "goforj.dev/console"
 
 // main prints the same messages with a fixed output style.
 func main() {
@@ -284,7 +284,7 @@ Debug output is enabled by a nonzero `FORJ_DEBUG`, `APP_DEBUG`, or `DEBUG` value
 
 ## API index
 
-Complete declaration documentation is available on [pkg.go.dev](https://pkg.go.dev/github.com/goforj/console). The links below open source-comment examples in this README. Package declarations and global helpers come first; `Console` methods provide the isolated equivalent, while loader and progress lifecycle methods remain on their returned values.
+Complete declaration documentation is available on [pkg.go.dev](https://pkg.go.dev/goforj.dev/console). The links below open source-comment examples in this README. Package declarations and global helpers come first; `Console` methods provide the isolated equivalent, while loader and progress lifecycle methods remain on their returned values.
 
 | Group | Package API | Instance and lifecycle API |
 | --- | --- | --- |
@@ -2252,8 +2252,8 @@ fmt.Printf("%q\n", console.PadLeft("Go", 6))
 // "    Go"
 fmt.Printf("%q\n", console.PadCenter("Go", 6))
 // "  Go  "
-fmt.Println(console.TruncateMiddle("github.com/goforj/console", 15))
-// github.…console
+fmt.Println(console.TruncateMiddle("goforj.dev/console", 15))
+// goforj.…console
 fmt.Println(console.Wrap("deploying worker service", 10))
 // deploying
 // worker
@@ -2377,7 +2377,7 @@ The docs and examples are separate Go modules so release archives contain only t
 ## Documentation
 
 - [API index and examples](#api-index)
-- [Complete package documentation](https://pkg.go.dev/github.com/goforj/console)
+- [Complete package documentation](https://pkg.go.dev/goforj.dev/console)
 - [Report a bug or request a feature](https://github.com/goforj/console/issues)
 
 ## Releasing

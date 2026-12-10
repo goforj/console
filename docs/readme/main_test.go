@@ -433,7 +433,7 @@ func TestRenderAPI(t *testing.T) {
 	want := strings.Join([]string{
 		"## API index",
 		"",
-		"Complete declaration documentation is available on [pkg.go.dev](https://pkg.go.dev/github.com/goforj/console). The links below open source-comment examples in this README. Package declarations and global helpers come first; `Console` methods provide the isolated equivalent, while loader and progress lifecycle methods remain on their returned values.",
+		"Complete declaration documentation is available on [pkg.go.dev](https://pkg.go.dev/goforj.dev/console). The links below open source-comment examples in this README. Package declarations and global helpers come first; `Console` methods provide the isolated equivalent, while loader and progress lifecycle methods remain on their returned values.",
 		"",
 		"| Group | Package API | Instance and lifecycle API |",
 		"| --- | --- | --- |",

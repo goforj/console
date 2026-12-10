@@ -1,3 +1,3 @@
-module github.com/goforj/console/docs
+module goforj.dev/console/docs
 
 go 1.24.0
