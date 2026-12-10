@@ -5,7 +5,7 @@ import (
 	"io"
 	"os"
 
-	"github.com/goforj/console"
+	"goforj.dev/console"
 )
 
 // main renders a compact deployment summary.

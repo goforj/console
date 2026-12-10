@@ -6,7 +6,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/goforj/console"
+	"goforj.dev/console"
 )
 
 // useExampleDefault installs a deterministic package-level console and returns its restore function.
@@ -481,8 +481,8 @@ func ExampleStripANSI() {
 	// "    Go"
 	fmt.Printf("%q\n", console.PadCenter("Go", 6))
 	// "  Go  "
-	fmt.Println(console.TruncateMiddle("github.com/goforj/console", 15))
-	// github.…console
+	fmt.Println(console.TruncateMiddle("goforj.dev/console", 15))
+	// goforj.…console
 	fmt.Println(console.Wrap("deploying worker service", 10))
 	// deploying
 	// worker
@@ -493,7 +493,7 @@ func ExampleStripANSI() {
 	// 7
 	// "    Go"
 	// "  Go  "
-	// github.…console
+	// goforj.…console
 	// deploying
 	// worker
 	// service

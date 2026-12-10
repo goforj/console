@@ -6,7 +6,7 @@ import (
 	"io"
 	"os"
 
-	"github.com/goforj/console"
+	"goforj.dev/console"
 )
 
 // main writes one machine record and one human-facing status line.

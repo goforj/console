@@ -1,8 +1,8 @@
-module github.com/goforj/console/examples
+module goforj.dev/console/examples
 
 go 1.26.0
 
-require github.com/goforj/console v0.0.0
+require goforj.dev/console v0.0.0
 
 require (
 	github.com/rivo/uniseg v0.4.7 // indirect
@@ -10,4 +10,4 @@ require (
 	golang.org/x/term v0.48.0 // indirect
 )
 
-replace github.com/goforj/console => ./..
+replace goforj.dev/console => ./..

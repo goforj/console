@@ -1,4 +1,4 @@
-module github.com/goforj/console
+module goforj.dev/console
 
 go 1.26.0
 

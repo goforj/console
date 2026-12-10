@@ -5,7 +5,7 @@ import (
 	"io"
 	"os"
 
-	"github.com/goforj/console"
+	"goforj.dev/console"
 )
 
 // main renders one framed table followed by a compact, aligned summary.

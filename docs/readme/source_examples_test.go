@@ -149,7 +149,7 @@ func renderSourceExampleCommand(cases []sourceExampleCase) ([]byte, error) {
 	for _, path := range imports {
 		fmt.Fprintf(&source, "\t%q\n", path)
 	}
-	source.WriteString("\t\"github.com/goforj/console\"\n)\n\n")
+	source.WriteString("\t\"goforj.dev/console\"\n)\n\n")
 	source.WriteString("// configureSourceExampleConsole installs deterministic presentation and one merged output stream.\n")
 	source.WriteString("func configureSourceExampleConsole() {\n")
 	source.WriteString("\tcolor := false\n\tunicode := true\n\tanimations := false\n")

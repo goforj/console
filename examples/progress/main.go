@@ -5,7 +5,7 @@ import (
 	"io"
 	"os"
 
-	"github.com/goforj/console"
+	"goforj.dev/console"
 )
 
 // main advances determinate work and records an explicit successful outcome.

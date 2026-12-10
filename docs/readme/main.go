@@ -20,7 +20,7 @@ import (
 const (
 	apiStart      = "<!-- api:embed:start -->"
 	apiEnd        = "<!-- api:embed:end -->"
-	documentation = "https://pkg.go.dev/github.com/goforj/console"
+	documentation = "https://pkg.go.dev/goforj.dev/console"
 	setupStart    = "// @readme:setup:start"
 	setupEnd      = "// @readme:setup:end"
 )

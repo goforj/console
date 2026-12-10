@@ -8,7 +8,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/goforj/console"
+	"goforj.dev/console"
 )
 
 // main drives prompts with injected input so the complete exchange is reproducible.
