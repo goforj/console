@@ -11,15 +11,10 @@ import (
 //
 // Example: run a loader to completion
 //
-//	animations := false
-//	console.SetDefault(console.New(console.Config{
-//		AnimationsEnabled: &animations,
-//		Color: console.ColorNever,
-//		Characters: console.Unicode,
-//	}))
 //	var loader *console.Loader = console.NewLoader("Building application")
 //	if err := loader.Start(); err != nil {
-//		panic(err)
+//		console.Error(err.Error())
+//		return
 //	}
 //	// · Building application
 //	loader.Success("Application ready")
@@ -81,15 +76,10 @@ func (c *Console) Loader(message string) *Loader {
 //
 // Example:
 //
-//	animations := false
-//	console.SetDefault(console.New(console.Config{
-//		AnimationsEnabled: &animations,
-//		Color: console.ColorNever,
-//		Characters: console.Unicode,
-//	}))
 //	loader := console.NewLoader("Downloading modules")
 //	if err := loader.Start(); err != nil {
-//		panic(err)
+//		console.Error(err.Error())
+//		return
 //	}
 //	// · Downloading modules
 //	loader.Success("Modules ready")
@@ -103,14 +93,10 @@ func NewLoader(message string) *Loader {
 //
 // Example:
 //
-//	animations := false
-//	console.SetDefault(console.New(console.Config{
-//		AnimationsEnabled: &animations,
-//		Characters: console.Unicode,
-//	}))
 //	loader := console.NewLoader("Building application")
 //	if err := loader.Start(); err != nil {
-//		panic(err)
+//		console.Error(err.Error())
+//		return
 //	}
 //	// · Building application
 //	loader.Stop()
@@ -150,14 +136,10 @@ func (l *Loader) Start() error {
 //
 // Example:
 //
-//	animations := false
-//	console.SetDefault(console.New(console.Config{
-//		AnimationsEnabled: &animations,
-//		Characters: console.Unicode,
-//	}))
 //	loader := console.NewLoader("Downloading modules")
 //	if err := loader.Start(); err != nil {
-//		panic(err)
+//		console.Error(err.Error())
+//		return
 //	}
 //	// · Downloading modules
 //	loader.Update("Verifying modules")
@@ -181,14 +163,10 @@ func (l *Loader) Update(message string) {
 //
 // Example:
 //
-//	animations := false
-//	console.SetDefault(console.New(console.Config{
-//		AnimationsEnabled: &animations,
-//		Characters: console.Unicode,
-//	}))
 //	loader := console.NewLoader("Checking configuration")
 //	if err := loader.Start(); err != nil {
-//		panic(err)
+//		console.Error(err.Error())
+//		return
 //	}
 //	// · Checking configuration
 //	loader.Stop()
@@ -201,14 +179,10 @@ func (l *Loader) Stop() {
 //
 // Example:
 //
-//	animations := false
-//	console.SetDefault(console.New(console.Config{
-//		AnimationsEnabled: &animations,
-//		Characters: console.Unicode,
-//	}))
 //	loader := console.NewLoader("Publishing release")
 //	if err := loader.Start(); err != nil {
-//		panic(err)
+//		console.Error(err.Error())
+//		return
 //	}
 //	// · Publishing release
 //	loader.Success("Release published")
@@ -222,14 +196,10 @@ func (l *Loader) Success(message string) {
 //
 // Example:
 //
-//	animations := false
-//	console.SetDefault(console.New(console.Config{
-//		AnimationsEnabled: &animations,
-//		Characters: console.Unicode,
-//	}))
 //	loader := console.NewLoader("Checking optional tools")
 //	if err := loader.Start(); err != nil {
-//		panic(err)
+//		console.Error(err.Error())
+//		return
 //	}
 //	// · Checking optional tools
 //	loader.Warn("Optional tool not found")
@@ -243,14 +213,10 @@ func (l *Loader) Warn(message string) {
 //
 // Example:
 //
-//	animations := false
-//	console.SetDefault(console.New(console.Config{
-//		AnimationsEnabled: &animations,
-//		Characters: console.Unicode,
-//	}))
 //	loader := console.NewLoader("Uploading release")
 //	if err := loader.Start(); err != nil {
-//		panic(err)
+//		console.Error(err.Error())
+//		return
 //	}
 //	// · Uploading release
 //	loader.Fail("Registry refused upload")

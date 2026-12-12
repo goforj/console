@@ -595,15 +595,10 @@ A Loader is concurrency-safe, single-use, and must be constructed with Console.L
 the first call to Stop, Success, Warn, or Fail wins.
 
 ```go
-animations := false
-console.SetDefault(console.New(console.Config{
-	AnimationsEnabled: &animations,
-	Color: console.ColorNever,
-	Characters: console.Unicode,
-}))
 var loader *console.Loader = console.NewLoader("Building application")
 if err := loader.Start(); err != nil {
-	panic(err)
+	console.Error(err.Error())
+	return
 }
 // · Building application
 loader.Success("Application ready")
@@ -616,15 +611,10 @@ NewLoader constructs a loader using a snapshot of the current default console.
 It does not start the loader.
 
 ```go
-animations := false
-console.SetDefault(console.New(console.Config{
-	AnimationsEnabled: &animations,
-	Color: console.ColorNever,
-	Characters: console.Unicode,
-}))
 loader := console.NewLoader("Downloading modules")
 if err := loader.Start(); err != nil {
-	panic(err)
+	console.Error(err.Error())
+	return
 }
 // · Downloading modules
 loader.Success("Modules ready")
@@ -651,14 +641,10 @@ Fail completes the loader with an error message on stderr.
 An empty message reuses the loader's current message.
 
 ```go
-animations := false
-console.SetDefault(console.New(console.Config{
-	AnimationsEnabled: &animations,
-	Characters: console.Unicode,
-}))
 loader := console.NewLoader("Uploading release")
 if err := loader.Start(); err != nil {
-	panic(err)
+	console.Error(err.Error())
+	return
 }
 // · Uploading release
 loader.Fail("Registry refused upload")
@@ -671,14 +657,10 @@ Start begins the loader and is harmless when called more than once.
 Animated loaders can return ErrTransientActive when another live display owns the same console.
 
 ```go
-animations := false
-console.SetDefault(console.New(console.Config{
-	AnimationsEnabled: &animations,
-	Characters: console.Unicode,
-}))
 loader := console.NewLoader("Building application")
 if err := loader.Start(); err != nil {
-	panic(err)
+	console.Error(err.Error())
+	return
 }
 // · Building application
 loader.Stop()
@@ -689,14 +671,10 @@ loader.Stop()
 Stop removes the transient loader without printing a completion message.
 
 ```go
-animations := false
-console.SetDefault(console.New(console.Config{
-	AnimationsEnabled: &animations,
-	Characters: console.Unicode,
-}))
 loader := console.NewLoader("Checking configuration")
 if err := loader.Start(); err != nil {
-	panic(err)
+	console.Error(err.Error())
+	return
 }
 // · Checking configuration
 loader.Stop()
@@ -708,14 +686,10 @@ Success completes the loader with a success message.
 An empty message reuses the loader's current message.
 
 ```go
-animations := false
-console.SetDefault(console.New(console.Config{
-	AnimationsEnabled: &animations,
-	Characters: console.Unicode,
-}))
 loader := console.NewLoader("Publishing release")
 if err := loader.Start(); err != nil {
-	panic(err)
+	console.Error(err.Error())
+	return
 }
 // · Publishing release
 loader.Success("Release published")
@@ -728,14 +702,10 @@ Update changes the loader message and immediately redraws an active animation.
 Updates after a terminal operation are ignored.
 
 ```go
-animations := false
-console.SetDefault(console.New(console.Config{
-	AnimationsEnabled: &animations,
-	Characters: console.Unicode,
-}))
 loader := console.NewLoader("Downloading modules")
 if err := loader.Start(); err != nil {
-	panic(err)
+	console.Error(err.Error())
+	return
 }
 // · Downloading modules
 loader.Update("Verifying modules")
@@ -749,14 +719,10 @@ Warn completes the loader with a warning message.
 An empty message reuses the loader's current message.
 
 ```go
-animations := false
-console.SetDefault(console.New(console.Config{
-	AnimationsEnabled: &animations,
-	Characters: console.Unicode,
-}))
 loader := console.NewLoader("Checking optional tools")
 if err := loader.Start(); err != nil {
-	panic(err)
+	console.Error(err.Error())
+	return
 }
 // · Checking optional tools
 loader.Warn("Optional tool not found")
@@ -1058,15 +1024,10 @@ NewProgress constructs a progress display using a snapshot of the current defaul
 It does not start the display.
 
 ```go
-animations := false
-console.SetDefault(console.New(console.Config{
-	AnimationsEnabled: &animations,
-	Color: console.ColorNever,
-	Characters: console.Unicode,
-}))
 progress := console.NewProgress(2, "Deploying services")
 if err := progress.Start(); err != nil {
-	panic(err)
+	console.Error(err.Error())
+	return
 }
 // · Deploying services
 progress.Add(2)
@@ -1081,15 +1042,10 @@ A Progress is concurrency-safe, single-use, and must be constructed with Console
 the first call to Complete, Fail, or Stop wins.
 
 ```go
-animations := false
-console.SetDefault(console.New(console.Config{
-	AnimationsEnabled: &animations,
-	Color: console.ColorNever,
-	Characters: console.Unicode,
-}))
 var progress *console.Progress = console.NewProgress(2, "Deploying services")
 if err := progress.Start(); err != nil {
-	panic(err)
+	console.Error(err.Error())
+	return
 }
 // · Deploying services
 progress.Add(2)
@@ -1102,14 +1058,10 @@ progress.Complete("Services deployed")
 Add changes the completed amount by delta and clamps it between zero and the total.
 
 ```go
-animations := false
-console.SetDefault(console.New(console.Config{
-	AnimationsEnabled: &animations,
-	Characters: console.Unicode,
-}))
 progress := console.NewProgress(2, "Deploying services")
 if err := progress.Start(); err != nil {
-	panic(err)
+	console.Error(err.Error())
+	return
 }
 // · Deploying services
 progress.Add(1)
@@ -1124,14 +1076,10 @@ Complete fills and finishes the display with a success message.
 An empty message reuses the current progress message.
 
 ```go
-animations := false
-console.SetDefault(console.New(console.Config{
-	AnimationsEnabled: &animations,
-	Characters: console.Unicode,
-}))
 progress := console.NewProgress(1, "Packaging release")
 if err := progress.Start(); err != nil {
-	panic(err)
+	console.Error(err.Error())
+	return
 }
 // · Packaging release
 progress.Complete("Release ready")
@@ -1144,14 +1092,10 @@ Fail finishes the display with an error message on stderr.
 An empty message reuses the current progress message.
 
 ```go
-animations := false
-console.SetDefault(console.New(console.Config{
-	AnimationsEnabled: &animations,
-	Characters: console.Unicode,
-}))
 progress := console.NewProgress(1, "Publishing release")
 if err := progress.Start(); err != nil {
-	panic(err)
+	console.Error(err.Error())
+	return
 }
 // · Publishing release
 progress.Fail("Registry refused upload")
@@ -1164,14 +1108,10 @@ Set replaces the completed amount and clamps it between zero and the total.
 Reaching the total does not complete the display; Complete records the durable outcome.
 
 ```go
-animations := false
-console.SetDefault(console.New(console.Config{
-	AnimationsEnabled: &animations,
-	Characters: console.Unicode,
-}))
 progress := console.NewProgress(100, "Uploading release")
 if err := progress.Start(); err != nil {
-	panic(err)
+	console.Error(err.Error())
+	return
 }
 // · Uploading release
 progress.Set(100)
@@ -1185,14 +1125,10 @@ Start begins the progress display and is harmless when called more than once.
 Live terminal displays can return ErrTransientActive when another display owns the console.
 
 ```go
-animations := false
-console.SetDefault(console.New(console.Config{
-	AnimationsEnabled: &animations,
-	Characters: console.Unicode,
-}))
 progress := console.NewProgress(3, "Running checks")
 if err := progress.Start(); err != nil {
-	panic(err)
+	console.Error(err.Error())
+	return
 }
 // · Running checks
 progress.Stop()
@@ -1205,14 +1141,10 @@ The amount is clamped between zero and the total, and updates after a terminal
 operation are ignored.
 
 ```go
-animations := false
-console.SetDefault(console.New(console.Config{
-	AnimationsEnabled: &animations,
-	Characters: console.Unicode,
-}))
 progress := console.NewProgress(2, "Deploying API")
 if err := progress.Start(); err != nil {
-	panic(err)
+	console.Error(err.Error())
+	return
 }
 // · Deploying API
 progress.Step(1, "Deploying worker")
@@ -1225,14 +1157,10 @@ progress.Complete("")
 Stop removes the transient display without printing a completion message.
 
 ```go
-animations := false
-console.SetDefault(console.New(console.Config{
-	AnimationsEnabled: &animations,
-	Characters: console.Unicode,
-}))
 progress := console.NewProgress(1, "Checking release")
 if err := progress.Start(); err != nil {
-	panic(err)
+	console.Error(err.Error())
+	return
 }
 // · Checking release
 progress.Stop()
@@ -1244,14 +1172,10 @@ Update changes the progress message and immediately redraws a live terminal disp
 Updates after a terminal operation are ignored.
 
 ```go
-animations := false
-console.SetDefault(console.New(console.Config{
-	AnimationsEnabled: &animations,
-	Characters: console.Unicode,
-}))
 progress := console.NewProgress(2, "Deploying API")
 if err := progress.Start(); err != nil {
-	panic(err)
+	console.Error(err.Error())
+	return
 }
 // · Deploying API
 progress.Update("Deploying worker")

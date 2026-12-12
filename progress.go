@@ -18,15 +18,10 @@ var errInvalidProgressTotal = errors.New("console: progress total must be greate
 //
 // Example: track determinate work to completion
 //
-//	animations := false
-//	console.SetDefault(console.New(console.Config{
-//		AnimationsEnabled: &animations,
-//		Color: console.ColorNever,
-//		Characters: console.Unicode,
-//	}))
 //	var progress *console.Progress = console.NewProgress(2, "Deploying services")
 //	if err := progress.Start(); err != nil {
-//		panic(err)
+//		console.Error(err.Error())
+//		return
 //	}
 //	// · Deploying services
 //	progress.Add(2)
@@ -68,15 +63,10 @@ func (c *Console) Progress(total int, message string) *Progress {
 //
 // Example:
 //
-//	animations := false
-//	console.SetDefault(console.New(console.Config{
-//		AnimationsEnabled: &animations,
-//		Color: console.ColorNever,
-//		Characters: console.Unicode,
-//	}))
 //	progress := console.NewProgress(2, "Deploying services")
 //	if err := progress.Start(); err != nil {
-//		panic(err)
+//		console.Error(err.Error())
+//		return
 //	}
 //	// · Deploying services
 //	progress.Add(2)
@@ -91,14 +81,10 @@ func NewProgress(total int, message string) *Progress {
 //
 // Example:
 //
-//	animations := false
-//	console.SetDefault(console.New(console.Config{
-//		AnimationsEnabled: &animations,
-//		Characters: console.Unicode,
-//	}))
 //	progress := console.NewProgress(3, "Running checks")
 //	if err := progress.Start(); err != nil {
-//		panic(err)
+//		console.Error(err.Error())
+//		return
 //	}
 //	// · Running checks
 //	progress.Stop()
@@ -139,14 +125,10 @@ func (p *Progress) Start() error {
 //
 // Example:
 //
-//	animations := false
-//	console.SetDefault(console.New(console.Config{
-//		AnimationsEnabled: &animations,
-//		Characters: console.Unicode,
-//	}))
 //	progress := console.NewProgress(100, "Uploading release")
 //	if err := progress.Start(); err != nil {
-//		panic(err)
+//		console.Error(err.Error())
+//		return
 //	}
 //	// · Uploading release
 //	progress.Set(100)
@@ -170,14 +152,10 @@ func (p *Progress) Set(current int) {
 //
 // Example:
 //
-//	animations := false
-//	console.SetDefault(console.New(console.Config{
-//		AnimationsEnabled: &animations,
-//		Characters: console.Unicode,
-//	}))
 //	progress := console.NewProgress(2, "Deploying services")
 //	if err := progress.Start(); err != nil {
-//		panic(err)
+//		console.Error(err.Error())
+//		return
 //	}
 //	// · Deploying services
 //	progress.Add(1)
@@ -214,14 +192,10 @@ func (p *Progress) Add(delta int) {
 //
 // Example:
 //
-//	animations := false
-//	console.SetDefault(console.New(console.Config{
-//		AnimationsEnabled: &animations,
-//		Characters: console.Unicode,
-//	}))
 //	progress := console.NewProgress(2, "Deploying API")
 //	if err := progress.Start(); err != nil {
-//		panic(err)
+//		console.Error(err.Error())
+//		return
 //	}
 //	// · Deploying API
 //	progress.Step(1, "Deploying worker")
@@ -256,14 +230,10 @@ func (p *Progress) refresh() {
 //
 // Example:
 //
-//	animations := false
-//	console.SetDefault(console.New(console.Config{
-//		AnimationsEnabled: &animations,
-//		Characters: console.Unicode,
-//	}))
 //	progress := console.NewProgress(2, "Deploying API")
 //	if err := progress.Start(); err != nil {
-//		panic(err)
+//		console.Error(err.Error())
+//		return
 //	}
 //	// · Deploying API
 //	progress.Update("Deploying worker")
@@ -288,14 +258,10 @@ func (p *Progress) Update(message string) {
 //
 // Example:
 //
-//	animations := false
-//	console.SetDefault(console.New(console.Config{
-//		AnimationsEnabled: &animations,
-//		Characters: console.Unicode,
-//	}))
 //	progress := console.NewProgress(1, "Packaging release")
 //	if err := progress.Start(); err != nil {
-//		panic(err)
+//		console.Error(err.Error())
+//		return
 //	}
 //	// · Packaging release
 //	progress.Complete("Release ready")
@@ -309,14 +275,10 @@ func (p *Progress) Complete(message string) {
 //
 // Example:
 //
-//	animations := false
-//	console.SetDefault(console.New(console.Config{
-//		AnimationsEnabled: &animations,
-//		Characters: console.Unicode,
-//	}))
 //	progress := console.NewProgress(1, "Publishing release")
 //	if err := progress.Start(); err != nil {
-//		panic(err)
+//		console.Error(err.Error())
+//		return
 //	}
 //	// · Publishing release
 //	progress.Fail("Registry refused upload")
@@ -329,14 +291,10 @@ func (p *Progress) Fail(message string) {
 //
 // Example:
 //
-//	animations := false
-//	console.SetDefault(console.New(console.Config{
-//		AnimationsEnabled: &animations,
-//		Characters: console.Unicode,
-//	}))
 //	progress := console.NewProgress(1, "Checking release")
 //	if err := progress.Start(); err != nil {
-//		panic(err)
+//		console.Error(err.Error())
+//		return
 //	}
 //	// · Checking release
 //	progress.Stop()
