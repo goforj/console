@@ -4,9 +4,9 @@ import (
 	"errors"
 	"fmt"
 	"math/bits"
+	"strconv"
 	"strings"
 	"sync"
-	"sync/atomic"
 )
 
 // errInvalidProgressTotal reports a total that cannot represent determinate progress.
@@ -33,15 +33,15 @@ var errInvalidProgressTotal = errors.New("console: progress total must be greate
 //	progress.Complete("Services deployed")
 //	// ✔ Services deployed
 type Progress struct {
-	console *Console
+	console   *Console
+	showCount bool
 
-	mu           sync.Mutex
-	message      string
-	total        int
-	current      int
-	state        progressState
-	dynamic      bool
-	terminalDone atomic.Bool
+	mu      sync.Mutex
+	message string
+	total   int
+	current int
+	state   progressState
+	dynamic bool
 }
 
 // progressState identifies the one-way progress lifecycle.
@@ -114,7 +114,6 @@ func (p *Progress) Start() error {
 	}
 
 	p.dynamic = p.console.shouldAnimate()
-	percent := progressPercent(p.current, p.total)
 	if p.dynamic {
 		if err := p.console.acquireTransient(p); err != nil {
 			p.mu.Unlock()
@@ -123,7 +122,7 @@ func (p *Progress) Start() error {
 		p.state = progressRunning
 		p.mu.Unlock()
 		p.console.renderTransient(p)
-		p.console.setTerminalProgress(p, terminalProgressStateDeterminate, percent)
+		p.console.setTerminalProgress(p)
 		return nil
 	}
 
@@ -131,7 +130,7 @@ func (p *Progress) Start() error {
 	message := p.message
 	p.console.Action(message)
 	p.mu.Unlock()
-	p.console.setTerminalProgress(p, terminalProgressStateDeterminate, percent)
+	p.console.setTerminalProgress(p)
 	return nil
 }
 
@@ -161,15 +160,9 @@ func (p *Progress) Set(current int) {
 	}
 	p.current = clampProgressValue(current, p.total)
 	running := p.state == progressRunning
-	dynamic := running && p.dynamic
-	current = p.current
-	total := p.total
 	p.mu.Unlock()
-	if dynamic {
-		p.console.renderTransient(p)
-	}
 	if running {
-		p.console.setTerminalProgress(p, terminalProgressStateDeterminate, progressPercent(current, total))
+		p.refresh()
 	}
 }
 
@@ -209,15 +202,9 @@ func (p *Progress) Add(delta int) {
 		p.current += delta
 	}
 	running := p.state == progressRunning
-	dynamic := running && p.dynamic
-	current := p.current
-	total := p.total
 	p.mu.Unlock()
-	if dynamic {
-		p.console.renderTransient(p)
-	}
 	if running {
-		p.console.setTerminalProgress(p, terminalProgressStateDeterminate, progressPercent(current, total))
+		p.refresh()
 	}
 }
 
@@ -249,16 +236,19 @@ func (p *Progress) Step(current int, message string) {
 	p.current = clampProgressValue(current, p.total)
 	p.message = normalizeTransientMessage(message)
 	running := p.state == progressRunning
-	dynamic := running && p.dynamic
-	current = p.current
-	total := p.total
 	p.mu.Unlock()
-	if dynamic {
+	if running {
+		p.refresh()
+	}
+}
+
+// refresh lets each display read the latest count after concurrent updates release the lock.
+func (p *Progress) refresh() {
+	// Start fixes the display mode before any update can observe progressRunning.
+	if p.dynamic {
 		p.console.renderTransient(p)
 	}
-	if running {
-		p.console.setTerminalProgress(p, terminalProgressStateDeterminate, progressPercent(current, total))
-	}
+	p.console.setTerminalProgress(p)
 }
 
 // Update changes the progress message and immediately redraws a live terminal display.
@@ -381,7 +371,6 @@ func (p *Progress) finish(outcome progressFinish, message string) {
 		message = normalizeTransientMessage(message)
 	}
 	p.state = progressFinished
-	p.terminalDone.Store(true)
 	p.mu.Unlock()
 
 	if dynamic {
@@ -397,9 +386,14 @@ func (p *Progress) finish(outcome progressFinish, message string) {
 	}
 }
 
-// terminalProgressFinished lets the console reject progress updates that lost a race with completion.
-func (p *Progress) terminalProgressFinished() bool {
-	return p.terminalDone.Load()
+// terminalProgress snapshots the live indicator under the same lock as lifecycle changes.
+func (p *Progress) terminalProgress() (state, percent int) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if p.state != progressRunning {
+		return terminalProgressStateClear, 0
+	}
+	return terminalProgressStateDeterminate, progressPercent(p.current, p.total)
 }
 
 // renderTransient snapshots one carriage-return frame while the console owns output coordination.
@@ -435,6 +429,13 @@ func (p *Progress) renderLine(message string, current, total int) string {
 		return style.truncate(message, messageWidth) + " " + percentText
 	}
 
+	if p.showCount {
+		digits := len(strconv.Itoa(total))
+		// Reserve room for a useful label and bar before adding the count.
+		if width >= 24+2*digits+2 {
+			percentText += fmt.Sprintf(" %*d/%d", digits, current, total)
+		}
+	}
 	overhead := VisibleWidth(percentText) + 4
 	available := max(width-overhead, 8)
 	messageWidth := min(VisibleWidth(message), max(available-8, 0))

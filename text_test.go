@@ -597,3 +597,48 @@ func TestConsoleTextHelpersMatchPackageFunctions(t *testing.T) {
 		t.Fatalf("Console.Indent() = %q, want %q", got, want)
 	}
 }
+
+// TestTruncateAcrossLines keeps a clipped reset or hyperlink terminator from styling later output.
+func TestTruncateAcrossLines(t *testing.T) {
+	for _, style := range []struct{ open, close string }{
+		{ColorRed, ColorReset},
+		{"\x1b]8;;https://example.test\a", "\x1b]8;;\a"},
+	} {
+		input := style.open + "ab\ncdefg" + style.close + "\nok"
+		first := style.open + "ab" + style.close + "\n"
+		if got, want := Truncate(input, 3), first+style.open+"cd"+style.close+"…\nok"; got != want {
+			t.Errorf("Truncate = %q, want %q", got, want)
+		}
+		if got, want := TruncateMiddle(input, 3), first+style.open+"c"+style.close+"…"+style.open+"g"+style.close+"\nok"; got != want {
+			t.Errorf("TruncateMiddle = %q, want %q", got, want)
+		}
+		if got := Truncate(input, 8); got != input {
+			t.Errorf("unclipped input changed to %q", got)
+		}
+	}
+}
+
+// BenchmarkVisibleWidth measures labels common to prompts, tables, and live progress.
+func BenchmarkVisibleWidth(b *testing.B) {
+	for _, tc := range []struct{ name, label string }{
+		{"plain", "Downloading modules"},
+		{"styled", ColorGreen + "Downloading modules" + ColorReset},
+		{"unicode", "✔ Ready"},
+	} {
+		b.Run(tc.name, func(b *testing.B) {
+			b.ReportAllocs()
+			for b.Loop() {
+				VisibleWidth(tc.label)
+			}
+		})
+	}
+}
+
+// TestBalanceANSIResumesAfterMalformedEscape keeps an incomplete sequence from hiding a later style.
+func TestBalanceANSIResumesAfterMalformedEscape(t *testing.T) {
+	line := "abc\x1b[" + ColorRed + "error"
+	got := balanceANSILines([]string{line, "done" + ColorReset})
+	if got[0] != line+ColorReset || got[1] != ColorRed+"done"+ColorReset {
+		t.Fatalf("unbalanced lines %q", got)
+	}
+}

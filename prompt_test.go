@@ -55,6 +55,9 @@ func TestPromptMethodsRejectNonInteractiveInputWithoutReading(t *testing.T) {
 		name string
 		call func() error
 	}{
+		{name: "ask required", call: func() error { _, err := console.AskRequired("Name"); return err }},
+		{name: "choose many", call: func() error { _, err := console.ChooseMany("Pick", []string{"api"}); return err }},
+		{name: "pause", call: func() error { return console.Pause("") }},
 		{name: "ask", call: func() error { _, err := console.Ask("Name"); return err }},
 		{name: "ask default", call: func() error { _, err := console.AskDefault("Name", "Ada"); return err }},
 		{name: "ask secret", call: func() error { _, err := console.AskSecret("Password"); return err }},
@@ -87,6 +90,9 @@ func TestPromptMethodsPropagateInitialOutputErrors(t *testing.T) {
 		name string
 		call func(*Console) error
 	}{
+		{name: "ask required", call: func(console *Console) error { _, err := console.AskRequired("Name"); return err }},
+		{name: "choose many", call: func(console *Console) error { _, err := console.ChooseMany("Pick", []string{"api"}); return err }},
+		{name: "pause", call: func(console *Console) error { return console.Pause("") }},
 		{name: "ask", call: func(console *Console) error { _, err := console.Ask("Name"); return err }},
 		{name: "ask default", call: func(console *Console) error { _, err := console.AskDefault("Name", "Ada"); return err }},
 		{name: "ask secret", call: func(console *Console) error { _, err := console.AskSecret("Password"); return err }},
@@ -268,6 +274,20 @@ func TestPromptRetryWarningsPropagateOutputErrors(t *testing.T) {
 		call       func(*Console) error
 		wantOutput string
 	}{
+		{
+			name:       "required",
+			input:      "\n",
+			results:    []scriptedWriteResult{{accepted: -1}, {err: errors.New("warning failed")}},
+			call:       func(c *Console) error { _, err := c.AskRequired("Name"); return err },
+			wantOutput: "> Name: ",
+		},
+		{
+			name:       "choose many",
+			input:      "0\n",
+			results:    []scriptedWriteResult{{accepted: -1}, {accepted: -1}, {err: errors.New("warning failed")}},
+			call:       func(c *Console) error { _, err := c.ChooseMany("Pick", []string{"api"}); return err },
+			wantOutput: "Pick\n1. api\n> Choose one or more [1-1, comma-separated]: ",
+		},
 		{
 			name:    "confirm",
 			input:   "maybe\n",
@@ -733,5 +753,89 @@ func TestPackagePromptHelpersRouteThroughDefault(t *testing.T) {
 	secret, err := AskSecret("Token")
 	if err != nil || secret != "token" {
 		t.Fatalf("AskSecret() = %q, %v; want %q, nil", secret, err, "token")
+	}
+}
+
+// TestAskRequiredRetries verifies blank input skips checks and only the first failed check is shown.
+func TestAskRequiredRetries(t *testing.T) {
+	c, out, _ := newPromptTestConsole(strings.NewReader("  \nfoo\n  api  \n"), true)
+	previous := Default()
+	defer SetDefault(previous)
+	SetDefault(c)
+	var calls []string
+	name, err := AskRequired("Name", func(s string) error {
+		calls = append(calls, s)
+		if s == "foo" {
+			return errors.New("Name taken.")
+		}
+		return nil
+	}, func(s string) error {
+		calls = append(calls, "checked "+s)
+		return nil
+	})
+	if name != "api" || err != nil || strings.Join(calls, ",") != "foo,api,checked api" {
+		t.Fatalf("got %q, %v, checks %v", name, err, calls)
+	}
+	if got, want := out.String(), "> Name: ! Enter a value.\n> Name: ! Name taken.\n> Name: "; got != want {
+		t.Fatalf("output = %q, want %q", got, want)
+	}
+}
+
+// TestChooseManyRetries ensures invalid lists are rejected as a whole and the menu appears once.
+func TestChooseManyRetries(t *testing.T) {
+	c, out, _ := newPromptTestConsole(strings.NewReader("\n0\n1,4\n2,\n1,two\n3, 1,3,2\n"), true)
+	previous := Default()
+	defer SetDefault(previous)
+	SetDefault(c)
+	got, err := ChooseMany("Services", []string{"api", "api", "worker"})
+	if err != nil || strings.Join(got, ",") != "worker,api,api" {
+		t.Fatalf("got %v, %v", got, err)
+	}
+	if !strings.HasPrefix(out.String(), "Services\n1. api\n2. api\n3. worker\n") ||
+		strings.Count(out.String(), "Services") != 1 || strings.Count(out.String(), "! Enter numbers") != 5 {
+		t.Fatalf("unexpected menu or retries %q", out.String())
+	}
+}
+
+// TestChooseManyRejectsEmptyOptions checks configuration before starting a prompt.
+func TestChooseManyRejectsEmptyOptions(t *testing.T) {
+	reader := &promptReadSpy{}
+	c, out, _ := newPromptTestConsole(reader, true)
+	if got, err := c.ChooseMany("Pick", nil); err == nil || got != nil || out.Len() != 0 || reader.reads != 0 {
+		t.Fatalf("got %v, %v, output %q, reads %d", got, err, out.String(), reader.reads)
+	}
+}
+
+// TestPauseConsumesOneLine checks that subsequent questions retain buffered input.
+func TestPauseConsumesOneLine(t *testing.T) {
+	c, out, _ := newPromptTestConsole(strings.NewReader("\nready\napi\n"), true)
+	previous := Default()
+	defer SetDefault(previous)
+	SetDefault(c)
+	if err := Pause(""); err != nil {
+		t.Fatal(err)
+	}
+	if err := c.Pause("Continue"); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := c.AskRequired("Name"); err != nil || got != "api" {
+		t.Fatalf("got %q, %v", got, err)
+	}
+	if got := out.String(); got != "> Press Enter to continue: > Continue: > Name: " {
+		t.Fatalf("output = %q", got)
+	}
+}
+
+// TestPromptRetriesStopOnEOF ensures closed input cannot trigger another retry.
+func TestPromptRetriesStopOnEOF(t *testing.T) {
+	c, _, _ := newPromptTestConsole(strings.NewReader("\n"), true)
+	if got, err := c.AskRequired("Name"); !errors.Is(err, io.EOF) || got != "" {
+		t.Fatalf("AskRequired = %q, %v", got, err)
+	}
+	if got, err := c.ChooseMany("Pick", []string{"api"}); !errors.Is(err, io.EOF) || got != nil {
+		t.Fatalf("ChooseMany = %v, %v", got, err)
+	}
+	if err := c.Pause(""); !errors.Is(err, io.EOF) {
+		t.Fatalf("Pause = %v", err)
 	}
 }

@@ -26,6 +26,9 @@ func FuzzTextLayoutInvariants(f *testing.F) {
 		}
 		width++
 
+		if got, want := VisibleWidth(value), tokenizedWidth(value); got != want {
+			t.Fatalf("VisibleWidth(%q) = %d, want %d", value, got, want)
+		}
 		stripped := StripANSI(value)
 		if utf8.ValidString(value) && !strings.ContainsRune(stripped, '\x1b') {
 			if got, want := VisibleWidth(stripped), VisibleWidth(value); got != want {

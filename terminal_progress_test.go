@@ -3,6 +3,7 @@ package console
 import (
 	"bytes"
 	"strings"
+	"sync/atomic"
 	"testing"
 )
 
@@ -146,7 +147,7 @@ func TestTerminalProgressOwnershipPreventsCrossLifecycleClears(t *testing.T) {
 	}
 	second.Stop()
 	first.Stop()
-	commandConsole.setTerminalProgress(first, terminalProgressStateIndeterminate, 0)
+	commandConsole.setTerminalProgress(first)
 
 	got := stdout.String()
 	if count := strings.Count(got, terminalProgressSequence(terminalProgressStateIndeterminate, 0)); count != 1 {
@@ -163,5 +164,54 @@ func TestTerminalProgressSequenceClampsPercent(t *testing.T) {
 	}
 	if got, want := terminalProgressSequence(terminalProgressStateDeterminate, 101), "\x1b]9;4;1;100\x07"; got != want {
 		t.Fatalf("overflow sequence = %q, want %q", got, want)
+	}
+}
+
+// TestTerminalProgressUsesLatestValue delays one update until a later one has reached the terminal.
+func TestTerminalProgressUsesLatestValue(t *testing.T) {
+	c, stdout, _ := newTerminalProgressTestConsole(boolPointer(true), true)
+	p := c.Progress(4, "Copying")
+	if err := p.Start(); err != nil {
+		t.Fatal(err)
+	}
+	defer p.Stop()
+
+	paused := make(chan struct{})
+	resume := make(chan struct{})
+	done := make(chan struct{})
+	var probes atomic.Int32
+	c.isTerminal = func(int) bool {
+		if probes.Add(1) == 1 {
+			close(paused)
+			<-resume
+		}
+		return true
+	}
+	go func() {
+		defer close(done)
+		p.Add(1)
+	}()
+	<-paused
+	p.Step(3, "Finishing")
+	close(resume)
+	<-done
+
+	if got := stdout.String(); !strings.HasSuffix(got, terminalProgressSequence(terminalProgressStateDeterminate, 75)) {
+		t.Fatalf("last terminal update should show 75%%, got %q", got)
+	}
+}
+
+// TestTerminalProgressIgnoresDelayedCompletion keeps a late update from reviving a stopped indicator.
+func TestTerminalProgressIgnoresDelayedCompletion(t *testing.T) {
+	c, stdout, _ := newTerminalProgressTestConsole(boolPointer(true), true)
+	p := c.Progress(4, "Copying")
+	if err := p.Start(); err != nil {
+		t.Fatal(err)
+	}
+	p.Stop()
+	before := stdout.String()
+	c.setTerminalProgress(p)
+	if got := stdout.String(); got != before {
+		t.Fatalf("stopped display wrote %q, want %q", got, before)
 	}
 }

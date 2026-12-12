@@ -322,15 +322,15 @@ func TestConsoleWidthUsesConfigurationDescriptorEnvironmentAndFallback(t *testin
 		wantSizeCalls int
 	}{
 		{name: "configured width", configured: 44, descriptor: true, detected: 120, columns: "99", want: 44, wantSizeCalls: 0},
-		{name: "configured width is capped", configured: math.MaxInt, descriptor: true, detected: 120, columns: "99", want: maximumTerminalWidth, wantSizeCalls: 0},
+		{name: "configured width is capped", configured: math.MaxInt, descriptor: true, detected: 120, columns: "99", want: maximumTerminalDimension, wantSizeCalls: 0},
 		{name: "descriptor width", descriptor: true, detected: 120, columns: "99", want: 120, wantSizeCalls: 1},
-		{name: "descriptor width is capped", descriptor: true, detected: math.MaxInt, columns: "99", want: maximumTerminalWidth, wantSizeCalls: 1},
+		{name: "descriptor width is capped", descriptor: true, detected: math.MaxInt, columns: "99", want: maximumTerminalDimension, wantSizeCalls: 1},
 		{name: "zero descriptor width uses columns", descriptor: true, detected: 0, columns: " 91 ", want: 91, wantSizeCalls: 1},
 		{name: "negative descriptor width uses columns", descriptor: true, detected: -5, columns: "92", want: 92, wantSizeCalls: 1},
 		{name: "descriptor error uses columns", descriptor: true, detectionErr: true, columns: "93", want: 93, wantSizeCalls: 1},
 		{name: "writer without descriptor uses columns", columns: "94", want: 94, wantSizeCalls: 0},
-		{name: "columns width is capped", columns: strconv.Itoa(math.MaxInt), want: maximumTerminalWidth, wantSizeCalls: 0},
-		{name: "unsigned columns width is capped", columns: "18446744073709551615", want: maximumTerminalWidth, wantSizeCalls: 0},
+		{name: "columns width is capped", columns: strconv.Itoa(math.MaxInt), want: maximumTerminalDimension, wantSizeCalls: 0},
+		{name: "unsigned columns width is capped", columns: "18446744073709551615", want: maximumTerminalDimension, wantSizeCalls: 0},
 		{name: "invalid columns uses fallback", columns: "wide", want: 80, wantSizeCalls: 0},
 		{name: "zero columns uses fallback", columns: "0", want: 80, wantSizeCalls: 0},
 		{name: "negative columns uses fallback", columns: "-1", want: 80, wantSizeCalls: 0},
@@ -584,4 +584,19 @@ func TestSetDefaultRejectsNil(t *testing.T) {
 	}()
 
 	SetDefault(nil)
+}
+
+// TestNewWithWrappedWriters covers interface fields whose dynamic values cannot be compared.
+func TestNewWithWrappedWriters(t *testing.T) {
+	type writer struct {
+		io.Writer
+		metadata any
+	}
+	var out bytes.Buffer
+	w := writer{&out, []string{"console"}}
+	c := New(Config{Stdout: w, Stderr: w})
+	c.Println("ready")
+	if got := out.String(); got != "ready\n" {
+		t.Fatalf("output = %q", got)
+	}
 }
