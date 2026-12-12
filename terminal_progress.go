@@ -13,7 +13,7 @@ const (
 // terminalProgressOwner prevents a completed concurrent display from restoring stale terminal state.
 type terminalProgressOwner interface {
 	transientOwner
-	terminalProgressFinished() bool
+	terminalProgress() (state, percent int)
 }
 
 // shouldRenderTerminalProgress keeps terminal-owned indicators out of redirected output and automation logs.
@@ -29,16 +29,18 @@ func (c *Console) shouldRenderTerminalProgress() bool {
 }
 
 // setTerminalProgress gives one live display ownership of the terminal's singular progress indicator.
-func (c *Console) setTerminalProgress(owner terminalProgressOwner, state, progress int) {
+func (c *Console) setTerminalProgress(owner terminalProgressOwner) {
 	if !c.shouldRenderTerminalProgress() {
 		return
 	}
 	c.terminalProgressMu.Lock()
 	defer c.terminalProgressMu.Unlock()
-	if owner.terminalProgressFinished() {
+	if c.terminalProgressOwner != nil && c.terminalProgressOwner != owner {
 		return
 	}
-	if c.terminalProgressOwner != nil && c.terminalProgressOwner != owner {
+	// Concurrent updates can reach this lock in a different order than they changed the count.
+	state, progress := owner.terminalProgress()
+	if state == terminalProgressStateClear {
 		return
 	}
 	c.terminalProgressOwner = owner

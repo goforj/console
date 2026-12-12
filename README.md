@@ -28,7 +28,16 @@
 </p>
 <!-- goforj:navigation:end -->
 
-`console` is a small toolkit for the output layer shared by command-line applications: semantic messages, coordinated writers, ANSI-aware text, composable layout, bordered and compact tables, trees, prompts, loaders, and progress. It is deliberately not a full-screen TUI framework. There is no event loop, raw-mode ownership, command parser, subprocess runner, or logging pipeline to adopt.
+Use `console` to show progress, ask questions, and print summaries in a Go command. The same command can animate a task in a terminal and write a start line and a result to a log.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/goforj/console/main/docs/assets/status-dark.png">
+    <img src="https://raw.githubusercontent.com/goforj/console/main/docs/assets/status-light.png" width="625" alt="Production status example with a release and region summary. The API and scheduler are ready. One of two workers is starting.">
+  </picture>
+</p>
+
+Run the [status example](examples/status/main.go) from this repository with `go -C examples run ./status`.
 
 ## Installation
 
@@ -56,74 +65,35 @@ func main() {
 }
 ```
 
-The default console adapts its colors and markers to the terminal.
+The default console adapts its colors and markers to the terminal. Use the package functions in a command, or create a console when you need separate writers or a fixed style.
 
-### Use a consistent output style
+| When you need to | Use |
+| --- | --- |
+| Run a function and report its outcome | [`Task`](#task) |
+| Process a slice and show progress | [`Each`](#each) |
+| Require a valid answer | [`AskRequired`](#askrequired) |
+| Select several items | [`ChooseMany`](#choosemany) |
+| Show service status | [`Badge`](#badge) and [`Table`](#table) |
 
-Create a separate console when the markers and color need to stay the same
-in a terminal and in logs.
+### Capture plain output
 
-```go
-package main
-
-import "goforj.dev/console"
-
-// main prints the same messages with a fixed output style.
-func main() {
-	// Keep the same plain ASCII output in terminals and logs.
-	output := console.New(console.Config{
-		Color:   console.ColorNever,
-		Characters: console.ASCII,
-	})
-
-	output.Action("Building application")
-	// - Building application
-	output.Infof("Environment: %s", "development")
-	// i Environment: development
-	output.Success("Application ready")
-	// + Application ready
-}
-```
-
-Omit either setting to let Console auto-detect. An explicit mode takes
-priority over the corresponding legacy field, `ColorEnabled` or
-`UnicodeEnabled`.
-
-To change an existing console, call
-[`SetOutputStyle`](#setoutputstyle). Active displays pick up the
-new style on their next redraw.
-
-### Capture or style output
-
-Common operations are available both as package-level helpers and as methods on `*Console`. The examples lead with the concise package helpers, which use the process-wide default console. Libraries and applications that need isolated writers or independent runtime policy should construct an instance instead. Construction is the only naming exception: package helpers use `console.NewLoader` and `console.NewProgress`, while instances use `Loader` and `Progress`.
+Pass a buffer to `New` to capture output without changing the process-wide default.
 
 ```go
 var output bytes.Buffer
-
-console.SetDefault(console.New(console.Config{
-	Stdout: &output,
-	Stderr: &output,
-	Color:  console.ColorNever,
-}))
-
-console.Warn("Configuration is incomplete")
+c := console.New(console.Config{
+	Stdout:     &output,
+	Color:      console.ColorNever,
+	Characters: console.ASCII,
+})
+c.Success("Application ready")
 fmt.Print(output.String())
-// ! Configuration is incomplete
+// + Application ready
 ```
 
-Use `ColorAlways` to keep ANSI styling when writing to a buffer.
+Omit either mode to use automatic detection. Explicit modes take priority over the legacy `ColorEnabled` and `UnicodeEnabled` fields. [`SetOutputStyle`](#setoutputstyle) also updates live displays on the next redraw.
 
-```go
-var output bytes.Buffer
-console.SetDefault(console.New(console.Config{
-	Stdout:  &output,
-	Color:   console.ColorAlways,
-	Characters: console.Unicode,
-}))
-console.Success("ANSI styling is forced")
-fmt.Printf("%q\n", strings.TrimSuffix(output.String(), "\n"))
-// "\x1b[32m✔\x1b[0m ANSI styling is forced"
-```
+The generic function `Each` uses the default console. For an isolated console, use `c.Progress` to control the display while you process items.
 
 ## What it provides
 
@@ -133,7 +103,7 @@ fmt.Printf("%q\n", strings.TrimSuffix(output.String(), "\n"))
 - ANSI-aware width, wrapping, end and middle truncation, indentation, and left/right/center padding.
 - Printing and render-only forms of sections, rules, key/value summaries, lists, boxes, tables, and trees.
 - Bordered tables by default, plus one compact form, fixed widths, alignment, wrapping, and ASCII fallbacks.
-- Line-oriented questions, defaults, confirmation, numbered choices, and non-echoed secret input.
+- Line-oriented questions, validation, defaults, single and multiple selections, confirmation, and hidden input.
 - Concurrency-safe loaders and determinate progress that become stable semantic lines when redirected.
 - Optional terminal-owned progress indicators for terminal tabs, windows, and taskbars that support OSC 9;4.
 - Configurable writers, input, marks, terminal hooks, environment lookup, and exit behavior.
@@ -151,7 +121,9 @@ fmt.Printf("%q\n", strings.TrimSuffix(output.String(), "\n"))
 
 ## Layout
 
-Layout helpers write through a `Console`. Their `RenderSection`, `RenderRule`, `RenderKeyValues`, `RenderList`, `RenderTree`, `RenderBox`, and `RenderTable` counterparts return the same presentation without a trailing newline, ready for composition.
+Use [`Rule`](#rule) to divide sections and [`DottedKeyValues`](#dottedkeyvalues) to align values at the right edge. [`Badge`](#badge) returns a label you can place in a table, box, or summary. A color terminal highlights the label. Plain output uses brackets.
+
+Layout helpers write through a `Console`. The matching `Render` functions return the same text without a trailing newline. Use [`Width`](#width) and [`Height`](#height) to check how much space is available. If the terminal cannot report its size, the console checks `COLUMNS` and `LINES` before falling back to 80 columns and 24 rows.
 
 ```go
 console.SetDefault(console.New(console.Config{
@@ -175,7 +147,18 @@ Borders, marks, list bullets, tree connectors, progress bars, and loader frames 
 
 ## Loaders and progress
 
-Constructing a loader or progress display has no side effects. `Start` claims the console's single transient line when animation is possible; another live loader or progress display receives `ErrTransientActive`.
+Use [`Task`](#task) for one operation and [`Each`](#each) for a slice. Pass your function directly.
+
+| Work | Call |
+| --- | --- |
+| Install dependencies with `install() error` | `return console.Task("Install dependencies", install)` |
+| Upload a slice of paths with `upload(path string) error` | `return console.Each("Upload files", paths, upload)` |
+
+`Each` processes items in order and stops at the first error. The final count includes only completed items. An empty slice produces no output. Both helpers return the original error. If another live display owns the line, they return `ErrTransientActive` before starting work.
+
+Live terminals show elapsed time when space permits. Narrow terminals drop the timing first. Redirected output records the start and outcome without animation or timing.
+
+Use a loader directly when you need to change the label or finish with a warning. Constructing a loader or progress display has no side effects. `Start` claims the console's single transient line when animation is possible; another live loader or progress display receives `ErrTransientActive`.
 
 ```go
 var output bytes.Buffer
@@ -221,7 +204,18 @@ Progress follows the same lifecycle: `Set`, `Add`, and `Update` change live stat
 
 ## Prompts
 
-Prompts return `ErrNonInteractive` when their input or output is not a terminal or when `CI` is set to a truthy value. Tests and scripts can opt in explicitly.
+| To ask for | Call |
+| --- | --- |
+| A nonempty answer | `console.AskRequired("Project name")` |
+| An answer checked by your own function | `console.AskRequired("Project name", validateName)` |
+| One or more services | `console.ChooseMany("Services", []string{"API", "Worker", "Scheduler"})` |
+| Acknowledgment | `console.Pause("Press Enter to continue")` |
+
+`AskRequired` trims the answer and retries blank input. Each check has the signature `func(string) error`. The first error message appears as a warning before the question repeats. Keep checks free of prompts on the same console.
+
+`ChooseMany` accepts comma-separated numbers. For the services above, `3, 1, 3` selects Scheduler and API in that order. If any number is invalid, the user can retry the whole selection.
+
+Prompts return `ErrNonInteractive` before reading input if either stdin or stdout is outside a terminal, or if `CI` is set to a truthy value. Tests and scripts can opt in with `InteractiveEnabled`.
 
 ```go
 var output bytes.Buffer
@@ -241,12 +235,25 @@ fmt.Println(confirmed, err)
 // true <nil>
 ```
 
-The prompt reader is retained for the lifetime of the console, so sequential prompts do not lose input to buffering.
-While a prompt waits for input, complete writes from other goroutines wait rather than overwrite the live input line.
+Use the same console for sequential questions so the next prompt can read any buffered input. While a prompt waits for an answer, writes through that console wait until the user finishes typing.
 
-`AskSecret` uses terminal password input and never falls back to an echoed line. Tests and custom terminal integrations can inject `Config.ReadSecret`; the returned value is never printed by the package.
+`AskSecret` reads without echoing the answer. Tests and custom terminals can supply `Config.ReadSecret`.
 
-`Choose` returns the selected value. Use `ChooseIndex` when the zero-based position is more useful for looking up related configuration.
+`Choose` returns the selected value. Use `ChooseIndex` to look up related configuration by its zero-based position. Pass `-1` as the default index to require an explicit choice.
+
+### Validate an answer
+
+The [worker count example](examples/workers/main.go) uses `AskDefault` in a loop. Press Enter to accept four workers, or enter a whole number from 1 to 32. An invalid answer triggers a warning and another prompt. An input error ends the loop, so closing stdin never selects the default or causes repeated prompts.
+
+Run the example in a terminal and try `0`, then `8`.
+
+```text
+$ go -C examples run ./workers
+› Workers [4]: 0
+! Enter a whole number from 1 to 32.
+› Workers [4]: 8
+✔ Worker count set to 8
+```
 
 ## Output behavior
 
@@ -275,7 +282,9 @@ Debug output is enabled by a nonzero `FORJ_DEBUG`, `APP_DEBUG`, or `DEBUG` value
 | Bordered, compact, and ASCII tables | `go -C examples run ./tables` |
 | Redirect-safe loader lifecycle | `go -C examples run ./loader` |
 | Redirect-safe progress lifecycle | `go -C examples run ./progress` |
+| Deployment status with badges | `go -C examples run ./status` |
 | Scripted questions and confirmation | `go -C examples run ./prompts` |
+| Interactive worker count with validation | `go -C examples run ./workers` |
 | Complete deployment lifecycle | `go -C examples run ./deploy` |
 | Actionable validation report | `go -C examples run ./validation` |
 | Machine stdout and status stderr | `go -C examples run ./ci` |
@@ -289,17 +298,17 @@ Complete declaration documentation is available on [pkg.go.dev](https://pkg.go.d
 | Group | Package API | Instance and lifecycle API |
 | --- | --- | --- |
 | Boxes | [Box](#box) · [BoxColor](#boxcolor) · [BoxOption](#boxoption) · [BoxPadding](#boxpadding) · [BoxTitle](#boxtitle) · [BoxWidth](#boxwidth) · [RenderBox](#renderbox) | [Console.Box](#box) · [Console.RenderBox](#renderbox) |
-| Layout | [KV](#kv) · [KeyValue](#keyvalue) · [KeyValueMap](#keyvaluemap) · [KeyValues](#keyvalues) · [List](#list) · [NumberedList](#numberedlist) · [RenderKeyValueMap](#renderkeyvaluemap) · [RenderKeyValues](#renderkeyvalues) · [RenderList](#renderlist) · [RenderNumberedList](#rendernumberedlist) · [RenderRule](#renderrule) · [RenderSection](#rendersection) · [Rule](#rule) · [Section](#section) | [Console.KeyValueMap](#keyvaluemap) · [Console.KeyValues](#keyvalues) · [Console.List](#list) · [Console.NumberedList](#numberedlist) · [Console.RenderKeyValueMap](#renderkeyvaluemap) · [Console.RenderKeyValues](#renderkeyvalues) · [Console.RenderList](#renderlist) · [Console.RenderNumberedList](#rendernumberedlist) · [Console.RenderRule](#renderrule) · [Console.RenderSection](#rendersection) · [Console.Rule](#rule) · [Console.Section](#section) |
-| Loaders | [Loader](#loader) · [NewLoader](#newloader) | [Console.Loader](#newloader) · [Loader.Fail](#loader-fail) · [Loader.Start](#loader-start) · [Loader.Stop](#loader-stop) · [Loader.Success](#loader-success) · [Loader.Update](#loader-update) · [Loader.Warn](#loader-warn) |
+| Layout | [DottedKeyValues](#dottedkeyvalues) · [KV](#kv) · [KeyValue](#keyvalue) · [KeyValueMap](#keyvaluemap) · [KeyValues](#keyvalues) · [List](#list) · [NumberedList](#numberedlist) · [RenderDottedKeyValues](#renderdottedkeyvalues) · [RenderKeyValueMap](#renderkeyvaluemap) · [RenderKeyValues](#renderkeyvalues) · [RenderList](#renderlist) · [RenderNumberedList](#rendernumberedlist) · [RenderRule](#renderrule) · [RenderSection](#rendersection) · [Rule](#rule) · [Section](#section) | [Console.DottedKeyValues](#dottedkeyvalues) · [Console.KeyValueMap](#keyvaluemap) · [Console.KeyValues](#keyvalues) · [Console.List](#list) · [Console.NumberedList](#numberedlist) · [Console.RenderDottedKeyValues](#renderdottedkeyvalues) · [Console.RenderKeyValueMap](#renderkeyvaluemap) · [Console.RenderKeyValues](#renderkeyvalues) · [Console.RenderList](#renderlist) · [Console.RenderNumberedList](#rendernumberedlist) · [Console.RenderRule](#renderrule) · [Console.RenderSection](#rendersection) · [Console.Rule](#rule) · [Console.Section](#section) |
+| Loaders | [Loader](#loader) · [NewLoader](#newloader) · [Task](#task) | [Console.Loader](#newloader) · [Console.Task](#task) · [Loader.Fail](#loader-fail) · [Loader.Start](#loader-start) · [Loader.Stop](#loader-stop) · [Loader.Success](#loader-success) · [Loader.Update](#loader-update) · [Loader.Warn](#loader-warn) |
 | Marks | [ActionMark](#actionmark) · [DebugMark](#debugmark) · [ErrorMark](#errormark) · [InfoMark](#infomark) · [SuccessMark](#successmark) · [WarnMark](#warnmark) | [Console.ActionMark](#actionmark) · [Console.DebugMark](#debugmark) · [Console.ErrorMark](#errormark) · [Console.InfoMark](#infomark) · [Console.SuccessMark](#successmark) · [Console.WarnMark](#warnmark) |
 | Messages | [Action](#action) · [Actionf](#actionf) · [Debug](#debug) · [Debugf](#debugf) · [Error](#error) · [Errorf](#errorf) · [Fatal](#fatal) · [Fatalf](#fatalf) · [Info](#info) · [Infof](#infof) · [Success](#success) · [Successf](#successf) · [Warn](#warn) · [Warnf](#warnf) | [Console.Action](#action) · [Console.Actionf](#actionf) · [Console.Debug](#debug) · [Console.Debugf](#debugf) · [Console.Error](#error) · [Console.Errorf](#errorf) · [Console.Fatal](#fatal) · [Console.Fatalf](#fatalf) · [Console.Info](#info) · [Console.Infof](#infof) · [Console.Success](#success) · [Console.Successf](#successf) · [Console.Warn](#warn) · [Console.Warnf](#warnf) |
 | Output | [NewLine](#newline) · [Print](#print) · [Printf](#printf) · [Println](#println) · [StderrWriter](#stderrwriter) · [StdoutWriter](#stdoutwriter) | [Console.NewLine](#newline) · [Console.Print](#print) · [Console.Printf](#printf) · [Console.Println](#println) · [Console.StderrWriter](#stderrwriter) · [Console.StdoutWriter](#stdoutwriter) |
-| Progress | [NewProgress](#newprogress) · [Progress](#progress) | [Console.Progress](#newprogress) · [Progress.Add](#progress-add) · [Progress.Complete](#progress-complete) · [Progress.Fail](#progress-fail) · [Progress.Set](#progress-set) · [Progress.Start](#progress-start) · [Progress.Step](#progress-step) · [Progress.Stop](#progress-stop) · [Progress.Update](#progress-update) |
-| Prompts | [Ask](#ask) · [AskDefault](#askdefault) · [AskSecret](#asksecret) · [Choose](#choose) · [ChooseIndex](#chooseindex) · [Confirm](#confirm) · [ErrNonInteractive](#errnoninteractive) | [Console.Ask](#ask) · [Console.AskDefault](#askdefault) · [Console.AskSecret](#asksecret) · [Console.Choose](#choose) · [Console.ChooseIndex](#chooseindex) · [Console.Confirm](#confirm) |
+| Progress | [Each](#each) · [NewProgress](#newprogress) · [Progress](#progress) | [Console.Progress](#newprogress) · [Progress.Add](#progress-add) · [Progress.Complete](#progress-complete) · [Progress.Fail](#progress-fail) · [Progress.Set](#progress-set) · [Progress.Start](#progress-start) · [Progress.Step](#progress-step) · [Progress.Stop](#progress-stop) · [Progress.Update](#progress-update) |
+| Prompts | [Ask](#ask) · [AskDefault](#askdefault) · [AskRequired](#askrequired) · [AskSecret](#asksecret) · [Choose](#choose) · [ChooseIndex](#chooseindex) · [ChooseMany](#choosemany) · [Confirm](#confirm) · [ErrNonInteractive](#errnoninteractive) · [Pause](#pause) | [Console.Ask](#ask) · [Console.AskDefault](#askdefault) · [Console.AskRequired](#askrequired) · [Console.AskSecret](#asksecret) · [Console.Choose](#choose) · [Console.ChooseIndex](#chooseindex) · [Console.ChooseMany](#choosemany) · [Console.Confirm](#confirm) · [Console.Pause](#pause) |
 | Runtime | [ASCII](#charactermode) · [ASCIIMarks](#asciimarks) · [CharacterMode](#charactermode) · [CharactersAuto](#charactermode) · [ColorAlways](#colormode) · [ColorAuto](#colormode) · [ColorMode](#colormode) · [ColorNever](#colormode) · [Config](#config) · [Console](#console) · [Default](#default) · [DefaultMarks](#defaultmarks) · [Marks](#marks) · [New](#new) · [SetDefault](#setdefault) · [SetOutputStyle](#setoutputstyle) · [Unicode](#charactermode) | [Console.SetOutputStyle](#setoutputstyle) |
-| Styling | [ColorBlack](#colorblack) · [ColorBlue](#colorblue) · [ColorBoldGreen](#colorboldgreen) · [ColorBoldWhite](#colorboldwhite) · [ColorCyan](#colorcyan) · [ColorGray](#colorgray) · [ColorGreen](#colorgreen) · [ColorMagenta](#colormagenta) · [ColorRed](#colorred) · [ColorReset](#colorreset) · [ColorWhite](#colorwhite) · [ColorYellow](#coloryellow) · [Colorize](#colorize) · [Style](#style) · [StyleBold](#stylebold) · [StyleDim](#styledim) · [StyleUnderline](#styleunderline) | [Console.Colorize](#colorize) · [Console.Style](#style) |
+| Styling | [Badge](#badge) · [ColorBlack](#colorblack) · [ColorBlue](#colorblue) · [ColorBoldGreen](#colorboldgreen) · [ColorBoldWhite](#colorboldwhite) · [ColorCyan](#colorcyan) · [ColorGray](#colorgray) · [ColorGreen](#colorgreen) · [ColorMagenta](#colormagenta) · [ColorRed](#colorred) · [ColorReset](#colorreset) · [ColorWhite](#colorwhite) · [ColorYellow](#coloryellow) · [Colorize](#colorize) · [Style](#style) · [StyleBold](#stylebold) · [StyleDim](#styledim) · [StyleUnderline](#styleunderline) | [Console.Badge](#badge) · [Console.Colorize](#colorize) · [Console.Style](#style) |
 | Tables | [RenderTable](#rendertable) · [Table](#table) · [TableCenterAlign](#tablecenteralign) · [TableCompact](#tablecompact) · [TableOption](#tableoption) · [TableRightAlign](#tablerightalign) · [TableWidths](#tablewidths) | [Console.RenderTable](#rendertable) · [Console.Table](#table) |
-| Terminal | [ErrTransientActive](#errtransientactive) · [IsInteractive](#isinteractive) · [SupportsColor](#supportscolor) · [SupportsUnicode](#supportsunicode) · [Width](#width) | [Console.IsInteractive](#isinteractive) · [Console.SupportsColor](#supportscolor) · [Console.SupportsUnicode](#supportsunicode) · [Console.Width](#width) |
+| Terminal | [ErrTransientActive](#errtransientactive) · [Height](#height) · [IsInteractive](#isinteractive) · [SupportsColor](#supportscolor) · [SupportsUnicode](#supportsunicode) · [Width](#width) | [Console.Height](#height) · [Console.IsInteractive](#isinteractive) · [Console.SupportsColor](#supportscolor) · [Console.SupportsUnicode](#supportsunicode) · [Console.Width](#width) |
 | Text | [ExpandTabs](#expandtabs) · [Indent](#indent) · [PadCenter](#padcenter) · [PadLeft](#padleft) · [PadRight](#padright) · [StripANSI](#stripansi) · [Truncate](#truncate) · [TruncateMiddle](#truncatemiddle) · [VisibleWidth](#visiblewidth) · [Wrap](#wrap) | [Console.ExpandTabs](#expandtabs) · [Console.Indent](#indent) · [Console.PadCenter](#padcenter) · [Console.PadLeft](#padleft) · [Console.PadRight](#padright) · [Console.StripANSI](#stripansi) · [Console.Truncate](#truncate) · [Console.TruncateMiddle](#truncatemiddle) · [Console.VisibleWidth](#visiblewidth) · [Console.Wrap](#wrap) |
 | Trees | [Node](#node) · [RenderTree](#rendertree) · [Tree](#tree) · [TreeNode](#treenode) | [Console.RenderTree](#rendertree) · [Console.Tree](#tree) |
 
@@ -398,6 +407,17 @@ fmt.Println(console.RenderBox("complete", console.BoxColor("")))
 
 ### Layout
 
+#### <a id="dottedkeyvalues"></a>DottedKeyValues
+
+DottedKeyValues prints a summary with dotted leaders on the default console.
+
+```go
+console.SetDefault(console.New(console.Config{Width: 20}))
+console.DottedKeyValues(console.KV("Region", "west"), console.KV("Workers", 4))
+// Region ........ west
+// Workers .......... 4
+```
+
 #### <a id="kv"></a>KV
 
 KV creates one ordered key/value entry.
@@ -464,6 +484,16 @@ console.NumberedList("build", "test", "publish")
 // 1. build
 // 2. test
 // 3. publish
+```
+
+#### <a id="renderdottedkeyvalues"></a>RenderDottedKeyValues
+
+RenderDottedKeyValues formats a dotted summary for composition.
+
+```go
+console.SetDefault(console.New(console.Config{Width: 20}))
+fmt.Println(console.RenderDottedKeyValues(console.KV("Region", "west")))
+// Region ........ west
 ```
 
 #### <a id="renderkeyvaluemap"></a>RenderKeyValueMap
@@ -595,6 +625,20 @@ if err := loader.Start(); err != nil {
 // · Downloading modules
 loader.Success("Modules ready")
 // ✔ Modules ready
+```
+
+#### <a id="task"></a>Task
+
+Task runs work with a loader on the default console and returns any error.
+Live terminals show elapsed time when it fits. Redirected output omits timing.
+
+```go
+check := func() error { return nil }
+if err := console.Task("Check configuration", check); err != nil {
+	return
+}
+// · Check configuration
+// ✔ Check configuration
 ```
 
 #### <a id="loader-fail"></a>Loader.Fail
@@ -985,6 +1029,25 @@ fmt.Fprintln(console.StdoutWriter(), "download complete")
 
 ### Progress
 
+#### <a id="each"></a>Each
+
+Each runs work once per item in slice order, showing progress on the default
+console. It stops at the first error and returns it unchanged. An empty slice
+produces no output. If the display cannot start, no items are processed.
+
+```go
+files := []string{"app.go", "main.go"}
+var checked []string
+err := console.Each("Check files", files, func(file string) error {
+	checked = append(checked, file)
+	return nil
+})
+// · Check files
+// ✔ Check files (2/2)
+fmt.Println(checked, err)
+// [app.go main.go] <nil>
+```
+
 #### <a id="newprogress"></a>NewProgress
 
 NewProgress constructs a progress display using a snapshot of the current default console.
@@ -1235,6 +1298,25 @@ fmt.Println(environment, err)
 // production <nil>
 ```
 
+#### <a id="askrequired"></a>AskRequired
+
+AskRequired asks for a nonempty value through the default console.
+Checks receive trimmed input and must not prompt on the same console.
+The first error becomes a warning before the question repeats.
+
+```go
+var output bytes.Buffer
+interactive := true
+console.SetDefault(console.New(console.Config{
+	Stdin: strings.NewReader("  api  \n"),
+	Stdout: &output,
+	InteractiveEnabled: &interactive,
+}))
+name, err := console.AskRequired("Project name")
+fmt.Println(name, err)
+// api <nil>
+```
+
 #### <a id="asksecret"></a>AskSecret
 
 AskSecret prompts without echoing input through the default console.
@@ -1303,6 +1385,24 @@ fmt.Println(index, err)
 // 1 <nil>
 ```
 
+#### <a id="choosemany"></a>ChooseMany
+
+ChooseMany asks for comma-separated option numbers through the default console.
+It returns each selected position once, in the order entered.
+
+```go
+var output bytes.Buffer
+interactive := true
+console.SetDefault(console.New(console.Config{
+	Stdin: strings.NewReader("3, 1\n"),
+	Stdout: &output,
+	InteractiveEnabled: &interactive,
+}))
+services, err := console.ChooseMany("Services", []string{"API", "Worker", "Scheduler"})
+fmt.Println(services, err)
+// [Scheduler API] <nil>
+```
+
 #### <a id="confirm"></a>Confirm
 
 Confirm asks for confirmation through the default console.
@@ -1334,6 +1434,27 @@ console.SetDefault(console.New(console.Config{InteractiveEnabled: &interactive})
 _, err := console.Ask("Name")
 fmt.Println(errors.Is(err, console.ErrNonInteractive))
 // true
+```
+
+#### <a id="pause"></a>Pause
+
+Pause waits for acknowledgment through the default console.
+Pass an empty string for the standard prompt.
+
+```go
+var output bytes.Buffer
+interactive := true
+console.SetDefault(console.New(console.Config{
+	Stdin: strings.NewReader("\n"),
+	Stdout: &output,
+	InteractiveEnabled: &interactive,
+	Characters: console.Unicode,
+}))
+if err := console.Pause(""); err != nil {
+	return
+}
+fmt.Println(strings.TrimSpace(output.String()))
+// › Press Enter to continue:
 ```
 
 
@@ -1482,6 +1603,16 @@ fmt.Print(output.String())
 
 
 ### Styling
+
+#### <a id="badge"></a>Badge
+
+Badge formats a status label for use in messages, tables, or summaries.
+
+```go
+console.SetDefault(console.New(console.Config{Color: console.ColorNever}))
+fmt.Println(console.Badge("Running", console.ColorGreen))
+// [Running]
+```
 
 #### <a id="colorblack"></a>ColorBlack
 
@@ -1770,6 +1901,24 @@ ErrTransientActive is returned when another live loader or progress display owns
 ```go
 fmt.Println(console.ErrTransientActive)
 // console: another transient display is already active
+```
+
+#### <a id="height"></a>Height
+
+Height returns the height of the default console in rows.
+
+```go
+console.SetDefault(console.New(console.Config{
+	Stdout: &bytes.Buffer{},
+	Getenv: func(key string) string {
+		if key == "LINES" {
+			return "40"
+		}
+		return ""
+	},
+}))
+fmt.Println(console.Height())
+// 40
 ```
 
 #### <a id="isinteractive"></a>IsInteractive

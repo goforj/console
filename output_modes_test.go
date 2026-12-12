@@ -186,6 +186,8 @@ func TestConcurrentRendersUseOneOutputStyle(t *testing.T) {
 	}
 	renderings := []rendering{
 		{"mark", func(c *Console) string { return c.SuccessMark() }},
+		{"badge", func(c *Console) string { return c.Badge("Ready", ColorGreen) }},
+		{"dotted summary", func(c *Console) string { return c.RenderDottedKeyValues(KV("Service", "web"), KV("State", "ready")) }},
 		{"section", func(c *Console) string { return c.RenderSection("deploy") }},
 		{"rule", func(c *Console) string { return c.RenderRule("deploy") }},
 		{"box", func(c *Console) string { return c.RenderBox("ready", BoxTitle("status")) }},

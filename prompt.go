@@ -83,7 +83,7 @@ func (c *Console) Confirm(prompt string, defaultValue bool) (bool, error) {
 		case "n", "no":
 			return false, nil
 		default:
-			if err := c.writePromptOutput(c.renderSemanticMessage(c.WarnMark(), "Please answer yes or no.")); err != nil {
+			if err := c.promptWarning("Please answer yes or no."); err != nil {
 				return false, err
 			}
 		}
@@ -116,7 +116,7 @@ func (c *Console) ChooseIndex(prompt string, options []string, defaultIndex int)
 	c.inputMu.Lock()
 	defer c.inputMu.Unlock()
 
-	if err := c.writePromptOutput(singleLineLayoutText(prompt) + "\n" + c.renderList(options, true)); err != nil {
+	if err := c.writeChoices(prompt, options); err != nil {
 		return -1, err
 	}
 	for {
@@ -136,10 +136,116 @@ func (c *Console) ChooseIndex(prompt string, options []string, defaultIndex int)
 			return selection - 1, nil
 		}
 		warning := fmt.Sprintf("Choose a number from 1 to %d.", len(options))
-		if err := c.writePromptOutput(c.renderSemanticMessage(c.WarnMark(), warning)); err != nil {
+		if err := c.promptWarning(warning); err != nil {
 			return -1, err
 		}
 	}
+}
+
+// AskRequired retries blank answers and applies optional checks to the trimmed
+// value in order. The first error is shown as a warning before retrying.
+// Checks must not start another prompt on the same console.
+func (c *Console) AskRequired(prompt string, checks ...func(string) error) (string, error) {
+	if !c.IsInteractive() {
+		return "", ErrNonInteractive
+	}
+	c.inputMu.Lock()
+	defer c.inputMu.Unlock()
+
+	for {
+		answer, err := c.promptLine(prompt)
+		if err != nil {
+			return "", err
+		}
+		if problem := validateAnswer(answer, checks); problem != nil {
+			if err := c.promptWarning(problem.Error()); err != nil {
+				return "", err
+			}
+			continue
+		}
+		return answer, nil
+	}
+}
+
+// validateAnswer handles empty input before any application-specific check runs.
+func validateAnswer(answer string, checks []func(string) error) error {
+	if answer == "" {
+		return errors.New("Enter a value.")
+	}
+	for _, check := range checks {
+		if err := check(answer); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// ChooseMany returns one or more options in input order. Enter comma-separated
+// numbers starting at 1. Repeated numbers count once. An invalid number rejects
+// the entire answer so the caller never receives a partial selection.
+func (c *Console) ChooseMany(prompt string, options []string) ([]string, error) {
+	if len(options) == 0 {
+		return nil, errors.New("console: choose requires at least one option")
+	}
+	if !c.IsInteractive() {
+		return nil, ErrNonInteractive
+	}
+	c.inputMu.Lock()
+	defer c.inputMu.Unlock()
+
+	if err := c.writeChoices(prompt, options); err != nil {
+		return nil, err
+	}
+	label := fmt.Sprintf("Choose one or more [1-%d, comma-separated]", len(options))
+	for {
+		answer, err := c.promptLine(label)
+		if err != nil {
+			return nil, err
+		}
+		if selected := parseChoices(answer, options); selected != nil {
+			return selected, nil
+		}
+		if err := c.promptWarning(fmt.Sprintf("Enter numbers from 1 to %d separated by commas.", len(options))); err != nil {
+			return nil, err
+		}
+	}
+}
+
+// parseChoices deduplicates by position so separate options may share a label.
+func parseChoices(answer string, options []string) []string {
+	seen := make(map[int]bool)
+	var selected []string
+	for part := range strings.SplitSeq(answer, ",") {
+		n, err := strconv.Atoi(strings.TrimSpace(part))
+		if err != nil || n < 1 || n > len(options) {
+			return nil
+		}
+		if !seen[n] {
+			selected = append(selected, options[n-1])
+			seen[n] = true
+		}
+	}
+	return selected
+}
+
+// writeChoices keeps the visible numbering consistent for single and multiple selections.
+func (c *Console) writeChoices(prompt string, options []string) error {
+	return c.writePromptOutput(singleLineLayoutText(prompt) + "\n" + c.renderList(options, true))
+}
+
+// promptWarning reports output failures so a retry cannot silently wait for more input.
+func (c *Console) promptWarning(message string) error {
+	return c.writePromptOutput(c.renderSemanticMessage(c.WarnMark(), message))
+}
+
+// Pause waits for a line of input and discards the answer. An empty prompt
+// uses "Press Enter to continue". Non-interactive consoles return ErrNonInteractive.
+func (c *Console) Pause(prompt string) error {
+	if prompt == "" {
+		prompt = "Press Enter to continue"
+	}
+	_, err := c.Ask(prompt)
+	return err
 }
 
 // Ask prompts through the default console.
@@ -272,6 +378,67 @@ func Choose(prompt string, options []string, defaultIndex int) (string, error) {
 //	// 1 <nil>
 func ChooseIndex(prompt string, options []string, defaultIndex int) (int, error) {
 	return Default().ChooseIndex(prompt, options, defaultIndex)
+}
+
+// AskRequired asks for a nonempty value through the default console.
+// Checks receive trimmed input and must not prompt on the same console.
+// The first error becomes a warning before the question repeats.
+//
+// Example:
+//
+//	var output bytes.Buffer
+//	interactive := true
+//	console.SetDefault(console.New(console.Config{
+//		Stdin: strings.NewReader("  api  \n"),
+//		Stdout: &output,
+//		InteractiveEnabled: &interactive,
+//	}))
+//	name, err := console.AskRequired("Project name")
+//	fmt.Println(name, err)
+//	// api <nil>
+func AskRequired(prompt string, checks ...func(string) error) (string, error) {
+	return Default().AskRequired(prompt, checks...)
+}
+
+// ChooseMany asks for comma-separated option numbers through the default console.
+// It returns each selected position once, in the order entered.
+//
+// Example:
+//
+//	var output bytes.Buffer
+//	interactive := true
+//	console.SetDefault(console.New(console.Config{
+//		Stdin: strings.NewReader("3, 1\n"),
+//		Stdout: &output,
+//		InteractiveEnabled: &interactive,
+//	}))
+//	services, err := console.ChooseMany("Services", []string{"API", "Worker", "Scheduler"})
+//	fmt.Println(services, err)
+//	// [Scheduler API] <nil>
+func ChooseMany(prompt string, options []string) ([]string, error) {
+	return Default().ChooseMany(prompt, options)
+}
+
+// Pause waits for acknowledgment through the default console.
+// Pass an empty string for the standard prompt.
+//
+// Example:
+//
+//	var output bytes.Buffer
+//	interactive := true
+//	console.SetDefault(console.New(console.Config{
+//		Stdin: strings.NewReader("\n"),
+//		Stdout: &output,
+//		InteractiveEnabled: &interactive,
+//		Characters: console.Unicode,
+//	}))
+//	if err := console.Pause(""); err != nil {
+//		return
+//	}
+//	fmt.Println(strings.TrimSpace(output.String()))
+//	// › Press Enter to continue:
+func Pause(prompt string) error {
+	return Default().Pause(prompt)
 }
 
 // ask serializes a complete prompt session so buffered input cannot be consumed by another caller.

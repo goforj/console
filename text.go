@@ -46,6 +46,25 @@ func (c *Console) StripANSI(value string) string {
 //	fmt.Println(console.VisibleWidth("Go界"))
 //	// 4
 func VisibleWidth(value string) int {
+	// Printable ASCII needs no grapheme mapping, even when styled.
+	width := 0
+	for index := 0; index < len(value); {
+		if value[index] >= ' ' && value[index] <= '~' {
+			width++
+			index++
+			continue
+		}
+		if end, ok := ansiSequenceEnd(value, index); ok {
+			index = end
+			continue
+		}
+		return tokenizedWidth(value)
+	}
+	return width
+}
+
+// tokenizedWidth measures the full input because a later rune can change an earlier cluster's width.
+func tokenizedWidth(value string) int {
 	maximum := 0
 	current := 0
 	for _, token := range displayTokens(value) {
@@ -95,7 +114,7 @@ func TruncateMiddle(value string, width int) string {
 	if width < 1 {
 		return ""
 	}
-	lines := strings.Split(strings.ReplaceAll(value, "\r\n", "\n"), "\n")
+	lines := truncationLines(value, width)
 	for index, line := range lines {
 		lines[index] = truncateMiddleLine(line, width)
 	}
@@ -108,12 +127,25 @@ func (c *Console) TruncateMiddle(value string, width int) string {
 	return TruncateMiddle(value, width)
 }
 
+// truncationLines balances styles before clipping can discard a reset intended for an earlier line.
+func truncationLines(value string, width int) []string {
+	lines := strings.Split(strings.ReplaceAll(value, "\r\n", "\n"), "\n")
+	if len(lines) > 1 && strings.Contains(value, "\x1b") {
+		for _, line := range lines {
+			if VisibleWidth(line) > width {
+				return balanceANSILines(lines)
+			}
+		}
+	}
+	return lines
+}
+
 // truncateWithTail shortens each line with a caller-selected one-cell truncation marker.
 func truncateWithTail(value string, width int, tail string) string {
 	if width < 1 {
 		return ""
 	}
-	lines := strings.Split(strings.ReplaceAll(value, "\r\n", "\n"), "\n")
+	lines := truncationLines(value, width)
 	for index, line := range lines {
 		lines[index] = truncateLine(line, width, tail)
 	}
@@ -810,27 +842,36 @@ func balanceANSILines(lines []string) []string {
 	activeHyperlink := ""
 	for index, line := range lines {
 		prefix := activeHyperlink + strings.Join(active, "")
-		for _, token := range displayTokens(line) {
-			if !token.escape {
+		// Balancing only needs complete escapes, so avoid measuring each grapheme again.
+		for rest := line; len(rest) > 0; {
+			start := strings.IndexByte(rest, '\x1b')
+			if start < 0 {
+				break
+			}
+			end, ok := ansiSequenceEnd(rest, start)
+			if !ok {
+				rest = rest[start+1:]
 				continue
 			}
-			if target, ok := osc8Target(token.raw); ok {
+			sequence := rest[start:end]
+			rest = rest[end:]
+			if target, ok := osc8Target(sequence); ok {
 				if target == "" {
 					activeHyperlink = ""
 				} else {
-					activeHyperlink = token.raw
+					activeHyperlink = sequence
 				}
 				continue
 			}
-			if !isSGRSequence(token.raw) {
+			if !isSGRSequence(sequence) {
 				continue
 			}
-			resetsAll, hasStyle := sgrProperties(token.raw)
+			resetsAll, hasStyle := sgrProperties(sequence)
 			if resetsAll {
 				active = active[:0]
 			}
 			if hasStyle {
-				active = append(active, token.raw)
+				active = append(active, sequence)
 			}
 		}
 

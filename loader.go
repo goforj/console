@@ -2,7 +2,6 @@ package console
 
 import (
 	"sync"
-	"sync/atomic"
 	"time"
 )
 
@@ -28,14 +27,13 @@ import (
 type Loader struct {
 	console *Console
 
-	mu           sync.Mutex
-	message      string
-	state        loaderState
-	dynamic      bool
-	frame        int
-	stop         chan struct{}
-	done         chan struct{}
-	terminalDone atomic.Bool
+	mu      sync.Mutex
+	message string
+	state   loaderState
+	dynamic bool
+	frame   int
+	stop    chan struct{}
+	done    chan struct{}
 }
 
 // loaderState identifies the one-way loader lifecycle.
@@ -135,7 +133,7 @@ func (l *Loader) Start() error {
 		go l.animate(l.stop, l.done)
 		l.mu.Unlock()
 		l.console.renderTransient(l)
-		l.console.setTerminalProgress(l, terminalProgressStateIndeterminate, 0)
+		l.console.setTerminalProgress(l)
 		return nil
 	}
 
@@ -143,7 +141,7 @@ func (l *Loader) Start() error {
 	message := l.message
 	l.console.Action(message)
 	l.mu.Unlock()
-	l.console.setTerminalProgress(l, terminalProgressStateIndeterminate, 0)
+	l.console.setTerminalProgress(l)
 	return nil
 }
 
@@ -288,7 +286,6 @@ func (l *Loader) finish(outcome loaderFinish, message string) {
 		message = normalizeTransientMessage(message)
 	}
 	l.state = loaderFinished
-	l.terminalDone.Store(true)
 	l.mu.Unlock()
 
 	if dynamic {
@@ -308,9 +305,14 @@ func (l *Loader) finish(outcome loaderFinish, message string) {
 	}
 }
 
-// terminalProgressFinished lets the console reject loader updates that lost a race with completion.
-func (l *Loader) terminalProgressFinished() bool {
-	return l.terminalDone.Load()
+// terminalProgress snapshots the live indicator under the same lock as lifecycle changes.
+func (l *Loader) terminalProgress() (state, percent int) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if l.state != loaderRunning {
+		return terminalProgressStateClear, 0
+	}
+	return terminalProgressStateIndeterminate, 0
 }
 
 // animate advances frames until the winning terminal operation closes stop.

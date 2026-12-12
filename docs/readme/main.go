@@ -44,11 +44,11 @@ var apiGroupManifest = []apiGroupDefinition{
 		"Box", "BoxColor", "BoxOption", "BoxPadding", "BoxTitle", "BoxWidth", "RenderBox",
 	}},
 	{name: "Layout", symbols: []string{
-		"KV", "KeyValue", "KeyValueMap", "KeyValues", "List", "NumberedList",
-		"RenderKeyValueMap", "RenderKeyValues", "RenderList", "RenderNumberedList",
+		"DottedKeyValues", "KV", "KeyValue", "KeyValueMap", "KeyValues", "List", "NumberedList",
+		"RenderDottedKeyValues", "RenderKeyValueMap", "RenderKeyValues", "RenderList", "RenderNumberedList",
 		"RenderRule", "RenderSection", "Rule", "Section",
 	}},
-	{name: "Loaders", symbols: []string{"Loader", "NewLoader"}},
+	{name: "Loaders", symbols: []string{"Loader", "NewLoader", "Task"}},
 	{name: "Marks", symbols: []string{
 		"ActionMark", "DebugMark", "ErrorMark", "InfoMark", "SuccessMark", "WarnMark",
 	}},
@@ -59,16 +59,16 @@ var apiGroupManifest = []apiGroupDefinition{
 	{name: "Output", symbols: []string{
 		"NewLine", "Print", "Printf", "Println", "StderrWriter", "StdoutWriter",
 	}},
-	{name: "Progress", symbols: []string{"NewProgress", "Progress"}},
+	{name: "Progress", symbols: []string{"Each", "NewProgress", "Progress"}},
 	{name: "Prompts", symbols: []string{
-		"Ask", "AskDefault", "AskSecret", "Choose", "ChooseIndex", "Confirm", "ErrNonInteractive",
+		"Ask", "AskDefault", "AskRequired", "AskSecret", "Choose", "ChooseIndex", "ChooseMany", "Confirm", "ErrNonInteractive", "Pause",
 	}},
 	{name: "Runtime", symbols: []string{
 		"ASCIIMarks", "ColorAlways", "ColorAuto", "ColorMode", "ColorNever", "Config", "Console",
 		"Default", "DefaultMarks", "Marks", "New", "SetDefault", "SetOutputStyle", "ASCII", "CharacterMode", "CharactersAuto", "Unicode",
 	}},
 	{name: "Styling", symbols: []string{
-		"ColorBlack", "ColorBlue", "ColorBoldGreen", "ColorBoldWhite", "ColorCyan", "ColorGray",
+		"Badge", "ColorBlack", "ColorBlue", "ColorBoldGreen", "ColorBoldWhite", "ColorCyan", "ColorGray",
 		"ColorGreen", "ColorMagenta", "ColorRed", "ColorReset", "ColorWhite", "ColorYellow",
 		"Colorize", "Style", "StyleBold", "StyleDim", "StyleUnderline",
 	}},
@@ -77,7 +77,7 @@ var apiGroupManifest = []apiGroupDefinition{
 		"TableRightAlign", "TableWidths",
 	}},
 	{name: "Terminal", symbols: []string{
-		"ErrTransientActive", "IsInteractive", "SupportsColor", "SupportsUnicode", "Width",
+		"ErrTransientActive", "Height", "IsInteractive", "SupportsColor", "SupportsUnicode", "Width",
 	}},
 	{name: "Text", symbols: []string{
 		"ExpandTabs", "Indent", "PadCenter", "PadLeft", "PadRight", "StripANSI", "Truncate",

@@ -16,9 +16,10 @@ import (
 )
 
 const (
-	defaultTerminalWidth  = 80
-	maximumTerminalWidth  = 32768
-	defaultLoaderInterval = 80 * time.Millisecond
+	defaultTerminalWidth     = 80
+	defaultTerminalHeight    = 24
+	maximumTerminalDimension = 32768
+	defaultLoaderInterval    = 80 * time.Millisecond
 )
 
 // ColorMode controls how a Console decides whether to emit ANSI styling.
@@ -365,20 +366,51 @@ func Default() *Console {
 
 // Width returns the configured or detected terminal width, capped at 32,768 columns, and falls back to 80 columns.
 func (c *Console) Width() int {
-	if width := practicalTerminalWidth(c.width); width > 0 {
+	if width := practicalTerminalDimension(c.width); width > 0 {
 		return width
 	}
 	if descriptor, ok := writerDescriptor(c.stdout); ok {
 		width, _, err := c.getSize(descriptor)
 		if err == nil && width > 0 {
-			return practicalTerminalWidth(width)
+			return practicalTerminalDimension(width)
 		}
 	}
-	if width := environmentTerminalWidth(c.getenv("COLUMNS")); width > 0 {
+	if width := environmentTerminalDimension(c.getenv("COLUMNS")); width > 0 {
 		return width
 	}
 	return defaultTerminalWidth
 }
+
+// Height returns the terminal height in rows, capped at 32,768. If the
+// terminal size is unavailable, it checks LINES and then uses 24 rows.
+func (c *Console) Height() int {
+	if fd, ok := writerDescriptor(c.stdout); ok {
+		if _, rows, err := c.getSize(fd); err == nil && rows > 0 {
+			return practicalTerminalDimension(rows)
+		}
+	}
+	if rows := environmentTerminalDimension(c.getenv("LINES")); rows > 0 {
+		return rows
+	}
+	return defaultTerminalHeight
+}
+
+// Height returns the height of the default console in rows.
+//
+// Example:
+//
+//	console.SetDefault(console.New(console.Config{
+//		Stdout: &bytes.Buffer{},
+//		Getenv: func(key string) string {
+//			if key == "LINES" {
+//				return "40"
+//			}
+//			return ""
+//		},
+//	}))
+//	fmt.Println(console.Height())
+//	// 40
+func Height() int { return Default().Height() }
 
 // IsInteractive reports whether both configured input and output are terminals unless explicitly overridden.
 func (c *Console) IsInteractive() bool {
@@ -532,24 +564,24 @@ func (c *Console) shouldAnimate() bool {
 	return c.animationsEnabled == nil || *c.animationsEnabled
 }
 
-// practicalTerminalWidth bounds allocations driven by a configured or detected terminal width.
+// practicalTerminalDimension bounds allocations driven by the terminal size.
 // The cap is far beyond practical terminal sizes while preventing hostile hooks from requesting
 // near-address-space-sized rules, tables, or boxes.
-func practicalTerminalWidth(width int) int {
+func practicalTerminalDimension(width int) int {
 	if width < 1 {
 		return 0
 	}
-	return min(width, maximumTerminalWidth)
+	return min(width, maximumTerminalDimension)
 }
 
-// environmentTerminalWidth parses COLUMNS without allowing integer overflow or impractical allocations.
-func environmentTerminalWidth(value string) int {
+// environmentTerminalDimension parses COLUMNS or LINES without allowing integer overflow or impractical allocations.
+func environmentTerminalDimension(value string) int {
 	width, err := strconv.ParseUint(strings.TrimSpace(value), 10, 64)
 	if err != nil || width == 0 {
 		return 0
 	}
-	if width > maximumTerminalWidth {
-		return maximumTerminalWidth
+	if width > maximumTerminalDimension {
+		return maximumTerminalDimension
 	}
 	return int(width)
 }
@@ -594,11 +626,8 @@ func readerDescriptor(reader io.Reader) (int, bool) {
 
 // sameWriter identifies the common configuration where stdout and stderr share one comparable writer.
 func sameWriter(first, second io.Writer) bool {
-	firstType := reflect.TypeOf(first)
-	if firstType == nil || firstType != reflect.TypeOf(second) || !firstType.Comparable() {
-		return false
-	}
-	return first == second
+	// A comparable struct can still wrap a slice or map in an interface field.
+	return reflect.ValueOf(first).Comparable() && first == second
 }
 
 // write prevents ordinary output from overwriting a prompt while it waits for input.
