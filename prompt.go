@@ -248,134 +248,100 @@ func (c *Console) Pause(prompt string) error {
 	return err
 }
 
-// Ask prompts through the default console.
+// Ask returns one line of input with surrounding whitespace removed.
 //
 // Example:
 //
-//	var output bytes.Buffer
-//	interactive := true
-//	console.SetDefault(console.New(console.Config{
-//		Stdin:              strings.NewReader("Ada\n"),
-//		Stdout:             &output,
-//		InteractiveEnabled: &interactive,
-//		Characters: console.Unicode,
-//	}))
 //	name, err := console.Ask("Name")
-//	fmt.Println(strings.TrimSpace(output.String()))
-//	// › Name:
-//	fmt.Println(name, err)
-//	// Ada <nil>
+//	if err != nil {
+//		return
+//	}
+//	// › Name: Ada
+//	console.Infof("Hello, %s", name)
+//	// · Hello, Ada
 func Ask(prompt string) (string, error) { return Default().Ask(prompt) }
 
-// AskDefault prompts with a default through the default console.
+// AskDefault returns the default value when the user presses Enter on an empty line.
 //
 // Example:
 //
-//	var output bytes.Buffer
-//	interactive := true
-//	console.SetDefault(console.New(console.Config{
-//		Stdin:              strings.NewReader("\n"),
-//		Stdout:             &output,
-//		InteractiveEnabled: &interactive,
-//		Characters: console.Unicode,
-//	}))
 //	environment, err := console.AskDefault("Environment", "production")
-//	fmt.Println(strings.TrimSpace(output.String()))
+//	if err != nil {
+//		return
+//	}
 //	// › Environment [production]:
-//	fmt.Println(environment, err)
-//	// production <nil>
+//	console.Infof("Target: %s", environment)
+//	// · Target: production
 func AskDefault(prompt, defaultValue string) (string, error) {
 	return Default().AskDefault(prompt, defaultValue)
 }
 
-// AskSecret prompts without echoing input through the default console.
+// AskSecret reads a value without echoing it to the terminal.
 //
 // Example:
 //
-//	var output bytes.Buffer
-//	interactive := true
-//	console.SetDefault(console.New(console.Config{
-//		Stdout:             &output,
-//		InteractiveEnabled: &interactive,
-//		Characters: console.Unicode,
-//		ReadSecret: func() (string, error) {
-//			return "token-value", nil
-//		},
-//	}))
-//	secret, err := console.AskSecret("API token")
-//	fmt.Println(strings.TrimSpace(output.String()))
+//	token, err := console.AskSecret("API token")
+//	if err != nil {
+//		return
+//	}
 //	// › API token:
-//	fmt.Println(len(secret), err)
-//	// 11 <nil>
+//	if token != "" {
+//		console.Success("Token received")
+//	}
+//	// ✔ Token received
 func AskSecret(prompt string) (string, error) {
 	return Default().AskSecret(prompt)
 }
 
-// Confirm asks for confirmation through the default console.
+// Confirm asks a yes or no question. Press Enter to accept the default shown in uppercase.
 //
 // Example:
 //
-//	var output bytes.Buffer
-//	interactive := true
-//	console.SetDefault(console.New(console.Config{
-//		Stdin:              strings.NewReader("yes\n"),
-//		Stdout:             &output,
-//		InteractiveEnabled: &interactive,
-//		Characters: console.Unicode,
-//	}))
 //	confirmed, err := console.Confirm("Deploy now", false)
-//	fmt.Println(strings.TrimSpace(output.String()))
-//	// › Deploy now [y/N]:
-//	fmt.Println(confirmed, err)
-//	// true <nil>
+//	if err != nil {
+//		return
+//	}
+//	// › Deploy now [y/N]: yes
+//	if confirmed {
+//		console.Action("Deploying")
+//	}
+//	// · Deploying
 func Confirm(prompt string, defaultValue bool) (bool, error) {
 	return Default().Confirm(prompt, defaultValue)
 }
 
-// Choose asks the user to select an option through the default console.
+// Choose returns the selected value. Pass -1 to require an explicit choice.
 //
 // Example:
 //
-//	var output bytes.Buffer
-//	interactive := true
-//	console.SetDefault(console.New(console.Config{
-//		Stdin:              strings.NewReader("2\n"),
-//		Stdout:             &output,
-//		InteractiveEnabled: &interactive,
-//		Characters: console.Unicode,
-//	}))
 //	channel, err := console.Choose("Release channel", []string{"stable", "beta"}, 0)
-//	fmt.Println(strings.TrimSpace(output.String()))
+//	if err != nil {
+//		return
+//	}
 //	// Release channel
 //	// 1. stable
 //	// 2. beta
-//	// › Choose [1-2, default 1]:
-//	fmt.Println(channel, err)
-//	// beta <nil>
+//	// › Choose [1-2, default 1]: 2
+//	console.Infof("Channel: %s", channel)
+//	// · Channel: beta
 func Choose(prompt string, options []string, defaultIndex int) (string, error) {
 	return Default().Choose(prompt, options, defaultIndex)
 }
 
-// ChooseIndex asks the user to select an option index through the default console.
+// ChooseIndex returns the zero-based position of the selected option.
 //
 // Example:
 //
-//	var output bytes.Buffer
-//	interactive := true
-//	console.SetDefault(console.New(console.Config{
-//		Stdin:              strings.NewReader("2\n"),
-//		Stdout:             &output,
-//		InteractiveEnabled: &interactive,
-//		Characters: console.Unicode,
-//	}))
 //	index, err := console.ChooseIndex("Release channel", []string{"stable", "beta"}, 0)
-//	fmt.Println(strings.TrimSpace(output.String()))
+//	if err != nil {
+//		return
+//	}
 //	// Release channel
 //	// 1. stable
 //	// 2. beta
-//	// › Choose [1-2, default 1]:
-//	fmt.Println(index, err)
-//	// 1 <nil>
+//	// › Choose [1-2, default 1]: 2
+//	fmt.Println(index)
+//	// 1
 func ChooseIndex(prompt string, options []string, defaultIndex int) (int, error) {
 	return Default().ChooseIndex(prompt, options, defaultIndex)
 }
@@ -386,56 +352,47 @@ func ChooseIndex(prompt string, options []string, defaultIndex int) (int, error)
 //
 // Example:
 //
-//	var output bytes.Buffer
-//	interactive := true
-//	console.SetDefault(console.New(console.Config{
-//		Stdin: strings.NewReader("  api  \n"),
-//		Stdout: &output,
-//		InteractiveEnabled: &interactive,
-//	}))
 //	name, err := console.AskRequired("Project name")
-//	fmt.Println(name, err)
-//	// api <nil>
+//	if err != nil {
+//		return
+//	}
+//	// › Project name:
+//	// ! Enter a value.
+//	// › Project name: storefront
+//	console.Infof("Project: %s", name)
+//	// · Project: storefront
 func AskRequired(prompt string, checks ...func(string) error) (string, error) {
 	return Default().AskRequired(prompt, checks...)
 }
 
-// ChooseMany asks for comma-separated option numbers through the default console.
-// It returns each selected position once, in the order entered.
+// ChooseMany accepts comma-separated option numbers and returns the selected values
+// in input order. Repeated numbers count once.
 //
 // Example:
 //
-//	var output bytes.Buffer
-//	interactive := true
-//	console.SetDefault(console.New(console.Config{
-//		Stdin: strings.NewReader("3, 1\n"),
-//		Stdout: &output,
-//		InteractiveEnabled: &interactive,
-//	}))
 //	services, err := console.ChooseMany("Services", []string{"API", "Worker", "Scheduler"})
-//	fmt.Println(services, err)
-//	// [Scheduler API] <nil>
+//	if err != nil {
+//		return
+//	}
+//	// Services
+//	// 1. API
+//	// 2. Worker
+//	// 3. Scheduler
+//	// › Choose one or more [1-3, comma-separated]: 3, 1, 3
+//	fmt.Println(services)
+//	// [Scheduler API]
 func ChooseMany(prompt string, options []string) ([]string, error) {
 	return Default().ChooseMany(prompt, options)
 }
 
-// Pause waits for acknowledgment through the default console.
+// Pause waits for Enter and discards any text on the line.
 // Pass an empty string for the standard prompt.
 //
 // Example:
 //
-//	var output bytes.Buffer
-//	interactive := true
-//	console.SetDefault(console.New(console.Config{
-//		Stdin: strings.NewReader("\n"),
-//		Stdout: &output,
-//		InteractiveEnabled: &interactive,
-//		Characters: console.Unicode,
-//	}))
 //	if err := console.Pause(""); err != nil {
 //		return
 //	}
-//	fmt.Println(strings.TrimSpace(output.String()))
 //	// › Press Enter to continue:
 func Pause(prompt string) error {
 	return Default().Pause(prompt)

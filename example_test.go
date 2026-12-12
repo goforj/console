@@ -3,6 +3,7 @@ package console_test
 import (
 	"bytes"
 	"fmt"
+	"io"
 	"os"
 	"strings"
 
@@ -385,86 +386,85 @@ func ExampleNewProgress() {
 	// ✔ Release ready
 }
 
-// ExampleAsk demonstrates the common line, default, and confirmation prompts with scripted input.
+// ExampleAsk collects a project name and confirms the selected environment.
 //
 // @readme prompts
 func ExampleAsk() {
-	var output bytes.Buffer
-	interactive := true
 	// @readme:setup:start
-	previous := console.Default()
-	defer console.SetDefault(previous)
-	// @readme:setup:end
-	console.SetDefault(console.New(console.Config{
-		Stdin:              strings.NewReader("Ada\n\nyes\n"),
-		Stdout:             &output,
+	interactive := true
+	input := io.MultiReader(strings.NewReader("storefront\n"), strings.NewReader("staging\n"), strings.NewReader("yes\n"))
+	defer useExampleDefault(console.Config{
+		Stdin:              io.TeeReader(input, os.Stdout),
+		Stdout:             os.Stdout,
 		InteractiveEnabled: &interactive,
+		Width:              80,
 		Color:              console.ColorNever,
 		Characters:         console.Unicode,
-	}))
+	})()
+	// @readme:setup:end
 
-	name, _ := console.Ask("Name")
-	fmt.Println(strings.TrimSpace(output.String()))
-	// › Name:
-	output.Reset()
-	environment, _ := console.AskDefault("Environment", "production")
-	fmt.Println(strings.TrimSpace(output.String()))
-	// › Environment [production]:
-	output.Reset()
-	confirmed, _ := console.Confirm("Deploy now", false)
-	fmt.Println(strings.TrimSpace(output.String()))
-	// › Deploy now [y/N]:
-	fmt.Println(name, environment, confirmed)
-	// Ada production true
+	name, err := console.AskRequired("Project name")
+	if err != nil {
+		return
+	}
+	// › Project name: storefront
+
+	environment, err := console.AskDefault("Environment", "production")
+	if err != nil {
+		return
+	}
+	// › Environment [production]: staging
+
+	confirmed, err := console.Confirm("Deploy "+name+" to "+environment+"?", false)
+	if err != nil || !confirmed {
+		return
+	}
+	// › Deploy storefront to staging? [y/N]: yes
 
 	// Output:
-	// › Name:
-	// › Environment [production]:
-	// › Deploy now [y/N]:
-	// Ada production true
+	// › Project name: storefront
+	// › Environment [production]: staging
+	// › Deploy storefront to staging? [y/N]: yes
 }
 
-// ExampleChoose demonstrates a numbered choice and non-echoed secret input.
+// ExampleChoose asks for a release channel before reading its token without echo.
 //
 // @readme selection
 func ExampleChoose() {
-	var output bytes.Buffer
-	interactive := true
 	// @readme:setup:start
-	previous := console.Default()
-	defer console.SetDefault(previous)
-	// @readme:setup:end
-	console.SetDefault(console.New(console.Config{
-		Stdin:              strings.NewReader("2"),
-		Stdout:             &output,
+	interactive := true
+	defer useExampleDefault(console.Config{
+		Stdin:              io.TeeReader(strings.NewReader("2\n"), os.Stdout),
+		Stdout:             os.Stdout,
 		InteractiveEnabled: &interactive,
+		Width:              80,
 		Color:              console.ColorNever,
 		Characters:         console.Unicode,
-		ReadSecret: func() (string, error) {
-			return "token-value", nil
-		},
-	}))
+		ReadSecret:         func() (string, error) { return "sample-token", nil },
+	})()
+	// @readme:setup:end
 
-	channel, _ := console.Choose("Release channel", []string{"stable", "beta"}, 0)
-	fmt.Println(strings.TrimSpace(output.String()))
+	channel, err := console.Choose("Release channel", []string{"stable", "beta"}, 0)
+	if err != nil {
+		return
+	}
 	// Release channel
 	// 1. stable
 	// 2. beta
-	// › Choose [1-2, default 1]:
-	output.Reset()
-	secret, _ := console.AskSecret("API token")
-	fmt.Println(strings.TrimSpace(output.String()))
-	// › API token:
-	fmt.Println(channel, len(secret))
-	// beta 11
+	// › Choose [1-2, default 1]: 2
+
+	token, err := console.AskSecret("API token for " + channel)
+	if err != nil || token == "" {
+		return
+	}
+	// › API token for beta:
 
 	// Output:
 	// Release channel
 	// 1. stable
 	// 2. beta
-	// › Choose [1-2, default 1]:
-	// › API token:
-	// beta 11
+	// › Choose [1-2, default 1]: 2
+	// › API token for beta:
 }
 
 // ExampleStripANSI demonstrates terminal-cell-aware shaping for plain and styled text.

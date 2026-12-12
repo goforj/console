@@ -147,93 +147,97 @@ Borders, marks, list bullets, tree connectors, progress bars, and loader frames 
 
 ## Loaders and progress
 
-Use [`Task`](#task) for one operation and [`Each`](#each) for a slice. Pass your function directly.
-
-| Work | Call |
-| --- | --- |
-| Install dependencies with `install() error` | `return console.Task("Install dependencies", install)` |
-| Upload a slice of paths with `upload(path string) error` | `return console.Each("Upload files", paths, upload)` |
-
-`Each` processes items in order and stops at the first error. The final count includes only completed items. An empty slice produces no output. Both helpers return the original error. If another live display owns the line, they return `ErrTransientActive` before starting work.
-
-Live terminals show elapsed time when space permits. Narrow terminals drop the timing first. Redirected output records the start and outcome without animation or timing.
-
-Use a loader directly when you need to change the label or finish with a warning. Constructing a loader or progress display has no side effects. `Start` claims the console's single transient line when animation is possible; another live loader or progress display receives `ErrTransientActive`.
+Use [`Task`](#task) for one operation and [`Each`](#each) for a slice. In this example, `check` has the signature `func() error` and `upload` has the signature `func(string) error`.
 
 ```go
-var output bytes.Buffer
-animations := false
-console.SetDefault(console.New(console.Config{
-	Stdout:            &output,
-	Color:             console.ColorNever,
-	Characters:           console.Unicode,
-	AnimationsEnabled: &animations,
-}))
+if err := console.Task("Check configuration", check); err != nil {
+	return err
+}
+// ⠙ Check configuration
 
+files := []string{"app.js", "app.css", "logo.svg", "index.html", "robots.txt"}
+if err := console.Each("Upload files", files, upload); err != nil {
+	return err
+}
+// Upload files [██████████████░░░░░░░░░░]  60% 3/5
+```
+
+The comments show one live frame per operation. Each display updates in place. At 14 columns, the same upload frame reads `Upload fi… 60%`. When the work finishes, a wider terminal shows the result and elapsed time.
+
+```text
+✔ Check configuration ........................ 106ms
+✔ Upload files (5/5) ......................... 328ms
+```
+
+Redirect the same command to a file and you get just the start and outcome of each operation.
+
+```text
+· Check configuration
+✔ Check configuration
+· Upload files
+✔ Upload files (5/5)
+```
+
+`Each` processes items in order and stops at the first error. Its final count includes only completed items. An empty slice produces no output. Both helpers return the original error. If another live display owns the line, they return `ErrTransientActive` before starting work.
+
+### Control the display yourself
+
+Use [`NewLoader`](#newloader) to change the label or finish with a warning. Use [`NewProgress`](#newprogress) to track a known total. Call `Start` and defer `Stop` so an early return releases the line.
+
+```go
 loader := console.NewLoader("Downloading modules")
 if err := loader.Start(); err != nil {
-	console.Error(err.Error())
-	return
+	return err
 }
+// ⠋ Downloading modules
 defer loader.Stop()
 
 loader.Update("Verifying modules")
+// ⠋ Verifying modules
 loader.Success("Modules ready")
-fmt.Print(output.String())
-// · Downloading modules
 // ✔ Modules ready
 ```
 
-On a terminal a loader animates in place, while progress uses one adaptive bar with a percentage. Narrow terminals fall back to message and percentage. With automatic policy, redirected output and conventional truthy `CI` environments use only a start line and the final success or error, so captured logs stay useful. `AnimationsEnabled` can explicitly opt a terminal back into animation.
+For determinate progress, use `Add` for relative increments or `Step(current, message)` to set the count and label together. Reaching the total leaves the display active until you call `Complete`, `Fail`, or `Stop`. The first terminal operation wins.
 
-Set `TerminalProgressEnabled` to `true` to mirror loader and progress lifecycles through the OSC 9;4 terminal progress protocol. Loaders publish indeterminate activity, determinate progress publishes its current percentage, and every terminal outcome clears the indicator. Supporting terminal emulators decide whether that appears in a tab, window edge, or operating-system taskbar; unsupported terminals ignore the sequence. The option is independent of `AnimationsEnabled`, still requires terminal output with ANSI support, and never writes control sequences to redirected output.
+Complete output lines temporarily clear and redraw a live display. Partial writes and prompts pause it until the line completes or input returns.
 
-Representative terminal snapshots are shown below; each display redraws one physical line rather than appending these frames. The last line is the exact Unicode rendering at a width of 14 cells.
-
-```text
-⠸ Verifying modules
-Packaging release [██████████████░░░░░░░░░░]  60%
-Packaging… 60%
-```
-
-`Stop`, `Success`, `Warn`, and `Fail` are idempotent terminal operations; the first one wins. Complete output lines temporarily clear and redraw the active transient display. Partial `Print`/`Printf` output and prompts pause live output until the line completes or input returns.
-
-After `Start` succeeds, immediately `defer loader.Stop()` or `defer progress.Stop()`. An explicit success or failure wins first, while the deferred stop safely releases the transient line on an early return.
-
-Progress follows the same lifecycle: `Set`, `Add`, and `Update` change live state, while `Step(current, message)` atomically sets the absolute completed amount and message. Use `Add` for relative increments. `Complete`, `Fail`, or `Stop` finishes it, and the first terminal operation wins. Reaching the total does not implicitly report success.
+By default, CI disables animation. Set `AnimationsEnabled` to opt a terminal back in. Set `TerminalProgressEnabled` to mirror progress in a supporting terminal tab, window, or taskbar using OSC 9;4. This indicator works independently of animation and clears when the display finishes. Neither option sends control sequences to redirected output.
 
 ## Prompts
 
-| To ask for | Call |
-| --- | --- |
-| A nonempty answer | `console.AskRequired("Project name")` |
-| An answer checked by your own function | `console.AskRequired("Project name", validateName)` |
-| One or more services | `console.ChooseMany("Services", []string{"API", "Worker", "Scheduler"})` |
-| Acknowledgment | `console.Pause("Press Enter to continue")` |
-
-`AskRequired` trims the answer and retries blank input. Each check has the signature `func(string) error`. The first error message appears as a warning before the question repeats. Keep checks free of prompts on the same console.
-
-`ChooseMany` accepts comma-separated numbers. For the services above, `3, 1, 3` selects Scheduler and API in that order. If any number is invalid, the user can retry the whole selection.
-
-Prompts return `ErrNonInteractive` before reading input if either stdin or stdout is outside a terminal, or if `CI` is set to a truthy value. Tests and scripts can opt in with `InteractiveEnabled`.
+Call [`AskRequired`](#askrequired) to retry blank input. Press Enter at the first prompt, then enter `storefront`.
 
 ```go
-var output bytes.Buffer
-interactive := true
-console.SetDefault(console.New(console.Config{
-	Stdin:              strings.NewReader("yes\n"),
-	Stdout:             &output,
-	InteractiveEnabled: &interactive,
-	Color:              console.ColorNever,
-	Characters:            console.Unicode,
-}))
-
-confirmed, err := console.Confirm("Deploy now", false)
-fmt.Println(strings.TrimSpace(output.String()))
-// › Deploy now [y/N]:
-fmt.Println(confirmed, err)
-// true <nil>
+name, err := console.AskRequired("Project name")
+if err != nil {
+	return err
+}
+// › Project name:
+// ! Enter a value.
+// › Project name: storefront
 ```
+
+Use [`ChooseMany`](#choosemany) to select several services. Enter `3, 1, 3` to see how it keeps the order and ignores repeated numbers.
+
+```go
+services, err := console.ChooseMany("Services", []string{"API", "Worker", "Scheduler"})
+if err != nil {
+	return err
+}
+// Services
+// 1. API
+// 2. Worker
+// 3. Scheduler
+// › Choose one or more [1-3, comma-separated]: 3, 1, 3
+
+console.Infof("%s will run %v", name, services)
+// · storefront will run [Scheduler API]
+```
+
+To check the trimmed answer against your own rules, pass a function with the signature `func(string) error` to `console.AskRequired("Project name", validateName)`. The first error appears as a warning before the question repeats. Checks must avoid starting another prompt on the same console.
+
+Use [`Confirm`](#confirm) for a yes or no decision and [`Pause`](#pause) to wait for Enter. Prompts return `ErrNonInteractive` before reading if either stdin or stdout is outside a terminal or if `CI` is set to a truthy value. Tests and scripts can opt in with `InteractiveEnabled`.
 
 Use the same console for sequential questions so the next prompt can read any buffered input. While a prompt waits for an answer, writes through that console wait until the user finishes typing.
 
@@ -1260,42 +1264,30 @@ progress.Complete("")
 
 #### <a id="ask"></a>Ask
 
-Ask prompts through the default console.
+Ask returns one line of input with surrounding whitespace removed.
 
 ```go
-var output bytes.Buffer
-interactive := true
-console.SetDefault(console.New(console.Config{
-	Stdin:              strings.NewReader("Ada\n"),
-	Stdout:             &output,
-	InteractiveEnabled: &interactive,
-	Characters: console.Unicode,
-}))
 name, err := console.Ask("Name")
-fmt.Println(strings.TrimSpace(output.String()))
-// › Name:
-fmt.Println(name, err)
-// Ada <nil>
+if err != nil {
+	return
+}
+// › Name: Ada
+console.Infof("Hello, %s", name)
+// · Hello, Ada
 ```
 
 #### <a id="askdefault"></a>AskDefault
 
-AskDefault prompts with a default through the default console.
+AskDefault returns the default value when the user presses Enter on an empty line.
 
 ```go
-var output bytes.Buffer
-interactive := true
-console.SetDefault(console.New(console.Config{
-	Stdin:              strings.NewReader("\n"),
-	Stdout:             &output,
-	InteractiveEnabled: &interactive,
-	Characters: console.Unicode,
-}))
 environment, err := console.AskDefault("Environment", "production")
-fmt.Println(strings.TrimSpace(output.String()))
+if err != nil {
+	return
+}
 // › Environment [production]:
-fmt.Println(environment, err)
-// production <nil>
+console.Infof("Target: %s", environment)
+// · Target: production
 ```
 
 #### <a id="askrequired"></a>AskRequired
@@ -1305,122 +1297,100 @@ Checks receive trimmed input and must not prompt on the same console.
 The first error becomes a warning before the question repeats.
 
 ```go
-var output bytes.Buffer
-interactive := true
-console.SetDefault(console.New(console.Config{
-	Stdin: strings.NewReader("  api  \n"),
-	Stdout: &output,
-	InteractiveEnabled: &interactive,
-}))
 name, err := console.AskRequired("Project name")
-fmt.Println(name, err)
-// api <nil>
+if err != nil {
+	return
+}
+// › Project name:
+// ! Enter a value.
+// › Project name: storefront
+console.Infof("Project: %s", name)
+// · Project: storefront
 ```
 
 #### <a id="asksecret"></a>AskSecret
 
-AskSecret prompts without echoing input through the default console.
+AskSecret reads a value without echoing it to the terminal.
 
 ```go
-var output bytes.Buffer
-interactive := true
-console.SetDefault(console.New(console.Config{
-	Stdout:             &output,
-	InteractiveEnabled: &interactive,
-	Characters: console.Unicode,
-	ReadSecret: func() (string, error) {
-		return "token-value", nil
-	},
-}))
-secret, err := console.AskSecret("API token")
-fmt.Println(strings.TrimSpace(output.String()))
+token, err := console.AskSecret("API token")
+if err != nil {
+	return
+}
 // › API token:
-fmt.Println(len(secret), err)
-// 11 <nil>
+if token != "" {
+	console.Success("Token received")
+}
+// ✔ Token received
 ```
 
 #### <a id="choose"></a>Choose
 
-Choose asks the user to select an option through the default console.
+Choose returns the selected value. Pass -1 to require an explicit choice.
 
 ```go
-var output bytes.Buffer
-interactive := true
-console.SetDefault(console.New(console.Config{
-	Stdin:              strings.NewReader("2\n"),
-	Stdout:             &output,
-	InteractiveEnabled: &interactive,
-	Characters: console.Unicode,
-}))
 channel, err := console.Choose("Release channel", []string{"stable", "beta"}, 0)
-fmt.Println(strings.TrimSpace(output.String()))
+if err != nil {
+	return
+}
 // Release channel
 // 1. stable
 // 2. beta
-// › Choose [1-2, default 1]:
-fmt.Println(channel, err)
-// beta <nil>
+// › Choose [1-2, default 1]: 2
+console.Infof("Channel: %s", channel)
+// · Channel: beta
 ```
 
 #### <a id="chooseindex"></a>ChooseIndex
 
-ChooseIndex asks the user to select an option index through the default console.
+ChooseIndex returns the zero-based position of the selected option.
 
 ```go
-var output bytes.Buffer
-interactive := true
-console.SetDefault(console.New(console.Config{
-	Stdin:              strings.NewReader("2\n"),
-	Stdout:             &output,
-	InteractiveEnabled: &interactive,
-	Characters: console.Unicode,
-}))
 index, err := console.ChooseIndex("Release channel", []string{"stable", "beta"}, 0)
-fmt.Println(strings.TrimSpace(output.String()))
+if err != nil {
+	return
+}
 // Release channel
 // 1. stable
 // 2. beta
-// › Choose [1-2, default 1]:
-fmt.Println(index, err)
-// 1 <nil>
+// › Choose [1-2, default 1]: 2
+fmt.Println(index)
+// 1
 ```
 
 #### <a id="choosemany"></a>ChooseMany
 
-ChooseMany asks for comma-separated option numbers through the default console.
-It returns each selected position once, in the order entered.
+ChooseMany accepts comma-separated option numbers and returns the selected values
+in input order. Repeated numbers count once.
 
 ```go
-var output bytes.Buffer
-interactive := true
-console.SetDefault(console.New(console.Config{
-	Stdin: strings.NewReader("3, 1\n"),
-	Stdout: &output,
-	InteractiveEnabled: &interactive,
-}))
 services, err := console.ChooseMany("Services", []string{"API", "Worker", "Scheduler"})
-fmt.Println(services, err)
-// [Scheduler API] <nil>
+if err != nil {
+	return
+}
+// Services
+// 1. API
+// 2. Worker
+// 3. Scheduler
+// › Choose one or more [1-3, comma-separated]: 3, 1, 3
+fmt.Println(services)
+// [Scheduler API]
 ```
 
 #### <a id="confirm"></a>Confirm
 
-Confirm asks for confirmation through the default console.
+Confirm asks a yes or no question. Press Enter to accept the default shown in uppercase.
 
 ```go
-var output bytes.Buffer
-interactive := true
-console.SetDefault(console.New(console.Config{
-	Stdin:              strings.NewReader("yes\n"),
-	Stdout:             &output,
-	InteractiveEnabled: &interactive,
-	Characters: console.Unicode,
-}))
 confirmed, err := console.Confirm("Deploy now", false)
-fmt.Println(strings.TrimSpace(output.String()))
-// › Deploy now [y/N]:
-fmt.Println(confirmed, err)
-// true <nil>
+if err != nil {
+	return
+}
+// › Deploy now [y/N]: yes
+if confirmed {
+	console.Action("Deploying")
+}
+// · Deploying
 ```
 
 #### <a id="errnoninteractive"></a>ErrNonInteractive
@@ -1438,22 +1408,13 @@ fmt.Println(errors.Is(err, console.ErrNonInteractive))
 
 #### <a id="pause"></a>Pause
 
-Pause waits for acknowledgment through the default console.
+Pause waits for Enter and discards any text on the line.
 Pass an empty string for the standard prompt.
 
 ```go
-var output bytes.Buffer
-interactive := true
-console.SetDefault(console.New(console.Config{
-	Stdin: strings.NewReader("\n"),
-	Stdout: &output,
-	InteractiveEnabled: &interactive,
-	Characters: console.Unicode,
-}))
 if err := console.Pause(""); err != nil {
 	return
 }
-fmt.Println(strings.TrimSpace(output.String()))
 // › Press Enter to continue:
 ```
 
@@ -2333,59 +2294,42 @@ progress.Complete("Release ready")
 ### Questions, defaults, and confirmation
 
 ```go
-var output bytes.Buffer
-interactive := true
-console.SetDefault(console.New(console.Config{
-	Stdin:              strings.NewReader("Ada\n\nyes\n"),
-	Stdout:             &output,
-	InteractiveEnabled: &interactive,
-	Color:              console.ColorNever,
-	Characters:         console.Unicode,
-}))
+name, err := console.AskRequired("Project name")
+if err != nil {
+	return
+}
+// › Project name: storefront
 
-name, _ := console.Ask("Name")
-fmt.Println(strings.TrimSpace(output.String()))
-// › Name:
-output.Reset()
-environment, _ := console.AskDefault("Environment", "production")
-fmt.Println(strings.TrimSpace(output.String()))
-// › Environment [production]:
-output.Reset()
-confirmed, _ := console.Confirm("Deploy now", false)
-fmt.Println(strings.TrimSpace(output.String()))
-// › Deploy now [y/N]:
-fmt.Println(name, environment, confirmed)
-// Ada production true
+environment, err := console.AskDefault("Environment", "production")
+if err != nil {
+	return
+}
+// › Environment [production]: staging
+
+confirmed, err := console.Confirm("Deploy "+name+" to "+environment+"?", false)
+if err != nil || !confirmed {
+	return
+}
+// › Deploy storefront to staging? [y/N]: yes
 ```
 
 ### Choices and secret input
 
 ```go
-var output bytes.Buffer
-interactive := true
-console.SetDefault(console.New(console.Config{
-	Stdin:              strings.NewReader("2"),
-	Stdout:             &output,
-	InteractiveEnabled: &interactive,
-	Color:              console.ColorNever,
-	Characters:         console.Unicode,
-	ReadSecret: func() (string, error) {
-		return "token-value", nil
-	},
-}))
-
-channel, _ := console.Choose("Release channel", []string{"stable", "beta"}, 0)
-fmt.Println(strings.TrimSpace(output.String()))
+channel, err := console.Choose("Release channel", []string{"stable", "beta"}, 0)
+if err != nil {
+	return
+}
 // Release channel
 // 1. stable
 // 2. beta
-// › Choose [1-2, default 1]:
-output.Reset()
-secret, _ := console.AskSecret("API token")
-fmt.Println(strings.TrimSpace(output.String()))
-// › API token:
-fmt.Println(channel, len(secret))
-// beta 11
+// › Choose [1-2, default 1]: 2
+
+token, err := console.AskSecret("API token for " + channel)
+if err != nil || token == "" {
+	return
+}
+// › API token for beta:
 ```
 
 ### ANSI-aware text utilities

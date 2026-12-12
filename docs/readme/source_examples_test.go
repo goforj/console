@@ -33,6 +33,19 @@ var sourceExampleStandardImports = map[string]string{
 	"strings": "strings",
 }
 
+// promptAnswers supplies one terminal read per answer so buffered input cannot echo ahead of a question.
+var promptAnswers = map[string][]string{
+	"Ask":         {"Ada"},
+	"AskDefault":  {""},
+	"AskRequired": {"", "storefront"},
+	"AskSecret":   {},
+	"Confirm":     {"yes"},
+	"Choose":      {"2"},
+	"ChooseIndex": {"2"},
+	"ChooseMany":  {"3, 1, 3"},
+	"Pause":       {""},
+}
+
 // TestSourceGoDocExamples compiles every rendered source-comment example and verifies its adjacent output.
 func TestSourceGoDocExamples(t *testing.T) {
 	if testing.Short() {
@@ -87,7 +100,12 @@ func TestSourceGoDocExamples(t *testing.T) {
 				t.Fatalf("execute source example: %v\n%s", err, output)
 			}
 
-			got := normalizeSourceExampleTerminalNewline(string(output))
+			got := string(output)
+			if _, prompt := promptAnswers[example.identity]; prompt {
+				// Markdown drops the space after a prompt when Enter is pressed without visible input.
+				got = strings.ReplaceAll(got, ": \n", ":\n")
+			}
+			got = normalizeSourceExampleTerminalNewline(got)
 			want := normalizeSourceExampleTerminalNewline(example.expected)
 			if got != want {
 				t.Fatalf("source example output = %q, want %q\nactual:\n%s\nexpected:\n%s", got, want, got, want)
@@ -161,6 +179,16 @@ func renderSourceExampleCommand(cases []sourceExampleCase) ([]byte, error) {
 	for _, example := range cases {
 		fmt.Fprintf(&source, "// %s executes the source-comment examples for %s.\n", example.function, example.identity)
 		fmt.Fprintf(&source, "func %s() {\n\tconfigureSourceExampleConsole()\n", example.function)
+		if answers, ok := promptAnswers[example.identity]; ok {
+			source.WriteString("interactive := true\nconsole.SetDefault(console.New(console.Config{\n")
+			source.WriteString("InteractiveEnabled: &interactive, Color: console.ColorNever, Characters: console.Unicode, Width: 80,\n")
+			source.WriteString("ReadSecret: func() (string, error) {return \"sample-token\", nil},\n")
+			source.WriteString("Stdin: io.TeeReader(io.MultiReader(")
+			for _, answer := range answers {
+				fmt.Fprintf(&source, "strings.NewReader(%q),", answer+"\n")
+			}
+			source.WriteString("), os.Stdout),\n}))\n")
+		}
 		for _, block := range example.code {
 			if strings.TrimSpace(block.code) == "" {
 				continue
@@ -194,6 +222,10 @@ func inferSourceExampleImports(cases []sourceExampleCase) ([]string, error) {
 	paths := make(map[string]struct{})
 	fileSet := token.NewFileSet()
 	for _, example := range cases {
+		if _, ok := promptAnswers[example.identity]; ok {
+			paths["io"] = struct{}{}
+			paths["strings"] = struct{}{}
+		}
 		for _, block := range example.code {
 			wrapped := "package main\nfunc example() {\n" + block.code + "\n}\n"
 			file, err := parser.ParseFile(fileSet, example.identity+".go", wrapped, 0)
