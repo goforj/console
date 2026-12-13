@@ -711,3 +711,23 @@ func writeConsoleString(writer io.Writer, value string) (int, error) {
 	}
 	return written, err
 }
+
+// WithLabels replaces message symbols with short text labels. It preserves the
+// caller's list markers, selection pointer and spinner frames. Console adds
+// one space after a mark, so the suffix provides a two-space column gap.
+//
+// Example:
+//
+//	marks := console.DefaultMarks().WithLabels()
+//	out := console.New(console.Config{Marks: &marks, Color: console.ColorNever})
+//	out.Success("Saved")
+//	//   Done  Saved
+func (m Marks) WithLabels() Marks {
+	m.Action = "  Run "
+	m.Info = "  Info "
+	m.Success = "  Done "
+	m.Warn = "  Warning "
+	m.Error = "  Error "
+	m.Debug = "  Debug "
+	return m
+}
