@@ -870,3 +870,27 @@ func TestConcurrentSemanticWritesRemainAtomic(t *testing.T) {
 		t.Fatalf("concurrent output chunks = %#v, want %#v", got, want)
 	}
 }
+
+// TestLabeledMessages checks plain output, stream selection and continuation alignment.
+func TestLabeledMessages(t *testing.T) {
+	t.Parallel()
+	var out, diagnostics bytes.Buffer
+	base := ASCIIMarks()
+	marks := base.WithLabels()
+	if marks.Bullet != base.Bullet || marks.Pointer != base.Pointer || marks.SpinnerFrames[0] != base.SpinnerFrames[0] || base.Error != "x" {
+		t.Fatal("labels changed the original marks or non-message controls")
+	}
+	c := New(Config{Marks: &marks, Color: ColorNever, Stdout: &out, Stderr: &diagnostics, DebugEnabled: boolPointer(true)})
+	c.Action("Build")
+	c.Info("Checking")
+	c.Warn("Slow")
+	c.Debug("Retry")
+	c.Success("Ready")
+	c.Error("Failed\nTry again")
+	if got := out.String(); got != "  Run  Build\n  Info  Checking\n  Warning  Slow\n  Debug  Retry\n  Done  Ready\n" {
+		t.Fatalf("output = %q", got)
+	}
+	if got := diagnostics.String(); got != "  Error  Failed\n         Try again\n" {
+		t.Fatalf("diagnostics = %q", got)
+	}
+}
