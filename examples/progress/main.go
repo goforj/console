@@ -15,18 +15,17 @@ func main() {
 
 // run writes the progress lifecycle to injected streams so its durable output is testable.
 func run(stdout, stderr io.Writer) {
-	animations := false
-	console.SetDefault(console.New(console.Config{
+	c := console.New(console.Config{
 		Stdout:            stdout,
 		Stderr:            stderr,
 		Color:             console.ColorNever,
 		Characters:        console.Unicode,
-		AnimationsEnabled: &animations,
-	}))
+		AnimationsEnabled: new(false),
+	})
 
-	progress := console.NewProgress(100, "Packaging release")
+	progress := c.Progress(100, "Packaging release")
 	if err := progress.Start(); err != nil {
-		console.Error(err.Error())
+		c.Error(err.Error())
 		return
 	}
 	// · Packaging release

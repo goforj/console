@@ -11,16 +11,20 @@ func main() {
 // showStatus uses the same data for the terminal preview and the plain output test.
 func showStatus(c *console.Console) {
 	c.Rule("Production")
-	c.DottedKeyValues(
-		console.KV("Release", "v1.8.0"),
-		console.KV("Region", "eu-west-1"),
-	)
+	c.Summary().
+		Row("Release", "v1.8.0").
+		Row("Region", "eu-west-1").
+		Dotted().
+		Print()
 	c.NewLine()
-	c.Table([]string{"Service", "Status", "Replicas", "Latency"}, [][]string{
-		{"API", c.Badge("Ready", console.ColorGreen), "3/3", "24 ms"},
-		{"Worker", c.Badge("Starting", console.ColorYellow), "1/2", "12 ms"},
-		{"Scheduler", c.Badge("Ready", console.ColorGreen), "1/1", "8 ms"},
-	}, console.TableCompact(), console.TableWidths(11, 12, 9, 10), console.TableRightAlign(2, 3))
+	c.NewTable("Service", "Status", "Replicas", "Latency").
+		Row("API", c.Badge("Ready", console.ColorGreen), "3/3", "24 ms").
+		Row("Worker", c.Badge("Starting", console.ColorYellow), "1/2", "12 ms").
+		Row("Scheduler", c.Badge("Ready", console.ColorGreen), "1/1", "8 ms").
+		Compact().
+		Widths(11, 12, 9, 10).
+		RightAlign(2, 3).
+		Print()
 	c.NewLine()
 	c.Info("Waiting for one worker to start.")
 }

@@ -8,7 +8,9 @@ import (
 // TestRun verifies the complete scripted prompt exchange and selected values.
 func TestRun(t *testing.T) {
 	var output bytes.Buffer
-	run(&output)
+	if err := run(&output); err != nil {
+		t.Fatal(err)
+	}
 
 	want := "› Name:\n" +
 		"› Environment [production]:\n" +

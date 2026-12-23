@@ -41,10 +41,10 @@ type apiGroupDefinition struct {
 // on lifecycle types inherit the group of their receiver.
 var apiGroupManifest = []apiGroupDefinition{
 	{name: "Boxes", symbols: []string{
-		"Box", "BoxColor", "BoxOption", "BoxPadding", "BoxTitle", "BoxWidth", "RenderBox",
+		"NewBox", "BoxBuilder", "Box", "BoxColor", "BoxOption", "BoxPadding", "BoxTitle", "BoxWidth", "RenderBox",
 	}},
 	{name: "Layout", symbols: []string{
-		"DottedKeyValues", "KV", "KeyValue", "KeyValueMap", "KeyValues", "List", "NumberedList",
+		"Summary", "SummaryBuilder", "DottedKeyValues", "KV", "KeyValue", "KeyValueMap", "KeyValues", "List", "NumberedList",
 		"RenderDottedKeyValues", "RenderKeyValueMap", "RenderKeyValues", "RenderList", "RenderNumberedList",
 		"RenderRule", "RenderSection", "Rule", "Section",
 	}},
@@ -73,7 +73,7 @@ var apiGroupManifest = []apiGroupDefinition{
 		"Colorize", "Style", "StyleBold", "StyleDim", "StyleUnderline",
 	}},
 	{name: "Tables", symbols: []string{
-		"RenderTable", "Table", "TableCenterAlign", "TableCompact", "TableOption",
+		"NewTable", "TableBuilder", "RenderTable", "Table", "TableCenterAlign", "TableCompact", "TableOption",
 		"TableRightAlign", "TableWidths",
 	}},
 	{name: "Terminal", symbols: []string{
@@ -924,6 +924,23 @@ func planAPIExamples(symbols []apiSymbol) (apiExamplePlan, error) {
 
 // apiExampleTargetIdentity applies the global-first README policy without hiding instance API entries.
 func apiExampleTargetIdentity(symbol apiSymbol, symbols map[string]apiSymbol) string {
+	// Builder methods share a complete chain so readers see where to start and finish.
+	owner := symbol.receiver
+	if owner == "" {
+		owner = symbol.name
+	}
+	switch owner {
+	case "BoxBuilder":
+		return "NewBox"
+	case "TableBuilder":
+		return "NewTable"
+	case "SummaryBuilder":
+		return "Summary"
+	case "TreeNode":
+		if symbol.receiver != "" {
+			return "Node"
+		}
+	}
 	if symbol.receiver == "" {
 		switch symbol.name {
 		case "ColorAuto", "ColorAlways", "ColorNever":
@@ -1023,45 +1040,40 @@ func renderAPI(symbols []apiSymbol, plan apiExamplePlan) string {
 
 	var output strings.Builder
 	output.WriteString("## API index\n\n")
-	output.WriteString("Complete declaration documentation is available on [pkg.go.dev](")
+	output.WriteString("See [pkg.go.dev](")
 	output.WriteString(documentation)
-	output.WriteString("). The links below open source-comment examples in this README. Package declarations and global helpers come first; `Console` methods provide the isolated equivalent, while loader and progress lifecycle methods remain on their returned values.\n")
+	output.WriteString(") for full declarations. Each link below opens an example. Package functions and equivalent `Console` methods share one entry. On a `Console` instance, use `Loader`, `StepLoader` and `Progress` for `NewLoader`, `NewStepLoader` and `NewProgress`.\n")
 
 	if len(ordered) == 0 {
 		output.WriteString("\nNo documented exported API is available yet.")
 		return output.String()
 	}
 
-	output.WriteString("\n| Group | Package API | Instance and lifecycle API |\n")
-	output.WriteString("| --- | --- | --- |\n")
-	for start := 0; start < len(ordered); {
-		end := start + 1
-		for end < len(ordered) && ordered[end].group == ordered[start].group {
-			end++
+	output.WriteString("\n| Group | API |\n")
+	output.WriteString("| --- | --- |\n")
+	var row string
+	for _, symbol := range ordered {
+		anchor := plan.anchors[symbol.identity()]
+		// A forwarded Console method already has a link in its package group.
+		if symbol.receiver == "Console" && anchor != symbol.readmeAnchor() {
+			continue
 		}
-
-		packageLinks := make([]string, 0, end-start)
-		methodLinks := make([]string, 0, end-start)
-		for _, symbol := range ordered[start:end] {
-			link := fmt.Sprintf("[%s](#%s)", symbol.displayName(), plan.anchors[symbol.identity()])
-			if symbol.receiver == "" {
-				packageLinks = append(packageLinks, link)
-			} else {
-				methodLinks = append(methodLinks, link)
+		group := symbol.group
+		if symbol.receiver != "" {
+			group = symbol.receiver + " methods"
+		}
+		if group != row {
+			if row != "" {
+				output.WriteString(" |\n")
 			}
+			fmt.Fprintf(&output, "| %s | ", group)
+			row = group
+		} else {
+			output.WriteString(" · ")
 		}
-
-		packageAPI := strings.Join(packageLinks, " · ")
-		if packageAPI == "" {
-			packageAPI = "-"
-		}
-		methodAPI := strings.Join(methodLinks, " · ")
-		if methodAPI == "" {
-			methodAPI = "-"
-		}
-		fmt.Fprintf(&output, "| %s | %s | %s |\n", ordered[start].group, packageAPI, methodAPI)
-		start = end
+		fmt.Fprintf(&output, "[%s](#%s)", symbol.name, anchor)
 	}
+	output.WriteString(" |\n")
 
 	return strings.TrimRight(output.String(), "\n")
 }
@@ -1070,8 +1082,8 @@ func renderAPI(symbols []apiSymbol, plan apiExamplePlan) string {
 func renderAPIExamples(plan apiExamplePlan) string {
 	var output strings.Builder
 	output.WriteString("## API examples\n\n")
-	output.WriteString("These examples are generated from package GoDoc comments. ")
-	output.WriteString("Package-level helpers are shown in preference to equivalent `Console` methods.\n")
+	output.WriteString("Package functions use the default console. ")
+	output.WriteString("Previews pause between updates. Comments show the output without animation.\n")
 
 	if len(plan.targets) == 0 {
 		output.WriteString("\nNo documented API examples are available yet.")
@@ -1084,12 +1096,18 @@ func renderAPIExamples(plan apiExamplePlan) string {
 			end++
 		}
 
-		output.WriteString("\n### " + plan.targets[start].group + "\n\n")
+		output.WriteString("\n### " + plan.targets[start].group + " API\n\n")
 		for _, symbol := range plan.targets[start:end] {
-			fmt.Fprintf(&output, "#### <a id=\"%s\"></a>%s\n\n", symbol.readmeAnchor(), symbol.displayName())
+			// GitHub generates the package anchors, but drops the dot in method names.
+			if symbol.receiver == "" {
+				fmt.Fprintf(&output, "#### %s\n\n", symbol.name)
+			} else {
+				fmt.Fprintf(&output, "#### <a id=\"%s\"></a>%s\n\n", symbol.readmeAnchor(), symbol.displayName())
+			}
 			if symbol.description != "" {
 				output.WriteString(symbol.description + "\n\n")
 			}
+			writePreview(&output, "api-"+symbol.readmeAnchor())
 			for _, example := range symbol.examples {
 				if strings.TrimSpace(example.code) == "" {
 					continue
@@ -1102,6 +1120,7 @@ func renderAPIExamples(plan apiExamplePlan) string {
 				output.WriteString("\n```\n\n")
 			}
 		}
+		output.WriteString("[Back to API index](#api-index)\n")
 		start = end
 	}
 
@@ -1111,12 +1130,12 @@ func renderAPIExamples(plan apiExamplePlan) string {
 // renderExamples presents each tested snippet with exact output comments beside the calls that produce it.
 func renderExamples(examples []readmeExample) string {
 	var output strings.Builder
-	output.WriteString("## Executable examples\n\n")
-	output.WriteString("These focused snippets are generated from standard Go example tests. ")
-	output.WriteString("The test suite executes each one and verifies every inline output comment.\n")
+	output.WriteString(`<a id="executable-examples"></a>` + "\n\n## Recipes\n\n")
+	output.WriteString("Go example tests verify the output shown in each recipe.\n")
 
 	for _, example := range examples {
 		output.WriteString("\n### " + example.title + "\n\n")
+		writePreview(&output, "example-"+example.id)
 		output.WriteString("```go\n")
 		output.WriteString(example.code)
 		output.WriteByte('\n')

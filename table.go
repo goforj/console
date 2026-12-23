@@ -174,7 +174,7 @@ func (c *Console) RenderTable(headers []string, rows [][]string, options ...Tabl
 	return style.renderBorderedTable(headers, rows, widths, borders, configuration.alignments)
 }
 
-// Table prints a table through the default console.
+// Table prints rows under column headings.
 //
 // Example: print the default bordered table
 //
@@ -191,7 +191,7 @@ func Table(headers []string, rows [][]string, options ...TableOption) {
 	Default().Table(headers, rows, options...)
 }
 
-// RenderTable renders a table using the default console.
+// RenderTable returns the table without a trailing newline.
 //
 // Example: compose a bordered table
 //

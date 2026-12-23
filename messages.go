@@ -273,29 +273,29 @@ func (c *Console) Colorize(color, value string) string {
 	return c.Style(value, color)
 }
 
-// Print writes values through the default console without adding a newline.
+// Print writes values without adding a newline.
 //
 // Example: print without a newline
 //
 //	var output bytes.Buffer
-//	console.SetDefault(console.New(console.Config{Stdout: &output}))
-//	console.Print("deploying")
+//	c := console.New(console.Config{Stdout: &output})
+//	c.Print("deploying")
 //	fmt.Printf("%q\n", output.String())
 //	// "deploying"
 func Print(values ...any) { Default().Print(values...) }
 
-// Printf writes formatted output through the default console without adding a newline.
+// Printf writes formatted output without adding a newline.
 //
 // Example: print formatted output
 //
 //	var output bytes.Buffer
-//	console.SetDefault(console.New(console.Config{Stdout: &output}))
-//	console.Printf("copied %d files", 3)
+//	c := console.New(console.Config{Stdout: &output})
+//	c.Printf("copied %d files", 3)
 //	fmt.Printf("%q\n", output.String())
 //	// "copied 3 files"
 func Printf(format string, arguments ...any) { Default().Printf(format, arguments...) }
 
-// Println writes values through the default console followed by a newline.
+// Println writes values followed by a newline.
 //
 // Example: print a line
 //
@@ -303,7 +303,7 @@ func Printf(format string, arguments ...any) { Default().Printf(format, argument
 //	// deployment complete
 func Println(values ...any) { Default().Println(values...) }
 
-// NewLine writes one blank line through the default console.
+// NewLine writes one blank line.
 //
 // Example: separate output
 //
@@ -381,7 +381,7 @@ func ErrorMark() string { return Default().ErrorMark() }
 //	// ?
 func DebugMark() string { return Default().DebugMark() }
 
-// Action prints an action message through the default console.
+// Action prints an action message.
 //
 // Example: announce work
 //
@@ -389,7 +389,7 @@ func DebugMark() string { return Default().DebugMark() }
 //	// · building release
 func Action(message string) { Default().Action(message) }
 
-// Actionf prints a formatted action message through the default console.
+// Actionf prints a formatted action message.
 //
 // Example: announce formatted work
 //
@@ -397,7 +397,7 @@ func Action(message string) { Default().Action(message) }
 //	// · building release
 func Actionf(format string, arguments ...any) { Default().Actionf(format, arguments...) }
 
-// Info prints an informational message through the default console.
+// Info prints an informational message.
 //
 // Example: share information
 //
@@ -405,7 +405,7 @@ func Actionf(format string, arguments ...any) { Default().Actionf(format, argume
 //	// · using cached dependencies
 func Info(message string) { Default().Info(message) }
 
-// Infof prints a formatted informational message through the default console.
+// Infof prints a formatted informational message.
 //
 // Example: share formatted information
 //
@@ -413,7 +413,7 @@ func Info(message string) { Default().Info(message) }
 //	// · using cached dependencies
 func Infof(format string, arguments ...any) { Default().Infof(format, arguments...) }
 
-// Success prints a success message through the default console.
+// Success prints a success message.
 //
 // Example: report success
 //
@@ -421,7 +421,7 @@ func Infof(format string, arguments ...any) { Default().Infof(format, arguments.
 //	// ✔ release published
 func Success(message string) { Default().Success(message) }
 
-// Successf prints a formatted success message through the default console.
+// Successf prints a formatted success message.
 //
 // Example: report formatted success
 //
@@ -429,7 +429,7 @@ func Success(message string) { Default().Success(message) }
 //	// ✔ published v1.2.0
 func Successf(format string, arguments ...any) { Default().Successf(format, arguments...) }
 
-// Warn prints a warning message through the default console.
+// Warn prints a warning message.
 //
 // Example: report a warning
 //
@@ -437,7 +437,7 @@ func Successf(format string, arguments ...any) { Default().Successf(format, argu
 //	// ! configuration is deprecated
 func Warn(message string) { Default().Warn(message) }
 
-// Warnf prints a formatted warning message through the default console.
+// Warnf prints a formatted warning message.
 //
 // Example: report a formatted warning
 //
@@ -445,7 +445,7 @@ func Warn(message string) { Default().Warn(message) }
 //	// ! retrying in 5 seconds
 func Warnf(format string, arguments ...any) { Default().Warnf(format, arguments...) }
 
-// Error prints an error message through the default console.
+// Error prints an error message.
 //
 // Example: report an error
 //
@@ -453,7 +453,7 @@ func Warnf(format string, arguments ...any) { Default().Warnf(format, arguments.
 //	// ✖ deployment failed
 func Error(message string) { Default().Error(message) }
 
-// Errorf prints a formatted error message through the default console.
+// Errorf prints a formatted error message.
 //
 // Example: report a formatted error
 //
@@ -461,47 +461,45 @@ func Error(message string) { Default().Error(message) }
 //	// ✖ deployment failed: timeout
 func Errorf(format string, arguments ...any) { Default().Errorf(format, arguments...) }
 
-// Fatal prints an error through the default console and exits with status 1.
+// Fatal prints an error and exits with status 1.
 //
 // Example: report a fatal error
 //
-//	console.SetDefault(console.New(console.Config{
+//	c := console.New(console.Config{
 //		Exit: func(code int) { fmt.Println("exit", code) },
-//	}))
-//	console.Fatal("invalid configuration")
+//	})
+//	c.Fatal("invalid configuration")
 //	// ✖ invalid configuration
 //	// exit 1
 func Fatal(message string) { Default().Fatal(message) }
 
-// Fatalf prints a formatted error through the default console and exits with status 1.
+// Fatalf prints a formatted error and exits with status 1.
 //
 // Example: report a formatted fatal error
 //
-//	console.SetDefault(console.New(console.Config{
+//	c := console.New(console.Config{
 //		Exit: func(code int) { fmt.Println("exit", code) },
-//	}))
-//	console.Fatalf("invalid port: %d", 0)
+//	})
+//	c.Fatalf("invalid port: %d", 0)
 //	// ✖ invalid port: 0
 //	// exit 1
 func Fatalf(format string, arguments ...any) { Default().Fatalf(format, arguments...) }
 
-// Debug prints a diagnostic message through the default console when enabled.
+// Debug prints a diagnostic message when enabled.
 //
 // Example: print diagnostics
 //
-//	debug := true
-//	console.SetDefault(console.New(console.Config{DebugEnabled: &debug}))
-//	console.Debug("cache miss")
+//	c := console.New(console.Config{DebugEnabled: new(true)})
+//	c.Debug("cache miss")
 //	// ? cache miss
 func Debug(message string) { Default().Debug(message) }
 
-// Debugf prints a formatted diagnostic message through the default console when enabled.
+// Debugf prints a formatted diagnostic message when enabled.
 //
 // Example: print formatted diagnostics
 //
-//	debug := true
-//	console.SetDefault(console.New(console.Config{DebugEnabled: &debug}))
-//	console.Debugf("attempt %d of %d", 1, 3)
+//	c := console.New(console.Config{DebugEnabled: new(true)})
+//	c.Debugf("attempt %d of %d", 1, 3)
 //	// ? attempt 1 of 3
 func Debugf(format string, arguments ...any) { Default().Debugf(format, arguments...) }
 
@@ -509,8 +507,8 @@ func Debugf(format string, arguments ...any) { Default().Debugf(format, argument
 //
 // Example: compose text styles
 //
-//	console.SetDefault(console.New(console.Config{Color: console.ColorAlways}))
-//	fmt.Printf("%q\n", console.Style("ready", console.StyleBold, console.ColorGreen))
+//	c := console.New(console.Config{Color: console.ColorAlways})
+//	fmt.Printf("%q\n", c.Style("ready", console.StyleBold, console.ColorGreen))
 //	// "\x1b[1m\x1b[32mready\x1b[0m"
 func Style(value string, styles ...string) string { return Default().Style(value, styles...) }
 
@@ -518,8 +516,8 @@ func Style(value string, styles ...string) string { return Default().Style(value
 //
 // Example: color text
 //
-//	console.SetDefault(console.New(console.Config{Color: console.ColorAlways}))
-//	fmt.Printf("%q\n", console.Colorize(console.ColorCyan, "connected"))
+//	c := console.New(console.Config{Color: console.ColorAlways})
+//	fmt.Printf("%q\n", c.Colorize(console.ColorCyan, "connected"))
 //	// "\x1b[36mconnected\x1b[0m"
 func Colorize(color, value string) string { return Default().Colorize(color, value) }
 

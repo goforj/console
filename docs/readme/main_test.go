@@ -201,9 +201,9 @@ func TestGenDeclsRenderLocalExamples(t *testing.T) {
 		}
 	}
 	for _, want := range []string{
-		`#### <a id="config"></a>Config`,
-		`#### <a id="colorred"></a>ColorRed`,
-		`#### <a id="errclosed"></a>ErrClosed`,
+		`#### Config`,
+		`#### ColorRed`,
+		`#### ErrClosed`,
 	} {
 		if !strings.Contains(examples, want) {
 			t.Fatalf("renderAPIExamples() missing %q:\n%s", want, examples)
@@ -414,7 +414,7 @@ func TestOrderREADMEExamplesRejectsInvalidSelections(t *testing.T) {
 	}
 }
 
-// TestRenderAPI verifies global-first columns and local links to resolved source-comment examples.
+// TestRenderAPI keeps each example link once and labels lifecycle methods by receiver.
 func TestRenderAPI(t *testing.T) {
 	t.Parallel()
 
@@ -433,11 +433,13 @@ func TestRenderAPI(t *testing.T) {
 	want := strings.Join([]string{
 		"## API index",
 		"",
-		"Complete declaration documentation is available on [pkg.go.dev](https://pkg.go.dev/goforj.dev/console). The links below open source-comment examples in this README. Package declarations and global helpers come first; `Console` methods provide the isolated equivalent, while loader and progress lifecycle methods remain on their returned values.",
+		"See [pkg.go.dev](https://pkg.go.dev/goforj.dev/console) for full declarations. Each link below opens an example. Package functions and equivalent `Console` methods share one entry. On a `Console` instance, use `Loader`, `StepLoader` and `Progress` for `NewLoader`, `NewStepLoader` and `NewProgress`.",
 		"",
-		"| Group | Package API | Instance and lifecycle API |",
-		"| --- | --- | --- |",
-		`| Activity | [Start](#start) | [Console.Start](#start) · [Loader.Start](#loader-start) · [Spinner.Start](#spinner-start) |`,
+		"| Group | API |",
+		"| --- | --- |",
+		`| Activity | [Start](#start) |`,
+		`| Loader methods | [Start](#loader-start) |`,
+		`| Spinner methods | [Start](#spinner-start) |`,
 	}, "\n")
 	if got != want {
 		t.Fatalf("renderAPI() =\n%s\nwant:\n%s", got, want)
@@ -634,9 +636,11 @@ func TestRenderExamples(t *testing.T) {
 	}
 	got := renderExamples(examples)
 	want := strings.Join([]string{
-		"## Executable examples",
+		`<a id="executable-examples"></a>`,
 		"",
-		"These focused snippets are generated from standard Go example tests. The test suite executes each one and verifies every inline output comment.",
+		"## Recipes",
+		"",
+		"Go example tests verify the output shown in each recipe.",
 		"",
 		"### A workflow",
 		"",
@@ -789,5 +793,103 @@ func TestReplaceMarkedSectionRejectsMalformedMarkers(t *testing.T) {
 				t.Fatalf("replaceMarkedSection() error = %q, want text %q", err, test.want)
 			}
 		})
+	}
+}
+
+// TestInlinePreviews checks both themes and the reduced-motion frames beside the generated code.
+func TestInlinePreviews(t *testing.T) {
+	root, err := findRoot()
+	if err != nil {
+		t.Fatal(err)
+	}
+	readme, err := os.ReadFile(filepath.Join(root, "README.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, p := range inlinePreviews {
+		t.Run(name, func(t *testing.T) {
+			var picture strings.Builder
+			writePreview(&picture, name)
+			if strings.Count(string(readme), picture.String()+"```go\n") != 1 {
+				t.Fatal("expected one preview directly above the example")
+			}
+			for _, mode := range []string{"light", "dark"} {
+				extensions := []string{"png"}
+				if p.animated {
+					extensions = append(extensions, "gif")
+				}
+				for _, ext := range extensions {
+					path := "docs/assets/" + name + "-" + mode + "." + ext
+					if !strings.Contains(picture.String(), path) {
+						t.Errorf("missing reference to %s", path)
+					}
+					info, err := os.Stat(filepath.Join(root, path))
+					if err != nil || info.Size() == 0 {
+						t.Errorf("missing or empty preview %s", path)
+					}
+				}
+			}
+		})
+	}
+}
+
+// TestAPIGroupNavigation keeps index links pointed at declarations when a group shares their name.
+func TestAPIGroupNavigation(t *testing.T) {
+	t.Parallel()
+
+	plan, err := planAPIExamples([]apiSymbol{
+		{name: "Marks", group: "Marks", examples: []apiExample{{code: "fmt.Printf(\"%T\", console.Marks{})\n// console.Marks"}}},
+		{name: "Progress", group: "Progress", examples: []apiExample{{code: "fmt.Printf(\"%T\", console.Progress{})\n// console.Progress"}}},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := renderAPIExamples(plan)
+	for _, name := range []string{"Marks", "Progress"} {
+		if !strings.Contains(got, "### "+name+" API\n\n#### "+name+"\n") {
+			t.Errorf("missing distinct group and declaration headings for %s", name)
+		}
+	}
+	if count := strings.Count(got, "[Back to API index](#api-index)"); count != 2 {
+		t.Errorf("got %d index links, want one per group (2)", count)
+	}
+}
+
+// TestBuilderExamples keeps each method discoverable in the chain linked by the index.
+func TestBuilderExamples(t *testing.T) {
+	t.Parallel()
+	root, err := findRoot()
+	if err != nil {
+		t.Fatal(err)
+	}
+	symbols, err := parseAPISymbols(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	plan, err := planAPIExamples(symbols)
+	if err != nil {
+		t.Fatal(err)
+	}
+	targets := make(map[string]apiSymbol)
+	for _, target := range plan.targets {
+		targets[target.readmeAnchor()] = target
+	}
+	links := map[string]string{
+		"BoxBuilder":     "newbox",
+		"SummaryBuilder": "summary",
+		"TableBuilder":   "newtable",
+		"TreeNode":       "node",
+	}
+	for _, symbol := range symbols {
+		anchor, ok := links[symbol.receiver]
+		if !ok {
+			continue
+		}
+		if got := plan.anchors[symbol.identity()]; got != anchor {
+			t.Errorf("%s links to %q, want %q", symbol.identity(), got, anchor)
+		}
+		if !strings.Contains(targets[anchor].description, symbol.name) {
+			t.Errorf("%s missing from %s overview", symbol.identity(), anchor)
+		}
 	}
 }

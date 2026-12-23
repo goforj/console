@@ -21,23 +21,27 @@
 
 <!-- goforj:navigation:start -->
 <p align="center">
-  <a href="#quick-start">Quick Start</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#terminal-gallery">Gallery</a> ·
   <a href="#output-behavior">Behavior</a> ·
   <a href="#runnable-examples">Examples</a> ·
-  <a href="#api-index">API</a>
+  <a href="#api-index">API</a> ·
+  <a href="#recipes">Recipes</a>
 </p>
 <!-- goforj:navigation:end -->
 
-Use `console` to show progress, ask questions, and print summaries in a Go command. The same command can animate a task in a terminal and write a start line and a result to a log.
+Show progress, ask questions, and print summaries in Go. Console animates work in a terminal and writes plain status lines when you redirect output.
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/goforj/console/main/docs/assets/status-dark.png">
-    <img src="https://raw.githubusercontent.com/goforj/console/main/docs/assets/status-light.png" width="625" alt="Production status example with a release and region summary. The API and scheduler are ready. One of two workers is starting.">
+    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="./docs/assets/release-dark.png">
+    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: light)" srcset="./docs/assets/release-light.png">
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/release-dark.gif">
+    <img src="./docs/assets/release-light.gif" width="574" alt="A configuration check finishes, the build tracks assets and the Go binary together, then an upload bar advances through 20 files.">
   </picture>
 </p>
 
-Run the [status example](examples/status/main.go) from this repository with `go -C examples run ./status`.
+Run the [release demo](examples/release/main.go) with `go -C examples run ./release`. It simulates a build and upload locally.
 
 ## Installation
 
@@ -56,16 +60,17 @@ import "goforj.dev/console"
 
 // main shows the stages of a command with the default console.
 func main() {
-	console.Action("Building application")
+	c := console.Default()
+	c.Action("Building application")
 	// · Building application
-	console.Infof("Environment: %s", "development")
+	c.Infof("Environment: %s", "development")
 	// · Environment: development
-	console.Success("Application ready")
+	c.Success("Application ready")
 	// ✔ Application ready
 }
 ```
 
-The default console adapts its colors and markers to the terminal. Use the package functions in a command, or create a console when you need separate writers or a fixed style.
+Package functions use the default console. Create a [separate console](#capture-plain-output) to control where output goes and how it looks.
 
 | When you need to | Use |
 | --- | --- |
@@ -73,79 +78,216 @@ The default console adapts its colors and markers to the terminal. Use the packa
 | Process a slice and show progress | [`Each`](#each) |
 | Require a valid answer | [`AskRequired`](#askrequired) |
 | Select several items | [`ChooseMany`](#choosemany) |
-| Show service status | [`Badge`](#badge) and [`Table`](#table) |
+| Show service status | [`Badge`](#badge) and [`NewTable`](#newtable) |
 
-### Capture plain output
+## Terminal gallery
 
-Pass a buffer to `New` to capture output without changing the process-wide default.
+Select a title for documentation or a preview for source. Run `go -C examples run ./gallery prompts` from the repository root. Replace `prompts` with a demo name below, or use the full command where shown.
 
-```go
-var output bytes.Buffer
-c := console.New(console.Config{
-	Stdout:     &output,
-	Color:      console.ColorNever,
-	Characters: console.ASCII,
-})
-c.Success("Application ready")
-fmt.Print(output.String())
-// + Application ready
-```
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <a href="#askrequired"><strong>Prompt validation</strong></a><br>
+      <a href="examples/gallery/main.go">
+        <picture>
+          <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="./docs/assets/prompts-dark.png">
+          <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: light)" srcset="./docs/assets/prompts-light.png">
+          <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/prompts-dark.gif">
+          <img src="./docs/assets/prompts-light.gif" width="400" alt="A blank project name triggers a retry. The user accepts the default region and confirms.">
+        </picture>
+      </a><br>
+      <code>prompts</code>
+    </td>
+    <td width="50%" align="center">
+      <a href="#choosemany"><strong>Multiple selection</strong></a><br>
+      <a href="examples/gallery/main.go">
+        <picture>
+          <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="./docs/assets/services-dark.png">
+          <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: light)" srcset="./docs/assets/services-light.png">
+          <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/services-dark.gif">
+          <img src="./docs/assets/services-light.gif" width="400" alt="Selecting 3, 1, 3 returns Scheduler and API once each.">
+        </picture>
+      </a><br>
+      <code>services</code>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <a href="#control-the-display-yourself"><strong>Logs during a service check</strong></a><br>
+      <a href="examples/gallery/main.go">
+        <picture>
+          <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="./docs/assets/logs-dark.png">
+          <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: light)" srcset="./docs/assets/logs-light.png">
+          <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/logs-dark.gif">
+          <img src="./docs/assets/logs-light.gif" width="400" alt="Three service checks print above a spinner that keeps running.">
+        </picture>
+      </a><br>
+      <code>logs</code>
+    </td>
+    <td width="50%" align="center">
+      <a href="#newprogress"><strong>Responsive progress</strong></a><br>
+      <a href="examples/gallery/main.go">
+        <picture>
+          <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="./docs/assets/resize-dark.png">
+          <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: light)" srcset="./docs/assets/resize-light.png">
+          <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/resize-dark.gif">
+          <img src="./docs/assets/resize-light.gif" width="400" alt="The progress bar shrinks to a short label and percentage at 16 columns, then expands again.">
+        </picture>
+      </a><br>
+      <code>resize</code>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <a href="#output-behavior"><strong>Message levels</strong></a><br>
+      <a href="examples/gallery/main.go">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/messages-dark.png">
+          <img src="./docs/assets/messages-light.png" width="372" alt="Action, debug, info, success, warning and error marks distinguish service messages.">
+        </picture>
+      </a><br>
+      <code>messages</code>
+    </td>
+    <td width="50%" align="center">
+      <a href="#box"><strong>Boxes and badges</strong></a><br>
+      <a href="examples/gallery/main.go">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/boxes-dark.png">
+          <img src="./docs/assets/boxes-light.png" width="343" alt="A service health box shows a green Ready badge and an amber Starting badge.">
+        </picture>
+      </a><br>
+      <code>boxes</code>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <a href="#tree"><strong>Project tree</strong></a><br>
+      <a href="examples/gallery/main.go">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/tree-dark.png">
+          <img src="./docs/assets/tree-light.png" width="266" alt="The storefront tree shows cmd/app/main.go, internal packages and go.mod.">
+        </picture>
+      </a><br>
+      <code>tree</code>
+    </td>
+    <td width="50%" align="center">
+      <a href="#table"><strong>Table layouts</strong></a><br>
+      <a href="examples/gallery/main.go">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/tables-dark.png">
+          <img src="./docs/assets/tables-light.png" width="266" alt="A bordered table aligns replica counts. A compact table wraps a long task name.">
+        </picture>
+      </a><br>
+      <code>tables</code>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <a href="#list"><strong>Validation report</strong></a><br>
+      <a href="examples/validation/main.go">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/validation-dark.png">
+          <img src="./docs/assets/validation-light.png" width="400" alt="Six of eight checks pass. The database URL is missing and the port is outside the allowed range.">
+        </picture>
+      </a><br>
+      <code>go -C examples run ./validation</code>
+    </td>
+    <td width="50%" align="center">
+      <a href="#badge"><strong>Service status</strong></a><br>
+      <a href="examples/status/main.go">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/status-dark.png">
+          <img src="./docs/assets/status-light.png" width="400" alt="A compact table shows replica counts, latency and a starting worker.">
+        </picture>
+      </a><br>
+      <code>go -C examples run ./status</code>
+    </td>
+  </tr>
+</table>
 
-Omit either mode to use automatic detection. Explicit modes take priority over the legacy `ColorEnabled` and `UnicodeEnabled` fields. [`SetOutputStyle`](#setoutputstyle) also updates live displays on the next redraw.
+### Design principles
 
-The generic function `Each` uses the default console. For an isolated console, use `c.Progress` to control the display while you process items.
-
-## What it provides
-
-- Semantic action, information, success, warning, error, fatal, and debug messages.
-- Plain printing and `io.Writer` adapters that coordinate with prompts and live displays.
-- Automatic ANSI color policy with `NO_COLOR`, `CLICOLOR`, `CLICOLOR_FORCE`, and TTY awareness.
-- ANSI-aware width, wrapping, end and middle truncation, indentation, and left/right/center padding.
-- Printing and render-only forms of sections, rules, key/value summaries, lists, boxes, tables, and trees.
-- Bordered tables by default, plus one compact form, fixed widths, alignment, wrapping, and ASCII fallbacks.
-- Line-oriented questions, validation, defaults, single and multiple selections, confirmation, and hidden input.
-- Concurrency-safe loaders and determinate progress that become stable semantic lines when redirected.
-- Optional terminal-owned progress indicators for terminal tabs, windows, and taskbars that support OSC 9;4.
-- Configurable writers, input, marks, terminal hooks, environment lookup, and exit behavior.
-
-## Design principles
-
-- **Stay lightweight.** The two focused direct dependencies are `golang.org/x/term` for terminal integration and `github.com/rivo/uniseg` for grapheme-aware cell measurement.
-- **Stay line-oriented.** Alternate screens, raw key events, cursor navigation, fuzzy selection, and multiple live widgets belong in a TUI package.
-- **Keep output composable.** `Console` owns presentation policy, not structured logging, command routing, or application lifecycle.
-- **Prefer durable logs outside a TTY.** Loaders and progress never leak carriage returns or erase sequences into redirected output.
-- **Treat layout as terminal cells.** ANSI sequences are zero-width; combining marks, CJK text, and common emoji are measured for console alignment.
-- **Offer one strong default.** Options cover common adjustments such as width, compact tables, and alignment without introducing themes or a styling matrix.
-- **Make testing ordinary.** Writers, input, environment lookup, terminal detection, terminal size, and process exit are injectable.
-- **Fail fast on invalid wiring.** `SetDefault(nil)` panics instead of leaving package helpers silently unusable.
+- **Keep the terminal usable.** Console updates one line at a time. You can still print messages while a task runs.
+- **Keep logs readable.** Redirected output records the start and result of each task without animation.
+- **Align text by display width.** Console measures terminal cells, including wide characters and emoji, and ignores ANSI styling.
 
 ## Layout
 
-Use [`Rule`](#rule) to divide sections and [`DottedKeyValues`](#dottedkeyvalues) to align values at the right edge. [`Badge`](#badge) returns a label you can place in a table, box, or summary. A color terminal highlights the label. Plain output uses brackets.
-
-Layout helpers write through a `Console`. The matching `Render` functions return the same text without a trailing newline. Use [`Width`](#width) and [`Height`](#height) to check how much space is available. If the terminal cannot report its size, the console checks `COLUMNS` and `LINES` before falling back to 80 columns and 24 rows.
+Finish a layout with `Print()` to write it or `Render()` to get a string without the trailing newline. Use [`NewBox`](#newbox) to frame a message.
 
 ```go
-console.SetDefault(console.New(console.Config{
-	Color:   console.ColorNever,
-	Characters: console.Unicode,
-}))
-
-fmt.Println(console.RenderBox(
-	"All services healthy.",
-	console.BoxTitle("Status"),
-	console.BoxWidth(26),
-))
+console.NewBox("All services healthy.").
+	Title("Status").
+	Width(26).
+	Print()
 // ┌─ Status ───────────────┐
 // │ All services healthy.  │
 // └────────────────────────┘
 ```
 
-Tables are bordered and content-preserving by default: columns shrink and wrap when needed. `TableCompact`, `TableWidths`, `TableRightAlign`, and `TableCenterAlign` cover the common presentation changes without exposing a theme system or a large style vocabulary. Trees intentionally have no options beyond the console's Unicode/ASCII policy.
+[`NewTable`](#newtable) wraps cells to fit the terminal. Column numbers start at zero. Use [`Badge`](#badge) in a cell to highlight a status.
 
-Borders, marks, list bullets, tree connectors, progress bars, and loader frames have ASCII fallbacks. Set `Characters` to `console.ASCII` for a constrained terminal. Text measurement remains Unicode-aware.
+```go
+console.NewTable("Service", "Replicas").
+	Row("API", "12").
+	Row("Worker", "2").
+	RightAlign(1).
+	Compact().
+	Print()
+// Service  Replicas
+// ───────  ────────
+// API            12
+// Worker          2
+```
+
+Set `Characters` to `console.ASCII` for terminals with limited character support. Text measurement still accounts for Unicode.
+
+### Dot leaders
+
+Call `Dotted()` on a [summary](#summary) to connect each label to a right-aligned value. The dots fill the available space. This example fixes the width at 48 columns so the rows match the output of `go -C examples run ./layout`.
+
+```go
+c := console.New(console.Config{Width: 48})
+c.Summary().
+	Row("Workers", 12).
+	Row("Pending migrations", 0).
+	Row("Failed jobs", 1).
+	Dotted().
+	Print()
+// Workers ..................................... 12
+// Pending migrations ........................... 0
+// Failed jobs .................................. 1
+```
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/layout-dark.png">
+    <img src="./docs/assets/layout-light.png" width="497" alt="Deployment summary with dot leaders aligning 12 workers, 0 pending migrations and 1 failed job.">
+  </picture>
+</p>
+
+Omit `Width` to use the terminal width. [`RenderDottedKeyValues`](#renderdottedkeyvalues) returns the rows as a string.
+
+### Trees
+
+[`Child`](#node) returns the parent with a new child. Pass descendants after the label to nest them. Use `c.Tree(project)` to print on a specific console.
+
+```go
+project := console.Node("project").
+	Child("cmd", console.Node("deploy")).
+	Child("internal").
+	Child("README.md")
+project.Print()
+// project
+// ├── cmd
+// │   └── deploy
+// ├── internal
+// └── README.md
+```
 
 ## Loaders and progress
+
+The [release example](examples/release/main.go) uses [`StepLoader`](#steploader) to show overlapping work. Each step has its own indicator. When the assets finish, the Go build stays visible until packaging begins.
 
 Use [`Task`](#task) for one operation and [`Each`](#each) for a slice. In this example, `check` has the signature `func() error` and `upload` has the signature `func(string) error`.
 
@@ -178,6 +320,8 @@ Redirect the same command to a file and you get just the start and outcome of ea
 ✔ Upload files (5/5)
 ```
 
+`Each` uses the default console. For a separate console, use [`c.Progress`](#newprogress).
+
 `Each` processes items in order and stops at the first error. Its final count includes only completed items. An empty slice produces no output. Both helpers return the original error. If another live display owns the line, they return `ErrTransientActive` before starting work.
 
 ### Control the display yourself
@@ -209,7 +353,8 @@ By default, CI disables animation. Set `AnimationsEnabled` to opt a terminal bac
 Call [`AskRequired`](#askrequired) to retry blank input. Press Enter at the first prompt, then enter `storefront`.
 
 ```go
-name, err := console.AskRequired("Project name")
+c := console.Default()
+name, err := c.AskRequired("Project name")
 if err != nil {
 	return err
 }
@@ -221,7 +366,7 @@ if err != nil {
 Use [`ChooseMany`](#choosemany) to select several services. Enter `3, 1, 3` to see how it keeps the order and ignores repeated numbers.
 
 ```go
-services, err := console.ChooseMany("Services", []string{"API", "Worker", "Scheduler"})
+services, err := c.ChooseMany("Services", []string{"API", "Worker", "Scheduler"})
 if err != nil {
 	return err
 }
@@ -231,7 +376,7 @@ if err != nil {
 // 3. Scheduler
 // › Choose one or more [1-3, comma-separated]: 3, 1, 3
 
-console.Infof("%s will run %v", name, services)
+c.Infof("%s will run %v", name, services)
 // · storefront will run [Scheduler API]
 ```
 
@@ -261,10 +406,31 @@ $ go -C examples run ./workers
 
 ## Output behavior
 
-Action, info, success, warning, and debug messages go to stdout. Error and fatal messages go to stderr. `Fatal` and `Fatalf` are the only helpers that exit; their exit function is configurable.
-Marks follow the capability of their destination, so error styling is decided from stderr independently of stdout.
+Console writes errors and fatal messages to stderr and other messages to stdout. Each stream detects terminal support independently. Only `Fatal` and `Fatalf` call the configured exit function.
 
-Color selection follows this precedence:
+### Capture plain output
+
+Pass a buffer to `New` to capture output without changing the process-wide default.
+
+```go
+var output bytes.Buffer
+c := console.New(console.Config{
+	Stdout:     &output,
+	Color:      console.ColorNever,
+	Characters: console.ASCII,
+})
+c.Success("Application ready")
+fmt.Print(output.String())
+// + Application ready
+```
+
+Omit `Color` and `Characters` for automatic detection. Explicit modes take priority over the legacy `ColorEnabled` and `UnicodeEnabled` fields. [`SetOutputStyle`](#setoutputstyle) updates live displays on the next redraw.
+
+### Terminal settings
+
+[`Width`](#width) and [`Height`](#height) use the terminal size when available, then `COLUMNS` and `LINES`, then 80 columns and 24 rows.
+
+Console checks color settings in this order.
 
 1. An explicit `Config.Color` mode.
 2. The legacy `Config.ColorEnabled` override when set.
@@ -279,52 +445,64 @@ Debug output is enabled by a nonzero `FORJ_DEBUG`, `APP_DEBUG`, or `DEBUG` value
 
 ## Runnable examples
 
+Run these commands from the repository root. Each example links to its Go source.
+
 | Example | Command |
 | --- | --- |
-| Semantic messages and custom writers | `go -C examples run ./messages` |
-| Boxes, key/value rows, and tables | `go -C examples run ./layout` |
-| Bordered, compact, and ASCII tables | `go -C examples run ./tables` |
-| Redirect-safe loader lifecycle | `go -C examples run ./loader` |
-| Redirect-safe progress lifecycle | `go -C examples run ./progress` |
-| Deployment status with badges | `go -C examples run ./status` |
-| Scripted questions and confirmation | `go -C examples run ./prompts` |
-| Interactive worker count with validation | `go -C examples run ./workers` |
-| Complete deployment lifecycle | `go -C examples run ./deploy` |
-| Actionable validation report | `go -C examples run ./validation` |
-| Machine stdout and status stderr | `go -C examples run ./ci` |
+| [Interactive prompts](examples/gallery/main.go) | go -C examples run ./gallery prompts |
+| [Live build and upload](examples/release/main.go) | go -C examples run ./release |
+| [Message levels](examples/messages/main.go) | go -C examples run ./messages |
+| [Boxes, dot leaders, and tables](examples/layout/main.go) | go -C examples run ./layout |
+| [Table styles](examples/tables/main.go) | go -C examples run ./tables |
+| [Redirected loader output](examples/loader/main.go) | go -C examples run ./loader |
+| [Redirected progress output](examples/progress/main.go) | go -C examples run ./progress |
+| [Status badges](examples/status/main.go) | go -C examples run ./status |
+| [Scripted prompts](examples/prompts/main.go) | go -C examples run ./prompts |
+| [Worker count validation](examples/workers/main.go) | go -C examples run ./workers |
+| [Deployment lifecycle](examples/deploy/main.go) | go -C examples run ./deploy |
+| [Configuration report](examples/validation/main.go) | go -C examples run ./validation |
+| [Separate stdout and stderr](examples/ci/main.go) | go -C examples run ./ci |
 
 <!-- api:embed:start -->
 
 ## API index
 
-Complete declaration documentation is available on [pkg.go.dev](https://pkg.go.dev/goforj.dev/console). The links below open source-comment examples in this README. Package declarations and global helpers come first; `Console` methods provide the isolated equivalent, while loader and progress lifecycle methods remain on their returned values.
+See [pkg.go.dev](https://pkg.go.dev/goforj.dev/console) for full declarations. Each link below opens an example. Package functions and equivalent `Console` methods share one entry. On a `Console` instance, use `Loader`, `StepLoader` and `Progress` for `NewLoader`, `NewStepLoader` and `NewProgress`.
 
-| Group | Package API | Instance and lifecycle API |
-| --- | --- | --- |
-| Boxes | [Box](#box) · [BoxColor](#boxcolor) · [BoxOption](#boxoption) · [BoxPadding](#boxpadding) · [BoxTitle](#boxtitle) · [BoxWidth](#boxwidth) · [RenderBox](#renderbox) | [Console.Box](#box) · [Console.RenderBox](#renderbox) |
-| Layout | [DottedKeyValues](#dottedkeyvalues) · [KV](#kv) · [KeyValue](#keyvalue) · [KeyValueMap](#keyvaluemap) · [KeyValues](#keyvalues) · [List](#list) · [NumberedList](#numberedlist) · [RenderDottedKeyValues](#renderdottedkeyvalues) · [RenderKeyValueMap](#renderkeyvaluemap) · [RenderKeyValues](#renderkeyvalues) · [RenderList](#renderlist) · [RenderNumberedList](#rendernumberedlist) · [RenderRule](#renderrule) · [RenderSection](#rendersection) · [Rule](#rule) · [Section](#section) | [Console.DottedKeyValues](#dottedkeyvalues) · [Console.KeyValueMap](#keyvaluemap) · [Console.KeyValues](#keyvalues) · [Console.List](#list) · [Console.NumberedList](#numberedlist) · [Console.RenderDottedKeyValues](#renderdottedkeyvalues) · [Console.RenderKeyValueMap](#renderkeyvaluemap) · [Console.RenderKeyValues](#renderkeyvalues) · [Console.RenderList](#renderlist) · [Console.RenderNumberedList](#rendernumberedlist) · [Console.RenderRule](#renderrule) · [Console.RenderSection](#rendersection) · [Console.Rule](#rule) · [Console.Section](#section) |
-| Loaders | [Loader](#loader) · [NewLoader](#newloader) · [NewStepLoader](#newsteploader) · [StepLoader](#steploader) · [Task](#task) | [Console.Loader](#newloader) · [Console.StepLoader](#newsteploader) · [Console.Task](#task) · [Loader.Fail](#loader-fail) · [Loader.Start](#loader-start) · [Loader.Stop](#loader-stop) · [Loader.Success](#loader-success) · [Loader.Update](#loader-update) · [Loader.Warn](#loader-warn) · [StepLoader.Begin](#steploader-begin) · [StepLoader.Complete](#steploader-complete) · [StepLoader.Fail](#steploader-fail) · [StepLoader.Start](#steploader-start) · [StepLoader.Stop](#steploader-stop) · [StepLoader.Success](#steploader-success) |
-| Marks | [ActionMark](#actionmark) · [DebugMark](#debugmark) · [ErrorMark](#errormark) · [InfoMark](#infomark) · [SuccessMark](#successmark) · [WarnMark](#warnmark) | [Console.ActionMark](#actionmark) · [Console.DebugMark](#debugmark) · [Console.ErrorMark](#errormark) · [Console.InfoMark](#infomark) · [Console.SuccessMark](#successmark) · [Console.WarnMark](#warnmark) |
-| Messages | [Action](#action) · [Actionf](#actionf) · [Debug](#debug) · [Debugf](#debugf) · [Error](#error) · [Errorf](#errorf) · [Fatal](#fatal) · [Fatalf](#fatalf) · [Info](#info) · [Infof](#infof) · [Success](#success) · [Successf](#successf) · [Warn](#warn) · [Warnf](#warnf) | [Console.Action](#action) · [Console.Actionf](#actionf) · [Console.Debug](#debug) · [Console.Debugf](#debugf) · [Console.Error](#error) · [Console.Errorf](#errorf) · [Console.Fatal](#fatal) · [Console.Fatalf](#fatalf) · [Console.Info](#info) · [Console.Infof](#infof) · [Console.Success](#success) · [Console.Successf](#successf) · [Console.Warn](#warn) · [Console.Warnf](#warnf) |
-| Output | [NewLine](#newline) · [Print](#print) · [Printf](#printf) · [Println](#println) · [StderrWriter](#stderrwriter) · [StdoutWriter](#stdoutwriter) | [Console.NewLine](#newline) · [Console.Print](#print) · [Console.Printf](#printf) · [Console.Println](#println) · [Console.StderrWriter](#stderrwriter) · [Console.StdoutWriter](#stdoutwriter) |
-| Progress | [Each](#each) · [NewProgress](#newprogress) · [Progress](#progress) | [Console.Progress](#newprogress) · [Progress.Add](#progress-add) · [Progress.Complete](#progress-complete) · [Progress.Fail](#progress-fail) · [Progress.Set](#progress-set) · [Progress.Start](#progress-start) · [Progress.Step](#progress-step) · [Progress.Stop](#progress-stop) · [Progress.Update](#progress-update) |
-| Prompts | [Ask](#ask) · [AskDefault](#askdefault) · [AskRequired](#askrequired) · [AskSecret](#asksecret) · [Choose](#choose) · [ChooseIndex](#chooseindex) · [ChooseMany](#choosemany) · [Confirm](#confirm) · [ErrNonInteractive](#errnoninteractive) · [Pause](#pause) | [Console.Ask](#ask) · [Console.AskDefault](#askdefault) · [Console.AskRequired](#askrequired) · [Console.AskSecret](#asksecret) · [Console.Choose](#choose) · [Console.ChooseIndex](#chooseindex) · [Console.ChooseMany](#choosemany) · [Console.Confirm](#confirm) · [Console.Pause](#pause) |
-| Runtime | [ASCII](#charactermode) · [ASCIIMarks](#asciimarks) · [CharacterMode](#charactermode) · [CharactersAuto](#charactermode) · [ColorAlways](#colormode) · [ColorAuto](#colormode) · [ColorMode](#colormode) · [ColorNever](#colormode) · [Config](#config) · [Console](#console) · [Default](#default) · [DefaultMarks](#defaultmarks) · [Marks](#marks) · [New](#new) · [SetDefault](#setdefault) · [SetOutputStyle](#setoutputstyle) · [Unicode](#charactermode) | [Console.SetOutputStyle](#setoutputstyle) · [Marks.WithLabels](#marks-withlabels) |
-| Styling | [Badge](#badge) · [ColorBlack](#colorblack) · [ColorBlue](#colorblue) · [ColorBoldGreen](#colorboldgreen) · [ColorBoldWhite](#colorboldwhite) · [ColorCyan](#colorcyan) · [ColorGray](#colorgray) · [ColorGreen](#colorgreen) · [ColorMagenta](#colormagenta) · [ColorRed](#colorred) · [ColorReset](#colorreset) · [ColorWhite](#colorwhite) · [ColorYellow](#coloryellow) · [Colorize](#colorize) · [Style](#style) · [StyleBold](#stylebold) · [StyleDim](#styledim) · [StyleUnderline](#styleunderline) | [Console.Badge](#badge) · [Console.Colorize](#colorize) · [Console.Style](#style) |
-| Tables | [RenderTable](#rendertable) · [Table](#table) · [TableCenterAlign](#tablecenteralign) · [TableCompact](#tablecompact) · [TableOption](#tableoption) · [TableRightAlign](#tablerightalign) · [TableWidths](#tablewidths) | [Console.RenderTable](#rendertable) · [Console.Table](#table) |
-| Terminal | [ErrTransientActive](#errtransientactive) · [Height](#height) · [IsInteractive](#isinteractive) · [SupportsColor](#supportscolor) · [SupportsUnicode](#supportsunicode) · [Width](#width) | [Console.Height](#height) · [Console.IsInteractive](#isinteractive) · [Console.SupportsColor](#supportscolor) · [Console.SupportsUnicode](#supportsunicode) · [Console.Width](#width) |
-| Text | [ExpandTabs](#expandtabs) · [Indent](#indent) · [PadCenter](#padcenter) · [PadLeft](#padleft) · [PadRight](#padright) · [StripANSI](#stripansi) · [Truncate](#truncate) · [TruncateMiddle](#truncatemiddle) · [VisibleWidth](#visiblewidth) · [Wrap](#wrap) | [Console.ExpandTabs](#expandtabs) · [Console.Indent](#indent) · [Console.PadCenter](#padcenter) · [Console.PadLeft](#padleft) · [Console.PadRight](#padright) · [Console.StripANSI](#stripansi) · [Console.Truncate](#truncate) · [Console.TruncateMiddle](#truncatemiddle) · [Console.VisibleWidth](#visiblewidth) · [Console.Wrap](#wrap) |
-| Trees | [Node](#node) · [RenderTree](#rendertree) · [Tree](#tree) · [TreeNode](#treenode) | [Console.RenderTree](#rendertree) · [Console.Tree](#tree) |
+| Group | API |
+| --- | --- |
+| Boxes | [Box](#box) · [BoxBuilder](#newbox) · [BoxColor](#boxcolor) · [BoxOption](#boxoption) · [BoxPadding](#boxpadding) · [BoxTitle](#boxtitle) · [BoxWidth](#boxwidth) · [NewBox](#newbox) · [RenderBox](#renderbox) |
+| BoxBuilder methods | [Color](#newbox) · [Padding](#newbox) · [Print](#newbox) · [Render](#newbox) · [Title](#newbox) · [Width](#newbox) |
+| Layout | [DottedKeyValues](#dottedkeyvalues) · [KV](#kv) · [KeyValue](#keyvalue) · [KeyValueMap](#keyvaluemap) · [KeyValues](#keyvalues) · [List](#list) · [NumberedList](#numberedlist) · [RenderDottedKeyValues](#renderdottedkeyvalues) · [RenderKeyValueMap](#renderkeyvaluemap) · [RenderKeyValues](#renderkeyvalues) · [RenderList](#renderlist) · [RenderNumberedList](#rendernumberedlist) · [RenderRule](#renderrule) · [RenderSection](#rendersection) · [Rule](#rule) · [Section](#section) · [Summary](#summary) · [SummaryBuilder](#summary) |
+| SummaryBuilder methods | [Dotted](#summary) · [Print](#summary) · [Render](#summary) · [Row](#summary) |
+| Loaders | [Loader](#loader) · [NewLoader](#newloader) · [NewStepLoader](#newsteploader) · [StepLoader](#steploader) · [Task](#task) |
+| Loader methods | [Fail](#loader-fail) · [Start](#loader-start) · [Stop](#loader-stop) · [Success](#loader-success) · [Update](#loader-update) · [Warn](#loader-warn) |
+| StepLoader methods | [Begin](#steploader-begin) · [Complete](#steploader-complete) · [Fail](#steploader-fail) · [Start](#steploader-start) · [Stop](#steploader-stop) · [Success](#steploader-success) |
+| Marks | [ActionMark](#actionmark) · [DebugMark](#debugmark) · [ErrorMark](#errormark) · [InfoMark](#infomark) · [SuccessMark](#successmark) · [WarnMark](#warnmark) |
+| Messages | [Action](#action) · [Actionf](#actionf) · [Debug](#debug) · [Debugf](#debugf) · [Error](#error) · [Errorf](#errorf) · [Fatal](#fatal) · [Fatalf](#fatalf) · [Info](#info) · [Infof](#infof) · [Success](#success) · [Successf](#successf) · [Warn](#warn) · [Warnf](#warnf) |
+| Output | [NewLine](#newline) · [Print](#print) · [Printf](#printf) · [Println](#println) · [StderrWriter](#stderrwriter) · [StdoutWriter](#stdoutwriter) |
+| Progress | [Each](#each) · [NewProgress](#newprogress) · [Progress](#progress) |
+| Progress methods | [Add](#progress-add) · [Complete](#progress-complete) · [Fail](#progress-fail) · [Set](#progress-set) · [Start](#progress-start) · [Step](#progress-step) · [Stop](#progress-stop) · [Update](#progress-update) |
+| Prompts | [Ask](#ask) · [AskDefault](#askdefault) · [AskRequired](#askrequired) · [AskSecret](#asksecret) · [Choose](#choose) · [ChooseIndex](#chooseindex) · [ChooseMany](#choosemany) · [Confirm](#confirm) · [ErrNonInteractive](#errnoninteractive) · [Pause](#pause) |
+| Runtime | [ASCII](#charactermode) · [ASCIIMarks](#asciimarks) · [CharacterMode](#charactermode) · [CharactersAuto](#charactermode) · [ColorAlways](#colormode) · [ColorAuto](#colormode) · [ColorMode](#colormode) · [ColorNever](#colormode) · [Config](#config) · [Console](#console) · [Default](#default) · [DefaultMarks](#defaultmarks) · [Marks](#marks) · [New](#new) · [SetDefault](#setdefault) · [SetOutputStyle](#setoutputstyle) · [Unicode](#charactermode) |
+| Marks methods | [WithLabels](#marks-withlabels) |
+| Styling | [Badge](#badge) · [ColorBlack](#colorblack) · [ColorBlue](#colorblue) · [ColorBoldGreen](#colorboldgreen) · [ColorBoldWhite](#colorboldwhite) · [ColorCyan](#colorcyan) · [ColorGray](#colorgray) · [ColorGreen](#colorgreen) · [ColorMagenta](#colormagenta) · [ColorRed](#colorred) · [ColorReset](#colorreset) · [ColorWhite](#colorwhite) · [ColorYellow](#coloryellow) · [Colorize](#colorize) · [Style](#style) · [StyleBold](#stylebold) · [StyleDim](#styledim) · [StyleUnderline](#styleunderline) |
+| Tables | [NewTable](#newtable) · [RenderTable](#rendertable) · [Table](#table) · [TableBuilder](#newtable) · [TableCenterAlign](#tablecenteralign) · [TableCompact](#tablecompact) · [TableOption](#tableoption) · [TableRightAlign](#tablerightalign) · [TableWidths](#tablewidths) |
+| TableBuilder methods | [CenterAlign](#newtable) · [Compact](#newtable) · [Print](#newtable) · [Render](#newtable) · [RightAlign](#newtable) · [Row](#newtable) · [Widths](#newtable) |
+| Terminal | [ErrTransientActive](#errtransientactive) · [Height](#height) · [IsInteractive](#isinteractive) · [SupportsColor](#supportscolor) · [SupportsUnicode](#supportsunicode) · [Width](#width) |
+| Text | [ExpandTabs](#expandtabs) · [Indent](#indent) · [PadCenter](#padcenter) · [PadLeft](#padleft) · [PadRight](#padright) · [StripANSI](#stripansi) · [Truncate](#truncate) · [TruncateMiddle](#truncatemiddle) · [VisibleWidth](#visiblewidth) · [Wrap](#wrap) |
+| Trees | [Node](#node) · [RenderTree](#rendertree) · [Tree](#tree) · [TreeNode](#treenode) |
+| TreeNode methods | [Child](#node) · [Print](#node) · [Render](#node) |
 
 ## API examples
 
-These examples are generated from package GoDoc comments. Package-level helpers are shown in preference to equivalent `Console` methods.
+Package functions use the default console. Previews pause between updates. Comments show the output without animation.
 
-### Boxes
+### Boxes API
 
-#### <a id="box"></a>Box
+#### Box
 
-Box prints a box through the default console.
+Box prints text inside a border.
 
 ```go
 console.Box("ready", console.BoxTitle("Status"), console.BoxColor(""))
@@ -333,7 +511,23 @@ console.Box("ready", console.BoxTitle("Status"), console.BoxColor(""))
 // └─────────┘
 ```
 
-#### <a id="boxcolor"></a>BoxColor
+#### NewBox
+
+NewBox starts a box on the default console.
+Title and Color style the border. Width includes the border and horizontal Padding.
+Call Print to write the box or Render to return it as a string.
+
+```go
+console.NewBox("Ready").
+	Title("API").
+	Width(12).
+	Print()
+// ┌─ API ────┐
+// │ Ready    │
+// └──────────┘
+```
+
+#### BoxColor
 
 BoxColor sets the ANSI color used for borders when styling is enabled.
 An empty color leaves borders unstyled.
@@ -345,7 +539,7 @@ fmt.Println(console.StripANSI(console.RenderBox("healthy", console.BoxColor(cons
 // └─────────┘
 ```
 
-#### <a id="boxoption"></a>BoxOption
+#### BoxOption
 
 BoxOption configures one rendered box.
 
@@ -360,7 +554,7 @@ fmt.Println(console.RenderBox("ready", options...))
 // └─────────┘
 ```
 
-#### <a id="boxpadding"></a>BoxPadding
+#### BoxPadding
 
 BoxPadding sets the horizontal padding on both sides of the content.
 Negative values are treated as zero, and padding is capped when necessary to fit the console width.
@@ -372,7 +566,7 @@ fmt.Println(console.RenderBox("ready", console.BoxPadding(0), console.BoxColor("
 // └─────┘
 ```
 
-#### <a id="boxtitle"></a>BoxTitle
+#### BoxTitle
 
 BoxTitle adds a title to the top border.
 
@@ -383,7 +577,7 @@ fmt.Println(console.RenderBox("ready", console.BoxTitle("Status"), console.BoxCo
 // └─────────┘
 ```
 
-#### <a id="boxwidth"></a>BoxWidth
+#### BoxWidth
 
 BoxWidth fixes the total visible width, including borders and padding.
 Values below the structural minimum expand enough to preserve a valid frame.
@@ -397,9 +591,9 @@ fmt.Println(console.RenderBox("ready", console.BoxWidth(16), console.BoxColor(""
 // └──────────────┘
 ```
 
-#### <a id="renderbox"></a>RenderBox
+#### RenderBox
 
-RenderBox renders a box using the default console.
+RenderBox returns the box without a trailing newline.
 
 ```go
 fmt.Println(console.RenderBox("complete", console.BoxColor("")))
@@ -408,21 +602,22 @@ fmt.Println(console.RenderBox("complete", console.BoxColor("")))
 // └──────────┘
 ```
 
+[Back to API index](#api-index)
 
-### Layout
+### Layout API
 
-#### <a id="dottedkeyvalues"></a>DottedKeyValues
+#### DottedKeyValues
 
-DottedKeyValues prints a summary with dotted leaders on the default console.
+DottedKeyValues prints a summary with dot leaders.
 
 ```go
-console.SetDefault(console.New(console.Config{Width: 20}))
-console.DottedKeyValues(console.KV("Region", "west"), console.KV("Workers", 4))
+c := console.New(console.Config{Width: 20})
+c.DottedKeyValues(console.KV("Region", "west"), console.KV("Workers", 4))
 // Region ........ west
 // Workers .......... 4
 ```
 
-#### <a id="kv"></a>KV
+#### KV
 
 KV creates one ordered key/value entry.
 
@@ -431,7 +626,7 @@ console.KeyValues(console.KV("Region", "eu-west-1"))
 // Region  eu-west-1
 ```
 
-#### <a id="keyvalue"></a>KeyValue
+#### KeyValue
 
 KeyValue contains one ordered label and value for KeyValues.
 
@@ -445,9 +640,9 @@ console.KeyValues(entries...)
 // Port  8080
 ```
 
-#### <a id="keyvaluemap"></a>KeyValueMap
+#### KeyValueMap
 
-KeyValueMap prints a sorted key/value map through the default console.
+KeyValueMap prints a sorted key/value map.
 
 ```go
 console.KeyValueMap(map[string]any{"port": 8080, "mode": "production"})
@@ -455,9 +650,9 @@ console.KeyValueMap(map[string]any{"port": 8080, "mode": "production"})
 // port  8080
 ```
 
-#### <a id="keyvalues"></a>KeyValues
+#### KeyValues
 
-KeyValues prints ordered key/value entries through the default console.
+KeyValues prints ordered key/value entries.
 
 ```go
 console.KeyValues(
@@ -468,9 +663,9 @@ console.KeyValues(
 // Port  8080
 ```
 
-#### <a id="list"></a>List
+#### List
 
-List prints an unordered list through the default console.
+List prints an unordered list.
 
 ```go
 console.List("build", "test", "publish")
@@ -479,9 +674,9 @@ console.List("build", "test", "publish")
 // • publish
 ```
 
-#### <a id="numberedlist"></a>NumberedList
+#### NumberedList
 
-NumberedList prints an ordered list through the default console.
+NumberedList prints an ordered list.
 
 ```go
 console.NumberedList("build", "test", "publish")
@@ -490,19 +685,19 @@ console.NumberedList("build", "test", "publish")
 // 3. publish
 ```
 
-#### <a id="renderdottedkeyvalues"></a>RenderDottedKeyValues
+#### RenderDottedKeyValues
 
-RenderDottedKeyValues formats a dotted summary for composition.
+RenderDottedKeyValues returns a summary with dot leaders and no trailing newline.
 
 ```go
-console.SetDefault(console.New(console.Config{Width: 20}))
-fmt.Println(console.RenderDottedKeyValues(console.KV("Region", "west")))
+c := console.New(console.Config{Width: 20})
+fmt.Println(c.RenderDottedKeyValues(console.KV("Region", "west")))
 // Region ........ west
 ```
 
-#### <a id="renderkeyvaluemap"></a>RenderKeyValueMap
+#### RenderKeyValueMap
 
-RenderKeyValueMap renders a sorted key/value map through the default console.
+RenderKeyValueMap renders a sorted key/value map.
 
 ```go
 fmt.Println(console.RenderKeyValueMap(map[string]any{"port": 8080, "mode": "production"}))
@@ -510,9 +705,9 @@ fmt.Println(console.RenderKeyValueMap(map[string]any{"port": 8080, "mode": "prod
 // port  8080
 ```
 
-#### <a id="renderkeyvalues"></a>RenderKeyValues
+#### RenderKeyValues
 
-RenderKeyValues renders ordered key/value entries through the default console.
+RenderKeyValues renders ordered key/value entries.
 
 ```go
 fmt.Println(console.RenderKeyValues(
@@ -523,9 +718,9 @@ fmt.Println(console.RenderKeyValues(
 // Port  8080
 ```
 
-#### <a id="renderlist"></a>RenderList
+#### RenderList
 
-RenderList renders an unordered list through the default console.
+RenderList renders an unordered list.
 
 ```go
 fmt.Println(console.RenderList("build", "test"))
@@ -533,9 +728,9 @@ fmt.Println(console.RenderList("build", "test"))
 // • test
 ```
 
-#### <a id="rendernumberedlist"></a>RenderNumberedList
+#### RenderNumberedList
 
-RenderNumberedList renders an ordered list through the default console.
+RenderNumberedList renders an ordered list.
 
 ```go
 fmt.Println(console.RenderNumberedList("build", "test"))
@@ -543,56 +738,75 @@ fmt.Println(console.RenderNumberedList("build", "test"))
 // 2. test
 ```
 
-#### <a id="renderrule"></a>RenderRule
+#### RenderRule
 
-RenderRule renders a horizontal rule through the default console.
+RenderRule renders a horizontal rule.
 
 ```go
-previous := console.Default()
-defer console.SetDefault(previous)
-console.SetDefault(console.New(console.Config{Width: 16}))
-fmt.Println(console.RenderRule("Next"))
+c := console.New(console.Config{Width: 16})
+fmt.Println(c.RenderRule("Next"))
 // ── Next ────────
 ```
 
-#### <a id="rendersection"></a>RenderSection
+#### RenderSection
 
-RenderSection renders a section heading through the default console.
+RenderSection renders a section heading.
 
 ```go
 fmt.Println(console.RenderSection("Deployment"))
 // ◇ Deployment
 ```
 
-#### <a id="rule"></a>Rule
+#### Rule
 
-Rule prints a horizontal rule through the default console.
+Rule prints a horizontal rule.
 
 ```go
-previous := console.Default()
-defer console.SetDefault(previous)
-console.SetDefault(console.New(console.Config{Width: 16}))
-console.Rule("Next")
+c := console.New(console.Config{Width: 16})
+c.Rule("Next")
 // ── Next ────────
 ```
 
-#### <a id="section"></a>Section
+#### Section
 
-Section prints a section heading through the default console.
+Section prints a section heading.
 
 ```go
 console.Section("Deployment")
 // ◇ Deployment
 ```
 
+#### Summary
 
-### Loaders
+Summary starts an ordered summary on the default console.
+Row adds a label and value. Dotted fills the space between them with dots.
+Call Print to write the summary or Render to return it as a string.
 
-#### <a id="loader"></a>Loader
+```go
+console.Summary().
+	Row("Region", "west").
+	Row("Workers", 12).
+	Print()
+// Region   west
+// Workers  12
+```
+
+[Back to API index](#api-index)
+
+### Loaders API
+
+#### Loader
 
 Loader presents one transient activity line on terminals and stable semantic lines in redirected output.
 A Loader is concurrency-safe, single-use, and must be constructed with Console.Loader or NewLoader;
 the first call to Stop, Success, Warn, or Fail wins.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="./docs/assets/api-loader-dark.png">
+  <source media="(prefers-reduced-motion: reduce)" srcset="./docs/assets/api-loader-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/api-loader-dark.gif">
+  <img src="./docs/assets/api-loader-light.gif" width="324" alt="A build spinner turns into an application ready checkmark.">
+</picture>
 
 ```go
 var loader *console.Loader = console.NewLoader("Building application")
@@ -605,7 +819,7 @@ loader.Success("Application ready")
 // ✔ Application ready
 ```
 
-#### <a id="newloader"></a>NewLoader
+#### NewLoader
 
 NewLoader constructs a loader using a snapshot of the current default console.
 It does not start the loader.
@@ -621,7 +835,7 @@ loader.Success("Modules ready")
 // ✔ Modules ready
 ```
 
-#### <a id="newsteploader"></a>NewStepLoader
+#### NewStepLoader
 
 NewStepLoader constructs a step display on the current default console.
 
@@ -634,11 +848,18 @@ if err := steps.Start(); err != nil {
 steps.Stop()
 ```
 
-#### <a id="steploader"></a>StepLoader
+#### StepLoader
 
 StepLoader shows concurrent steps on one animated line. Create it when work
 begins so elapsed time includes any delay before Start. Step indexes start at
 zero. Redirected output contains the initial label and the outcome only.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="./docs/assets/api-steploader-dark.png">
+  <source media="(prefers-reduced-motion: reduce)" srcset="./docs/assets/api-steploader-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/api-steploader-dark.gif">
+  <img src="./docs/assets/api-steploader-light.gif" width="458" alt="Compile and Test finish in order on one line.">
+</picture>
 
 ```go
 var steps *console.StepLoader = console.NewStepLoader("Building", "Compile", "Test")
@@ -654,10 +875,17 @@ steps.Success("Tests passed")
 // ✔ Tests passed
 ```
 
-#### <a id="task"></a>Task
+#### Task
 
-Task runs work with a loader on the default console and returns any error.
+Task runs work with a loader and returns any error.
 Live terminals show elapsed time when it fits. Redirected output omits timing.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="./docs/assets/api-task-dark.png">
+  <source media="(prefers-reduced-motion: reduce)" srcset="./docs/assets/api-task-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/api-task-dark.gif">
+  <img src="./docs/assets/api-task-light.gif" width="458" alt="A configuration check finishes with its elapsed time.">
+</picture>
 
 ```go
 check := func() error { return nil }
@@ -848,10 +1076,11 @@ steps.Success("Built app")
 // ✔ Built app
 ```
 
+[Back to API index](#api-index)
 
-### Marks
+### Marks API
 
-#### <a id="actionmark"></a>ActionMark
+#### ActionMark
 
 ActionMark returns the default console's action indicator.
 
@@ -860,7 +1089,7 @@ fmt.Println(console.ActionMark())
 // ·
 ```
 
-#### <a id="debugmark"></a>DebugMark
+#### DebugMark
 
 DebugMark returns the default console's debug indicator.
 
@@ -869,7 +1098,7 @@ fmt.Println(console.DebugMark())
 // ?
 ```
 
-#### <a id="errormark"></a>ErrorMark
+#### ErrorMark
 
 ErrorMark returns the default console's error indicator.
 
@@ -878,7 +1107,7 @@ fmt.Println(console.ErrorMark())
 // ✖
 ```
 
-#### <a id="infomark"></a>InfoMark
+#### InfoMark
 
 InfoMark returns the default console's informational indicator.
 
@@ -887,7 +1116,7 @@ fmt.Println(console.InfoMark())
 // ·
 ```
 
-#### <a id="successmark"></a>SuccessMark
+#### SuccessMark
 
 SuccessMark returns the default console's success indicator.
 
@@ -896,7 +1125,7 @@ fmt.Println(console.SuccessMark())
 // ✔
 ```
 
-#### <a id="warnmark"></a>WarnMark
+#### WarnMark
 
 WarnMark returns the default console's warning indicator.
 
@@ -905,153 +1134,153 @@ fmt.Println(console.WarnMark())
 // !
 ```
 
+[Back to API index](#api-index)
 
-### Messages
+### Messages API
 
-#### <a id="action"></a>Action
+#### Action
 
-Action prints an action message through the default console.
+Action prints an action message.
 
 ```go
 console.Action("building release")
 // · building release
 ```
 
-#### <a id="actionf"></a>Actionf
+#### Actionf
 
-Actionf prints a formatted action message through the default console.
+Actionf prints a formatted action message.
 
 ```go
 console.Actionf("building %s", "release")
 // · building release
 ```
 
-#### <a id="debug"></a>Debug
+#### Debug
 
-Debug prints a diagnostic message through the default console when enabled.
+Debug prints a diagnostic message when enabled.
 
 ```go
-debug := true
-console.SetDefault(console.New(console.Config{DebugEnabled: &debug}))
-console.Debug("cache miss")
+c := console.New(console.Config{DebugEnabled: new(true)})
+c.Debug("cache miss")
 // ? cache miss
 ```
 
-#### <a id="debugf"></a>Debugf
+#### Debugf
 
-Debugf prints a formatted diagnostic message through the default console when enabled.
+Debugf prints a formatted diagnostic message when enabled.
 
 ```go
-debug := true
-console.SetDefault(console.New(console.Config{DebugEnabled: &debug}))
-console.Debugf("attempt %d of %d", 1, 3)
+c := console.New(console.Config{DebugEnabled: new(true)})
+c.Debugf("attempt %d of %d", 1, 3)
 // ? attempt 1 of 3
 ```
 
-#### <a id="error"></a>Error
+#### Error
 
-Error prints an error message through the default console.
+Error prints an error message.
 
 ```go
 console.Error("deployment failed")
 // ✖ deployment failed
 ```
 
-#### <a id="errorf"></a>Errorf
+#### Errorf
 
-Errorf prints a formatted error message through the default console.
+Errorf prints a formatted error message.
 
 ```go
 console.Errorf("deployment failed: %s", "timeout")
 // ✖ deployment failed: timeout
 ```
 
-#### <a id="fatal"></a>Fatal
+#### Fatal
 
-Fatal prints an error through the default console and exits with status 1.
+Fatal prints an error and exits with status 1.
 
 ```go
-console.SetDefault(console.New(console.Config{
+c := console.New(console.Config{
 	Exit: func(code int) { fmt.Println("exit", code) },
-}))
-console.Fatal("invalid configuration")
+})
+c.Fatal("invalid configuration")
 // ✖ invalid configuration
 // exit 1
 ```
 
-#### <a id="fatalf"></a>Fatalf
+#### Fatalf
 
-Fatalf prints a formatted error through the default console and exits with status 1.
+Fatalf prints a formatted error and exits with status 1.
 
 ```go
-console.SetDefault(console.New(console.Config{
+c := console.New(console.Config{
 	Exit: func(code int) { fmt.Println("exit", code) },
-}))
-console.Fatalf("invalid port: %d", 0)
+})
+c.Fatalf("invalid port: %d", 0)
 // ✖ invalid port: 0
 // exit 1
 ```
 
-#### <a id="info"></a>Info
+#### Info
 
-Info prints an informational message through the default console.
+Info prints an informational message.
 
 ```go
 console.Info("using cached dependencies")
 // · using cached dependencies
 ```
 
-#### <a id="infof"></a>Infof
+#### Infof
 
-Infof prints a formatted informational message through the default console.
+Infof prints a formatted informational message.
 
 ```go
 console.Infof("using %s dependencies", "cached")
 // · using cached dependencies
 ```
 
-#### <a id="success"></a>Success
+#### Success
 
-Success prints a success message through the default console.
+Success prints a success message.
 
 ```go
 console.Success("release published")
 // ✔ release published
 ```
 
-#### <a id="successf"></a>Successf
+#### Successf
 
-Successf prints a formatted success message through the default console.
+Successf prints a formatted success message.
 
 ```go
 console.Successf("published %s", "v1.2.0")
 // ✔ published v1.2.0
 ```
 
-#### <a id="warn"></a>Warn
+#### Warn
 
-Warn prints a warning message through the default console.
+Warn prints a warning message.
 
 ```go
 console.Warn("configuration is deprecated")
 // ! configuration is deprecated
 ```
 
-#### <a id="warnf"></a>Warnf
+#### Warnf
 
-Warnf prints a formatted warning message through the default console.
+Warnf prints a formatted warning message.
 
 ```go
 console.Warnf("retrying in %d seconds", 5)
 // ! retrying in 5 seconds
 ```
 
+[Back to API index](#api-index)
 
-### Output
+### Output API
 
-#### <a id="newline"></a>NewLine
+#### NewLine
 
-NewLine writes one blank line through the default console.
+NewLine writes one blank line.
 
 ```go
 console.Println("before")
@@ -1062,40 +1291,40 @@ console.Println("after")
 // after
 ```
 
-#### <a id="print"></a>Print
+#### Print
 
-Print writes values through the default console without adding a newline.
+Print writes values without adding a newline.
 
 ```go
 var output bytes.Buffer
-console.SetDefault(console.New(console.Config{Stdout: &output}))
-console.Print("deploying")
+c := console.New(console.Config{Stdout: &output})
+c.Print("deploying")
 fmt.Printf("%q\n", output.String())
 // "deploying"
 ```
 
-#### <a id="printf"></a>Printf
+#### Printf
 
-Printf writes formatted output through the default console without adding a newline.
+Printf writes formatted output without adding a newline.
 
 ```go
 var output bytes.Buffer
-console.SetDefault(console.New(console.Config{Stdout: &output}))
-console.Printf("copied %d files", 3)
+c := console.New(console.Config{Stdout: &output})
+c.Printf("copied %d files", 3)
 fmt.Printf("%q\n", output.String())
 // "copied 3 files"
 ```
 
-#### <a id="println"></a>Println
+#### Println
 
-Println writes values through the default console followed by a newline.
+Println writes values followed by a newline.
 
 ```go
 console.Println("deployment complete")
 // deployment complete
 ```
 
-#### <a id="stderrwriter"></a>StderrWriter
+#### StderrWriter
 
 StderrWriter returns a coordinated writer using a snapshot of the current default console.
 Later calls to SetDefault do not retarget an existing writer.
@@ -1105,7 +1334,7 @@ fmt.Fprintln(console.StderrWriter(), "download failed")
 // download failed
 ```
 
-#### <a id="stdoutwriter"></a>StdoutWriter
+#### StdoutWriter
 
 StdoutWriter returns a coordinated writer using a snapshot of the current default console.
 Later calls to SetDefault do not retarget an existing writer.
@@ -1115,14 +1344,22 @@ fmt.Fprintln(console.StdoutWriter(), "download complete")
 // download complete
 ```
 
+[Back to API index](#api-index)
 
-### Progress
+### Progress API
 
-#### <a id="each"></a>Each
+#### Each
 
 Each runs work once per item in slice order, showing progress on the default
 console. It stops at the first error and returns it unchanged. An empty slice
 produces no output. If the display cannot start, no items are processed.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="./docs/assets/api-each-dark.png">
+  <source media="(prefers-reduced-motion: reduce)" srcset="./docs/assets/api-each-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/api-each-dark.gif">
+  <img src="./docs/assets/api-each-light.gif" width="497" alt="The file check advances one item at a time and prints the checked files.">
+</picture>
 
 ```go
 files := []string{"app.go", "main.go"}
@@ -1137,7 +1374,7 @@ fmt.Println(checked, err)
 // [app.go main.go] <nil>
 ```
 
-#### <a id="newprogress"></a>NewProgress
+#### NewProgress
 
 NewProgress constructs a progress display using a snapshot of the current default console.
 It does not start the display.
@@ -1154,11 +1391,18 @@ progress.Complete("Services deployed")
 // ✔ Services deployed
 ```
 
-#### <a id="progress"></a>Progress
+#### Progress
 
 Progress presents determinate work as one transient terminal line and stable semantic lines in redirected output.
 A Progress is concurrency-safe, single-use, and must be constructed with Console.Progress or NewProgress;
 the first call to Complete, Fail, or Stop wins.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="./docs/assets/api-progress-dark.png">
+  <source media="(prefers-reduced-motion: reduce)" srcset="./docs/assets/api-progress-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/api-progress-dark.gif">
+  <img src="./docs/assets/api-progress-light.gif" width="478" alt="The deployment bar fills as two services finish.">
+</picture>
 
 ```go
 var progress *console.Progress = console.NewProgress(2, "Deploying services")
@@ -1302,10 +1546,11 @@ progress.Complete("")
 // ✔ Deploying worker
 ```
 
+[Back to API index](#api-index)
 
-### Prompts
+### Prompts API
 
-#### <a id="ask"></a>Ask
+#### Ask
 
 Ask returns one line of input with surrounding whitespace removed.
 
@@ -1319,7 +1564,7 @@ console.Infof("Hello, %s", name)
 // · Hello, Ada
 ```
 
-#### <a id="askdefault"></a>AskDefault
+#### AskDefault
 
 AskDefault returns the default value when the user presses Enter on an empty line.
 
@@ -1333,11 +1578,18 @@ console.Infof("Target: %s", environment)
 // · Target: production
 ```
 
-#### <a id="askrequired"></a>AskRequired
+#### AskRequired
 
-AskRequired asks for a nonempty value through the default console.
+AskRequired asks for a nonempty value.
 Checks receive trimmed input and must not prompt on the same console.
 The first error becomes a warning before the question repeats.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="./docs/assets/api-askrequired-dark.png">
+  <source media="(prefers-reduced-motion: reduce)" srcset="./docs/assets/api-askrequired-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/api-askrequired-dark.gif">
+  <img src="./docs/assets/api-askrequired-light.gif" width="343" alt="A blank project name triggers a retry. The user enters storefront.">
+</picture>
 
 ```go
 name, err := console.AskRequired("Project name")
@@ -1351,9 +1603,16 @@ console.Infof("Project: %s", name)
 // · Project: storefront
 ```
 
-#### <a id="asksecret"></a>AskSecret
+#### AskSecret
 
 AskSecret reads a value without echoing it to the terminal.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="./docs/assets/api-asksecret-dark.png">
+  <source media="(prefers-reduced-motion: reduce)" srcset="./docs/assets/api-asksecret-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/api-asksecret-dark.gif">
+  <img src="./docs/assets/api-asksecret-light.gif" width="286" alt="The token stays hidden and a checkmark confirms receipt.">
+</picture>
 
 ```go
 token, err := console.AskSecret("API token")
@@ -1367,7 +1626,7 @@ if token != "" {
 // ✔ Token received
 ```
 
-#### <a id="choose"></a>Choose
+#### Choose
 
 Choose returns the selected value. Pass -1 to require an explicit choice.
 
@@ -1384,7 +1643,7 @@ console.Infof("Channel: %s", channel)
 // · Channel: beta
 ```
 
-#### <a id="chooseindex"></a>ChooseIndex
+#### ChooseIndex
 
 ChooseIndex returns the zero-based position of the selected option.
 
@@ -1401,10 +1660,17 @@ fmt.Println(index)
 // 1
 ```
 
-#### <a id="choosemany"></a>ChooseMany
+#### ChooseMany
 
 ChooseMany accepts comma-separated option numbers and returns the selected values
 in input order. Repeated numbers count once.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="./docs/assets/api-choosemany-dark.png">
+  <source media="(prefers-reduced-motion: reduce)" srcset="./docs/assets/api-choosemany-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/api-choosemany-dark.gif">
+  <img src="./docs/assets/api-choosemany-light.gif" width="554" alt="Selecting 3, 1, 3 returns Scheduler and API in that order.">
+</picture>
 
 ```go
 services, err := console.ChooseMany("Services", []string{"API", "Worker", "Scheduler"})
@@ -1420,7 +1686,7 @@ fmt.Println(services)
 // [Scheduler API]
 ```
 
-#### <a id="confirm"></a>Confirm
+#### Confirm
 
 Confirm asks a yes or no question. Press Enter to accept the default shown in uppercase.
 
@@ -1436,20 +1702,19 @@ if confirmed {
 // · Deploying
 ```
 
-#### <a id="errnoninteractive"></a>ErrNonInteractive
+#### ErrNonInteractive
 
 ErrNonInteractive is returned when a prompt would read from a console that is not interactive.
 Set Config.InteractiveEnabled when intentionally driving prompts with an injected reader.
 
 ```go
-interactive := false
-console.SetDefault(console.New(console.Config{InteractiveEnabled: &interactive}))
-_, err := console.Ask("Name")
+c := console.New(console.Config{InteractiveEnabled: new(false)})
+_, err := c.Ask("Name")
 fmt.Println(errors.Is(err, console.ErrNonInteractive))
 // true
 ```
 
-#### <a id="pause"></a>Pause
+#### Pause
 
 Pause waits for Enter and discards any text on the line.
 Pass an empty string for the standard prompt.
@@ -1461,10 +1726,11 @@ if err := console.Pause(""); err != nil {
 // › Press Enter to continue:
 ```
 
+[Back to API index](#api-index)
 
-### Runtime
+### Runtime API
 
-#### <a id="charactermode"></a>CharacterMode
+#### CharacterMode
 
 CharacterMode controls whether a Console uses Unicode presentation characters.
 
@@ -1474,7 +1740,7 @@ fmt.Println(output.SupportsUnicode())
 // true
 ```
 
-#### <a id="asciimarks"></a>ASCIIMarks
+#### ASCIIMarks
 
 ASCIIMarks returns symbols suitable for constrained terminals and plain logs.
 
@@ -1484,7 +1750,7 @@ fmt.Println(marks.Success, marks.Warn, marks.Error)
 // + ! x
 ```
 
-#### <a id="colormode"></a>ColorMode
+#### ColorMode
 
 ColorMode controls how a Console decides whether to emit ANSI styling.
 
@@ -1494,7 +1760,7 @@ fmt.Println(output.SupportsColor())
 // false
 ```
 
-#### <a id="config"></a>Config
+#### Config
 
 Config configures a Console instance.
 
@@ -1508,7 +1774,7 @@ fmt.Println(commandConsole.Width())
 // 100
 ```
 
-#### <a id="console"></a>Console
+#### Console
 
 Console coordinates output policy, terminal capabilities, prompts, and transient displays.
 A Console is safe for concurrent message writes and style updates. Construct it with New.
@@ -1519,7 +1785,7 @@ fmt.Println(commandConsole.Width())
 // 120
 ```
 
-#### <a id="default"></a>Default
+#### Default
 
 Default returns the console currently used by package-level helpers.
 
@@ -1528,7 +1794,7 @@ fmt.Println(console.Default() != nil)
 // true
 ```
 
-#### <a id="defaultmarks"></a>DefaultMarks
+#### DefaultMarks
 
 DefaultMarks returns the Unicode symbols used by a default console.
 
@@ -1538,7 +1804,7 @@ fmt.Println(marks.Success, marks.Warn, marks.Error)
 // ✔ ! ✖
 ```
 
-#### <a id="marks"></a>Marks
+#### Marks
 
 Marks contains the symbols used for messages, lists, selections, and loaders.
 
@@ -1548,7 +1814,7 @@ fmt.Println(marks.Success)
 // OK
 ```
 
-#### <a id="new"></a>New
+#### New
 
 New creates an isolated console with optional runtime overrides.
 New panics if Color or Characters has an unknown mode.
@@ -1565,7 +1831,7 @@ fmt.Print(output.String())
 // ✔ ready
 ```
 
-#### <a id="setdefault"></a>SetDefault
+#### SetDefault
 
 SetDefault replaces the console used by package-level helpers.
 It panics when console is nil because package helpers always require a usable runtime.
@@ -1581,24 +1847,20 @@ fmt.Print(output.String())
 // ready
 ```
 
-#### <a id="setoutputstyle"></a>SetOutputStyle
+#### SetOutputStyle
 
 SetOutputStyle changes color and character modes on the default console.
 It panics if either mode is unknown.
 
 ```go
-previous := console.Default()
-defer console.SetDefault(previous)
-
 var output bytes.Buffer
 c := console.New(console.Config{
 	Stdout:     &output,
 	Color:      console.ColorNever,
 	Characters: console.Unicode,
 })
-console.SetDefault(c)
 c.Success("Connected")
-console.SetOutputStyle(console.ColorNever, console.ASCII)
+c.SetOutputStyle(console.ColorNever, console.ASCII)
 c.Success("Saved")
 fmt.Print(output.String())
 // ✔ Connected
@@ -1618,20 +1880,21 @@ out.Success("Saved")
 //   Done  Saved
 ```
 
+[Back to API index](#api-index)
 
-### Styling
+### Styling API
 
-#### <a id="badge"></a>Badge
+#### Badge
 
 Badge formats a status label for use in messages, tables, or summaries.
 
 ```go
-console.SetDefault(console.New(console.Config{Color: console.ColorNever}))
-fmt.Println(console.Badge("Running", console.ColorGreen))
+c := console.New(console.Config{Color: console.ColorNever})
+fmt.Println(c.Badge("Running", console.ColorGreen))
 // [Running]
 ```
 
-#### <a id="colorblack"></a>ColorBlack
+#### ColorBlack
 
 ColorBlack is a black ANSI foreground color.
 
@@ -1640,7 +1903,7 @@ fmt.Printf("%q\n", console.ColorBlack)
 // "\x1b[30m"
 ```
 
-#### <a id="colorblue"></a>ColorBlue
+#### ColorBlue
 
 ColorBlue is a blue ANSI foreground color.
 
@@ -1649,7 +1912,7 @@ fmt.Printf("%q\n", console.ColorBlue)
 // "\x1b[34m"
 ```
 
-#### <a id="colorboldgreen"></a>ColorBoldGreen
+#### ColorBoldGreen
 
 ColorBoldGreen is a bold green ANSI foreground color.
 
@@ -1658,7 +1921,7 @@ fmt.Printf("%q\n", console.ColorBoldGreen)
 // "\x1b[1;32m"
 ```
 
-#### <a id="colorboldwhite"></a>ColorBoldWhite
+#### ColorBoldWhite
 
 ColorBoldWhite is a bold white ANSI foreground color.
 
@@ -1667,7 +1930,7 @@ fmt.Printf("%q\n", console.ColorBoldWhite)
 // "\x1b[1;97m"
 ```
 
-#### <a id="colorcyan"></a>ColorCyan
+#### ColorCyan
 
 ColorCyan is a cyan ANSI foreground color.
 
@@ -1676,7 +1939,7 @@ fmt.Printf("%q\n", console.ColorCyan)
 // "\x1b[36m"
 ```
 
-#### <a id="colorgray"></a>ColorGray
+#### ColorGray
 
 ColorGray is a muted gray ANSI foreground color.
 
@@ -1685,7 +1948,7 @@ fmt.Printf("%q\n", console.ColorGray)
 // "\x1b[90m"
 ```
 
-#### <a id="colorgreen"></a>ColorGreen
+#### ColorGreen
 
 ColorGreen is a green ANSI foreground color.
 
@@ -1694,7 +1957,7 @@ fmt.Printf("%q\n", console.ColorGreen)
 // "\x1b[32m"
 ```
 
-#### <a id="colormagenta"></a>ColorMagenta
+#### ColorMagenta
 
 ColorMagenta is a magenta ANSI foreground color.
 
@@ -1703,7 +1966,7 @@ fmt.Printf("%q\n", console.ColorMagenta)
 // "\x1b[35m"
 ```
 
-#### <a id="colorred"></a>ColorRed
+#### ColorRed
 
 ColorRed is a red ANSI foreground color.
 
@@ -1712,7 +1975,7 @@ fmt.Printf("%q\n", console.ColorRed)
 // "\x1b[31m"
 ```
 
-#### <a id="colorreset"></a>ColorReset
+#### ColorReset
 
 ColorReset resets ANSI styling.
 
@@ -1721,7 +1984,7 @@ fmt.Printf("%q\n", console.ColorReset)
 // "\x1b[0m"
 ```
 
-#### <a id="colorwhite"></a>ColorWhite
+#### ColorWhite
 
 ColorWhite is a white ANSI foreground color.
 
@@ -1730,7 +1993,7 @@ fmt.Printf("%q\n", console.ColorWhite)
 // "\x1b[37m"
 ```
 
-#### <a id="coloryellow"></a>ColorYellow
+#### ColorYellow
 
 ColorYellow is a yellow ANSI foreground color.
 
@@ -1739,27 +2002,27 @@ fmt.Printf("%q\n", console.ColorYellow)
 // "\x1b[33m"
 ```
 
-#### <a id="colorize"></a>Colorize
+#### Colorize
 
 Colorize applies an ANSI color using the default console's color policy.
 
 ```go
-console.SetDefault(console.New(console.Config{Color: console.ColorAlways}))
-fmt.Printf("%q\n", console.Colorize(console.ColorCyan, "connected"))
+c := console.New(console.Config{Color: console.ColorAlways})
+fmt.Printf("%q\n", c.Colorize(console.ColorCyan, "connected"))
 // "\x1b[36mconnected\x1b[0m"
 ```
 
-#### <a id="style"></a>Style
+#### Style
 
 Style applies ANSI styles using the default console's color policy.
 
 ```go
-console.SetDefault(console.New(console.Config{Color: console.ColorAlways}))
-fmt.Printf("%q\n", console.Style("ready", console.StyleBold, console.ColorGreen))
+c := console.New(console.Config{Color: console.ColorAlways})
+fmt.Printf("%q\n", c.Style("ready", console.StyleBold, console.ColorGreen))
 // "\x1b[1m\x1b[32mready\x1b[0m"
 ```
 
-#### <a id="stylebold"></a>StyleBold
+#### StyleBold
 
 StyleBold enables bold ANSI text.
 
@@ -1768,7 +2031,7 @@ fmt.Printf("%q\n", console.StyleBold)
 // "\x1b[1m"
 ```
 
-#### <a id="styledim"></a>StyleDim
+#### StyleDim
 
 StyleDim enables dim ANSI text.
 
@@ -1777,7 +2040,7 @@ fmt.Printf("%q\n", console.StyleDim)
 // "\x1b[2m"
 ```
 
-#### <a id="styleunderline"></a>StyleUnderline
+#### StyleUnderline
 
 StyleUnderline enables underlined ANSI text.
 
@@ -1786,12 +2049,31 @@ fmt.Printf("%q\n", console.StyleUnderline)
 // "\x1b[4m"
 ```
 
+[Back to API index](#api-index)
 
-### Tables
+### Tables API
 
-#### <a id="rendertable"></a>RenderTable
+#### NewTable
 
-RenderTable renders a table using the default console.
+NewTable starts a table on the default console. Omit headers for a headerless table.
+Row adds cells. Compact removes the frame. Widths sets column sizes in terminal cells.
+RightAlign and CenterAlign take zero-based column numbers.
+Call Print to write the table or Render to return it as a string.
+
+```go
+console.NewTable("Service", "Count").
+	Row("API", "12").
+	Compact().
+	RightAlign(1).
+	Print()
+// Service  Count
+// ───────  ─────
+// API         12
+```
+
+#### RenderTable
+
+RenderTable returns the table without a trailing newline.
 
 ```go
 fmt.Println(console.RenderTable(
@@ -1805,9 +2087,9 @@ fmt.Println(console.RenderTable(
 // └────────┴───────┘
 ```
 
-#### <a id="table"></a>Table
+#### Table
 
-Table prints a table through the default console.
+Table prints rows under column headings.
 
 ```go
 console.Table(
@@ -1821,7 +2103,7 @@ console.Table(
 // └──────┴───────┘
 ```
 
-#### <a id="tablecenteralign"></a>TableCenterAlign
+#### TableCenterAlign
 
 TableCenterAlign centers the headers and values in the selected zero-based columns.
 Negative and out-of-range columns are ignored.
@@ -1839,7 +2121,7 @@ fmt.Println(console.RenderTable(
 // └─────────┴───────┘
 ```
 
-#### <a id="tablecompact"></a>TableCompact
+#### TableCompact
 
 TableCompact removes the outer frame and separates columns with two spaces.
 A compact table with headers retains one horizontal separator for readability.
@@ -1855,7 +2137,7 @@ fmt.Println(console.RenderTable(
 // api   ready
 ```
 
-#### <a id="tableoption"></a>TableOption
+#### TableOption
 
 TableOption configures one rendered table.
 
@@ -1871,7 +2153,7 @@ fmt.Println(console.RenderTable(
 // api   ready
 ```
 
-#### <a id="tablerightalign"></a>TableRightAlign
+#### TableRightAlign
 
 TableRightAlign right-aligns the headers and values in the selected zero-based columns.
 Negative and out-of-range columns are ignored.
@@ -1889,7 +2171,7 @@ fmt.Println(console.RenderTable(
 // └──────┴───────┘
 ```
 
-#### <a id="tablewidths"></a>TableWidths
+#### TableWidths
 
 TableWidths sets content widths by zero-based column position.
 Values less than one leave that column automatic, and configured widths may
@@ -1908,10 +2190,11 @@ fmt.Println(console.RenderTable(
 // └────────┴─────────┘
 ```
 
+[Back to API index](#api-index)
 
-### Terminal
+### Terminal API
 
-#### <a id="errtransientactive"></a>ErrTransientActive
+#### ErrTransientActive
 
 ErrTransientActive is returned when another live loader or progress display owns the transient line.
 
@@ -1920,12 +2203,12 @@ fmt.Println(console.ErrTransientActive)
 // console: another transient display is already active
 ```
 
-#### <a id="height"></a>Height
+#### Height
 
 Height returns the height of the default console in rows.
 
 ```go
-console.SetDefault(console.New(console.Config{
+c := console.New(console.Config{
 	Stdout: &bytes.Buffer{},
 	Getenv: func(key string) string {
 		if key == "LINES" {
@@ -1933,68 +2216,60 @@ console.SetDefault(console.New(console.Config{
 		}
 		return ""
 	},
-}))
-fmt.Println(console.Height())
+})
+fmt.Println(c.Height())
 // 40
 ```
 
-#### <a id="isinteractive"></a>IsInteractive
+#### IsInteractive
 
 IsInteractive reports whether the default console is interactive.
 
 ```go
-previous := console.Default()
-defer console.SetDefault(previous)
-interactive := true
-console.SetDefault(console.New(console.Config{InteractiveEnabled: &interactive}))
+c := console.New(console.Config{InteractiveEnabled: new(true)})
 
-fmt.Println(console.IsInteractive())
+fmt.Println(c.IsInteractive())
 // true
 ```
 
-#### <a id="supportscolor"></a>SupportsColor
+#### SupportsColor
 
 SupportsColor reports whether the default console emits ANSI styling.
 
 ```go
-previous := console.Default()
-defer console.SetDefault(previous)
-console.SetDefault(console.New(console.Config{Color: console.ColorAlways}))
+c := console.New(console.Config{Color: console.ColorAlways})
 
-fmt.Println(console.SupportsColor())
+fmt.Println(c.SupportsColor())
 // true
 ```
 
-#### <a id="supportsunicode"></a>SupportsUnicode
+#### SupportsUnicode
 
 SupportsUnicode reports whether the default console uses Unicode presentation characters.
 
 ```go
-previous := console.Default()
-defer console.SetDefault(previous)
-console.SetDefault(console.New(console.Config{Characters: console.ASCII}))
+c := console.New(console.Config{Characters: console.ASCII})
 
-fmt.Println(console.SupportsUnicode())
+fmt.Println(c.SupportsUnicode())
 // false
 ```
 
-#### <a id="width"></a>Width
+#### Width
 
 Width returns the width of the default console.
 
 ```go
-previous := console.Default()
-defer console.SetDefault(previous)
-console.SetDefault(console.New(console.Config{Width: 100}))
+c := console.New(console.Config{Width: 100})
 
-fmt.Println(console.Width())
+fmt.Println(c.Width())
 // 100
 ```
 
+[Back to API index](#api-index)
 
-### Text
+### Text API
 
-#### <a id="expandtabs"></a>ExpandTabs
+#### ExpandTabs
 
 ExpandTabs replaces tabs with spaces at eight-cell stops on each line.
 ANSI escape sequences do not affect tab positions.
@@ -2004,7 +2279,7 @@ fmt.Printf("%q\n", console.ExpandTabs("a\tb"))
 // "a       b"
 ```
 
-#### <a id="indent"></a>Indent
+#### Indent
 
 Indent prefixes every line in value with prefix.
 Empty input remains empty.
@@ -2015,7 +2290,7 @@ fmt.Println(console.Indent("one\ntwo", "> "))
 // > two
 ```
 
-#### <a id="padcenter"></a>PadCenter
+#### PadCenter
 
 PadCenter adds spaces around every line until it reaches width terminal cells.
 Odd padding places the extra space on the right. Lines already at or beyond width are unchanged.
@@ -2026,7 +2301,7 @@ fmt.Printf("%q\n", console.PadCenter("go", 6))
 // "  go  "
 ```
 
-#### <a id="padleft"></a>PadLeft
+#### PadLeft
 
 PadLeft prepends spaces until every line reaches width terminal cells.
 Lines already at or beyond width are unchanged. Tabs are expanded only on lines that need padding
@@ -2037,7 +2312,7 @@ fmt.Printf("%q\n", console.PadLeft("go", 5))
 // "   go"
 ```
 
-#### <a id="padright"></a>PadRight
+#### PadRight
 
 PadRight appends spaces until every line reaches width terminal cells.
 Lines already at or beyond width are unchanged.
@@ -2047,7 +2322,7 @@ fmt.Printf("%q\n", console.PadRight("go", 5))
 // "go   "
 ```
 
-#### <a id="stripansi"></a>StripANSI
+#### StripANSI
 
 StripANSI removes complete ANSI CSI, OSC, and ESC sequences from value.
 Incomplete escape sequences are retained so malformed input is not silently discarded.
@@ -2057,7 +2332,7 @@ fmt.Println(console.StripANSI(console.ColorRed + "failed" + console.ColorReset))
 // failed
 ```
 
-#### <a id="truncate"></a>Truncate
+#### Truncate
 
 Truncate shortens each line of value to width terminal cells and uses an ellipsis when content is removed.
 Active SGR styles and OSC 8 hyperlinks are closed before the ellipsis.
@@ -2068,7 +2343,7 @@ fmt.Println(console.Truncate("deployment", 7))
 // deploy…
 ```
 
-#### <a id="truncatemiddle"></a>TruncateMiddle
+#### TruncateMiddle
 
 TruncateMiddle shortens each line of value to width terminal cells by replacing its center with an ellipsis.
 Active SGR styles and OSC 8 hyperlinks are kept with the visible text on either side of the ellipsis.
@@ -2079,7 +2354,7 @@ fmt.Println(console.TruncateMiddle("abcdefghij", 7))
 // abc…hij
 ```
 
-#### <a id="visiblewidth"></a>VisibleWidth
+#### VisibleWidth
 
 VisibleWidth returns the largest terminal-cell width among value's lines.
 ANSI escapes and combining characters occupy no cells, tabs advance to an eight-cell stop,
@@ -2090,7 +2365,7 @@ fmt.Println(console.VisibleWidth("Go界"))
 // 4
 ```
 
-#### <a id="wrap"></a>Wrap
+#### Wrap
 
 Wrap inserts newlines so each resulting line fits within width terminal cells where possible.
 Existing line breaks and ANSI styling are preserved; active SGR styles and OSC 8 hyperlinks are balanced
@@ -2104,49 +2379,54 @@ fmt.Println(console.Wrap("ship the release", 8))
 // release
 ```
 
+[Back to API index](#api-index)
 
-### Trees
+### Trees API
 
-#### <a id="node"></a>Node
+#### Node
 
 Node creates a tree node and preserves the supplied child order.
+Child returns an updated parent. Call Print to write the tree or Render to return it as a string.
 
 ```go
-console.Tree(console.Node("cmd", console.Node("deploy")))
-// cmd
-// └── deploy
-```
-
-#### <a id="rendertree"></a>RenderTree
-
-RenderTree renders a static tree through the default console.
-
-```go
-fmt.Println(console.RenderTree(console.Node("services",
-	console.Node("api"),
-	console.Node("worker"),
-)))
-// services
-// ├── api
-// └── worker
-```
-
-#### <a id="tree"></a>Tree
-
-Tree prints a static tree through the default console.
-
-```go
-console.Tree(console.Node("project",
-	console.Node("cmd", console.Node("deploy")),
-	console.Node("README.md"),
-))
+console.Node("project").
+	Child("cmd", console.Node("deploy")).
+	Child("README.md").
+	Print()
 // project
 // ├── cmd
 // │   └── deploy
 // └── README.md
 ```
 
-#### <a id="treenode"></a>TreeNode
+#### RenderTree
+
+RenderTree returns the tree without a trailing newline.
+
+```go
+services := console.Node("services").Child("api").Child("worker")
+fmt.Println(console.RenderTree(services))
+// services
+// ├── api
+// └── worker
+```
+
+#### Tree
+
+Tree prints a static tree.
+
+```go
+project := console.Node("project").
+	Child("cmd", console.Node("deploy")).
+	Child("README.md")
+console.Tree(project)
+// project
+// ├── cmd
+// │   └── deploy
+// └── README.md
+```
+
+#### TreeNode
 
 TreeNode contains one label and its ordered child nodes.
 
@@ -2164,56 +2444,85 @@ console.Tree(tree)
 // └── README.md
 ```
 
-## Executable examples
+[Back to API index](#api-index)
 
-These focused snippets are generated from standard Go example tests. The test suite executes each one and verifies every inline output comment.
+<a id="executable-examples"></a>
+
+## Recipes
+
+Go example tests verify the output shown in each recipe.
 
 ### Semantic and multiline messages
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/example-messages-dark.png">
+  <img src="./docs/assets/example-messages-light.png" width="362" alt="Action, multiline success, warning and error messages.">
+</picture>
+
 ```go
-console.Action("Building application")
+c := console.Default()
+c.Action("Building application")
 // · Building application
-console.Success("API ready\nWorker ready")
+c.Success("API ready\nWorker ready")
 // ✔ API ready
 //   Worker ready
-console.Warn("Configuration is incomplete")
+c.Warn("Configuration is incomplete")
 // ! Configuration is incomplete
-console.Error("Port already in use")
+c.Error("Port already in use")
 // ✖ Port already in use
 ```
 
 ### Plain output and coordinated writers
 
+<picture>
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="./docs/assets/example-output-dark.png">
+  <source media="(prefers-reduced-motion: reduce)" srcset="./docs/assets/example-output-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/example-output-dark.gif">
+  <img src="./docs/assets/example-output-light.gif" width="343" alt="Streamed and diagnostic lines appear above the running file check.">
+</picture>
+
 ```go
-console.Println("plain output")
+c := console.Default()
+c.Println("plain output")
 // plain output
-fmt.Fprintln(console.StdoutWriter(), "streamed output")
+loader := c.Loader("Checking files")
+if err := loader.Start(); err != nil {
+	c.Error(err.Error())
+	return
+}
+// · Checking files
+defer loader.Stop()
+fmt.Fprintln(c.StdoutWriter(), "streamed output")
 // streamed output
-fmt.Fprintln(console.StderrWriter(), "diagnostic output")
+fmt.Fprintln(c.StderrWriter(), "diagnostic output")
 // diagnostic output
+loader.Success("Files checked")
+// ✔ Files checked
 ```
 
 ### Adaptive styles and marks
 
 ```go
-fmt.Println(console.ActionMark(), console.SuccessMark(), console.ErrorMark())
+c := console.Default()
+fmt.Println(c.ActionMark(), c.SuccessMark(), c.ErrorMark())
 // · ✔ ✖
-fmt.Println(console.Style("release ready", console.StyleBold, console.ColorGreen))
+fmt.Println(c.Style("release ready", console.StyleBold, console.ColorGreen))
 // release ready
 ```
 
 ### Sections, rules, and summaries
 
 ```go
-fmt.Println(console.RenderSection("Deployment"))
+c := console.Default()
+c.Section("Deployment")
 // ◇ Deployment
-fmt.Println(console.RenderKeyValues(
-	console.KV("Environment", "production"),
-	console.KV("Region", "eu-west-1"),
-))
+c.Summary().
+	Row("Environment", "production").
+	Row("Region", "eu-west-1").
+	Print()
 // Environment  production
 // Region       eu-west-1
-fmt.Println(console.RenderRule("Next"))
+c.Rule("Next")
 // ── Next ────────────────
 ```
 
@@ -2231,12 +2540,17 @@ console.NumberedList("build", "test", "publish")
 
 ### Trees
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/example-trees-dark.png">
+  <img src="./docs/assets/example-trees-light.png" width="238" alt="The project tree shows the deploy command under cmd.">
+</picture>
+
 ```go
-console.Tree(console.Node("project",
-	console.Node("cmd", console.Node("deploy")),
-	console.Node("internal"),
-	console.Node("README.md"),
-))
+console.Node("project").
+	Child("cmd", console.Node("deploy")).
+	Child("internal").
+	Child("README.md").
+	Print()
 // project
 // ├── cmd
 // │   └── deploy
@@ -2246,12 +2560,16 @@ console.Tree(console.Node("project",
 
 ### Boxes
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/example-boxes-dark.png">
+  <img src="./docs/assets/example-boxes-light.png" width="401" alt="A status box reports that the API and worker are healthy.">
+</picture>
+
 ```go
-console.Box(
-	"The API and worker are healthy.",
-	console.BoxTitle("Status"),
-	console.BoxWidth(38),
-)
+console.NewBox("The API and worker are healthy.").
+	Title("Status").
+	Width(38).
+	Print()
 // ┌─ Status ───────────────────────────┐
 // │ The API and worker are healthy.    │
 // └────────────────────────────────────┘
@@ -2259,11 +2577,16 @@ console.Box(
 
 ### Tables
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/example-tables-dark.png">
+  <img src="./docs/assets/example-tables-light.png" width="218" alt="A bordered table shows the API and worker in the ready state.">
+</picture>
+
 ```go
-console.Table(
-	[]string{"Service", "State"},
-	[][]string{{"api", "ready"}, {"worker", "ready"}},
-)
+console.NewTable("Service", "State").
+	Row("api", "ready").
+	Row("worker", "ready").
+	Print()
 // ┌─────────┬───────┐
 // │ Service │ State │
 // ├─────────┼───────┤
@@ -2275,13 +2598,13 @@ console.Table(
 ### Compact, fixed, and aligned tables
 
 ```go
-console.Table(
-	[]string{"Task", "Seconds"},
-	[][]string{{"compile packages", "12"}, {"test", "3"}},
-	console.TableCompact(),
-	console.TableWidths(8, 7),
-	console.TableRightAlign(1),
-)
+console.NewTable("Task", "Seconds").
+	Row("compile packages", "12").
+	Row("test", "3").
+	Compact().
+	Widths(8, 7).
+	RightAlign(1).
+	Print()
 // Task      Seconds
 // ────────  ───────
 // compile        12
@@ -2292,13 +2615,14 @@ console.Table(
 ### ASCII borders and centered columns
 
 ```go
-console.Table(
-	[]string{"Status", "Count"},
-	[][]string{{"ready", "2"}, {"waiting", "12"}},
-	console.TableWidths(8, 5),
-	console.TableCenterAlign(0),
-	console.TableRightAlign(1),
-)
+c := console.New(console.Config{Characters: console.ASCII})
+c.NewTable("Status", "Count").
+	Row("ready", "2").
+	Row("waiting", "12").
+	Widths(8, 5).
+	CenterAlign(0).
+	RightAlign(1).
+	Print()
 // +----------+-------+
 // |  Status  | Count |
 // +----------+-------+
@@ -2309,10 +2633,18 @@ console.Table(
 
 ### Redirect-safe loader outcomes
 
+<picture>
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="./docs/assets/example-loader-dark.png">
+  <source media="(prefers-reduced-motion: reduce)" srcset="./docs/assets/example-loader-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/example-loader-dark.gif">
+  <img src="./docs/assets/example-loader-light.gif" width="353" alt="The download succeeds and the registry refuses the upload.">
+</picture>
+
 ```go
-download := console.NewLoader("Downloading modules")
+c := console.Default()
+download := c.Loader("Downloading modules")
 if err := download.Start(); err != nil {
-	console.Error(err.Error())
+	c.Error(err.Error())
 	return
 }
 // · Downloading modules
@@ -2320,9 +2652,9 @@ defer download.Stop()
 download.Success("Modules ready")
 // ✔ Modules ready
 
-publish := console.NewLoader("Publishing release")
+publish := c.Loader("Publishing release")
 if err := publish.Start(); err != nil {
-	console.Error(err.Error())
+	c.Error(err.Error())
 	return
 }
 // · Publishing release
@@ -2333,10 +2665,18 @@ publish.Fail("Registry refused upload")
 
 ### Determinate progress
 
+<picture>
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="./docs/assets/example-progress-dark.png">
+  <source media="(prefers-reduced-motion: reduce)" srcset="./docs/assets/example-progress-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/example-progress-dark.gif">
+  <img src="./docs/assets/example-progress-light.gif" width="497" alt="Packaging switches to uploading at 40 percent and finishes at 100 percent.">
+</picture>
+
 ```go
-progress := console.NewProgress(100, "Packaging release")
+c := console.Default()
+progress := c.Progress(100, "Packaging release")
 if err := progress.Start(); err != nil {
-	console.Error(err.Error())
+	c.Error(err.Error())
 	return
 }
 // · Packaging release
@@ -2349,20 +2689,28 @@ progress.Complete("Release ready")
 
 ### Questions, defaults, and confirmation
 
+<picture>
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="./docs/assets/example-prompts-dark.png">
+  <source media="(prefers-reduced-motion: reduce)" srcset="./docs/assets/example-prompts-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/example-prompts-dark.gif">
+  <img src="./docs/assets/example-prompts-light.gif" width="516" alt="The user confirms a storefront deployment to staging.">
+</picture>
+
 ```go
-name, err := console.AskRequired("Project name")
+c := console.Default()
+name, err := c.AskRequired("Project name")
 if err != nil {
 	return
 }
 // › Project name: storefront
 
-environment, err := console.AskDefault("Environment", "production")
+environment, err := c.AskDefault("Environment", "production")
 if err != nil {
 	return
 }
 // › Environment [production]: staging
 
-confirmed, err := console.Confirm("Deploy "+name+" to "+environment+"?", false)
+confirmed, err := c.Confirm("Deploy "+name+" to "+environment+"?", false)
 if err != nil || !confirmed {
 	return
 }
@@ -2371,8 +2719,16 @@ if err != nil || !confirmed {
 
 ### Choices and secret input
 
+<picture>
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="./docs/assets/example-selection-dark.png">
+  <source media="(prefers-reduced-motion: reduce)" srcset="./docs/assets/example-selection-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/example-selection-dark.gif">
+  <img src="./docs/assets/example-selection-light.gif" width="420" alt="The user chooses beta and enters a token without echo.">
+</picture>
+
 ```go
-channel, err := console.Choose("Release channel", []string{"stable", "beta"}, 0)
+c := console.Default()
+channel, err := c.Choose("Release channel", []string{"stable", "beta"}, 0)
 if err != nil {
 	return
 }
@@ -2381,7 +2737,7 @@ if err != nil {
 // 2. beta
 // › Choose [1-2, default 1]: 2
 
-token, err := console.AskSecret("API token for " + channel)
+token, err := c.AskSecret("API token for " + channel)
 if err != nil || token == "" {
 	return
 }
@@ -2390,20 +2746,26 @@ if err != nil || token == "" {
 
 ### ANSI-aware text utilities
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/example-text-dark.png">
+  <img src="./docs/assets/example-text-light.png" width="238" alt="Unicode width, padding, middle truncation and wrapping results.">
+</picture>
+
 ```go
+c := console.Default()
 styled := "\x1b[31mGo 世界\x1b[0m"
 
-fmt.Println(console.StripANSI(styled))
+fmt.Println(c.StripANSI(styled))
 // Go 世界
-fmt.Println(console.VisibleWidth(styled))
+fmt.Println(c.VisibleWidth(styled))
 // 7
-fmt.Printf("%q\n", console.PadLeft("Go", 6))
+fmt.Printf("%q\n", c.PadLeft("Go", 6))
 // "    Go"
-fmt.Printf("%q\n", console.PadCenter("Go", 6))
+fmt.Printf("%q\n", c.PadCenter("Go", 6))
 // "  Go  "
-fmt.Println(console.TruncateMiddle("goforj.dev/console", 15))
+fmt.Println(c.TruncateMiddle("goforj.dev/console", 15))
 // goforj.…console
-fmt.Println(console.Wrap("deploying worker service", 10))
+fmt.Println(c.Wrap("deploying worker service", 10))
 // deploying
 // worker
 // service
@@ -2411,19 +2773,27 @@ fmt.Println(console.Wrap("deploying worker service", 10))
 
 ### Recipe: a deployment lifecycle
 
+<picture>
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="./docs/assets/example-deployment-recipe-dark.png">
+  <source media="(prefers-reduced-motion: reduce)" srcset="./docs/assets/example-deployment-recipe-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/example-deployment-recipe-dark.gif">
+  <img src="./docs/assets/example-deployment-recipe-light.gif" width="497" alt="The deployment updates in place and ends with a table of ready services.">
+</picture>
+
 ```go
-console.Section("Deploy production")
+c := console.Default()
+c.Section("Deploy production")
 // ◇ Deploy production
-console.KeyValues(
-	console.KV("Environment", "production"),
-	console.KV("Region", "eu-west-1"),
-)
+c.Summary().
+	Row("Environment", "production").
+	Row("Region", "eu-west-1").
+	Print()
 // Environment  production
 // Region       eu-west-1
 
-progress := console.NewProgress(2, "Deploying services")
+progress := c.Progress(2, "Deploying services")
 if err := progress.Start(); err != nil {
-	console.Error(err.Error())
+	c.Error(err.Error())
 	return
 }
 // · Deploying services
@@ -2432,39 +2802,40 @@ progress.Step(1, "Deploying worker")
 progress.Complete("Services deployed")
 // ✔ Services deployed
 
-console.Table(
-	[]string{"Service", "State"},
-	[][]string{{"api", "ready"}, {"worker", "ready"}},
-)
+c.NewTable("Service", "State").
+	Row("api", "ready").
+	Row("worker", "ready").
+	Print()
 // ┌─────────┬───────┐
 // │ Service │ State │
 // ├─────────┼───────┤
 // │ api     │ ready │
 // │ worker  │ ready │
 // └─────────┴───────┘
-console.Success("Deployment complete")
+c.Success("Deployment complete")
 // ✔ Deployment complete
 ```
 
 ### Recipe: an actionable validation report
 
 ```go
-console.Section("Configuration check")
+c := console.Default()
+c.Section("Configuration check")
 // ◇ Configuration check
-console.KeyValues(
-	console.KV("Checks", 8),
-	console.KV("Passed", 6),
-	console.KV("Failed", 2),
-)
+c.Summary().
+	Row("Checks", 8).
+	Row("Passed", 6).
+	Row("Failed", 2).
+	Print()
 // Checks  8
 // Passed  6
 // Failed  2
-console.Warn("2 issues need attention")
+c.Warn("2 issues need attention")
 // ! 2 issues need attention
-console.List("DATABASE_URL is missing", "PORT must be between 1 and 65535")
+c.List("DATABASE_URL is missing", "PORT must be between 1 and 65535")
 // • DATABASE_URL is missing
 // • PORT must be between 1 and 65535
-console.Error("Validation failed")
+c.Error("Validation failed")
 // ✖ Validation failed
 ```
 
@@ -2473,15 +2844,15 @@ console.Error("Validation failed")
 ```go
 var machineOutput bytes.Buffer
 var statusOutput bytes.Buffer
-console.SetDefault(console.New(console.Config{
+c := console.New(console.Config{
 	Stdout:     &machineOutput,
 	Stderr:     &statusOutput,
 	Color:      console.ColorNever,
 	Characters: console.ASCII,
-}))
+})
 
-fmt.Fprintln(console.StdoutWriter(), `{"artifact":"app.tar.gz","status":"ready"}`)
-fmt.Fprintln(console.StderrWriter(), "status: uploading app.tar.gz")
+fmt.Fprintln(c.StdoutWriter(), `{"artifact":"app.tar.gz","status":"ready"}`)
+fmt.Fprintln(c.StderrWriter(), "status: uploading app.tar.gz")
 fmt.Println("stdout:")
 // stdout:
 fmt.Print(machineOutput.String())
@@ -2508,37 +2879,9 @@ fmt.Print(output.String())
 ```
 <!-- api:embed:end -->
 
-## Development
+## Contributing
 
-```sh
-go test ./...
-go test -race ./...
-go -C docs test ./...
-go -C examples test ./...
-go generate .
-go vet ./...
-go -C docs vet ./...
-go -C examples vet ./...
-```
-
-The docs and examples are separate Go modules so release archives contain only the library. The README API index uses a generator-owned grouping manifest, while each local API target and code sample is generated from the declaration's GoDoc `Example:` block. Focused workflow examples come from standard Go example tests that execute and verify their inline output. Generation validates its marker pair and every example target before writing, so malformed documentation fails without partially changing the README.
-
-## Documentation
-
-- [API index and examples](#api-index)
-- [Complete package documentation](https://pkg.go.dev/goforj.dev/console)
-- [Report a bug or request a feature](https://github.com/goforj/console/issues)
-
-## Releasing
-
-Before tagging a release:
-
-- Run the root, docs, and examples tests and vet commands above, including the race suite.
-- Run `go generate .` and confirm the working tree has no generated or module-file diff.
-- Choose the next semantic version and review the public API and README output one final time.
-- Create an annotated tag with `git tag -a vX.Y.Z -m "vX.Y.Z"`, then push it with `git push origin vX.Y.Z`.
-
-The tag runs the same test matrix before the Go module proxy discovers the release.
+See the [contributor guide](docs/CONTRIBUTING.md) for tests, README generation, terminal recordings, and releases. [Report a bug or request a feature](https://github.com/goforj/console/issues).
 
 ## License
 

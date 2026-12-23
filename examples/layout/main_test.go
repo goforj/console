@@ -13,6 +13,9 @@ func TestRun(t *testing.T) {
 	want := "◇ Deployment\n" +
 		"Environment  production\n" +
 		"Region       eu-west-1\n" +
+		"Workers ..................................... 12\n" +
+		"Pending migrations ........................... 0\n" +
+		"Failed jobs .................................. 1\n" +
 		"┌─ Status ───────────────────────────┐\n" +
 		"│ The API and worker are healthy.    │\n" +
 		"└────────────────────────────────────┘\n" +

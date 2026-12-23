@@ -28,12 +28,12 @@ func (c *Console) Badge(label, color string) string {
 //
 // Example:
 //
-//	console.SetDefault(console.New(console.Config{Color: console.ColorNever}))
-//	fmt.Println(console.Badge("Running", console.ColorGreen))
+//	c := console.New(console.Config{Color: console.ColorNever})
+//	fmt.Println(c.Badge("Running", console.ColorGreen))
 //	// [Running]
 func Badge(label, color string) string { return Default().Badge(label, color) }
 
-// DottedKeyValues prints a summary with right-aligned values and dotted leaders.
+// DottedKeyValues prints a summary with right-aligned values and dot leaders.
 func (c *Console) DottedKeyValues(entries ...KeyValue) {
 	c.printLayout(c.RenderDottedKeyValues(entries...))
 }
@@ -72,22 +72,22 @@ func dottedLine(key, value string, width int, color bool) string {
 	return key + " " + dots + " " + value
 }
 
-// DottedKeyValues prints a summary with dotted leaders on the default console.
+// DottedKeyValues prints a summary with dot leaders.
 //
 // Example:
 //
-//	console.SetDefault(console.New(console.Config{Width: 20}))
-//	console.DottedKeyValues(console.KV("Region", "west"), console.KV("Workers", 4))
+//	c := console.New(console.Config{Width: 20})
+//	c.DottedKeyValues(console.KV("Region", "west"), console.KV("Workers", 4))
 //	// Region ........ west
 //	// Workers .......... 4
 func DottedKeyValues(entries ...KeyValue) { Default().DottedKeyValues(entries...) }
 
-// RenderDottedKeyValues formats a dotted summary for composition.
+// RenderDottedKeyValues returns a summary with dot leaders and no trailing newline.
 //
 // Example:
 //
-//	console.SetDefault(console.New(console.Config{Width: 20}))
-//	fmt.Println(console.RenderDottedKeyValues(console.KV("Region", "west")))
+//	c := console.New(console.Config{Width: 20})
+//	fmt.Println(c.RenderDottedKeyValues(console.KV("Region", "west")))
 //	// Region ........ west
 func RenderDottedKeyValues(entries ...KeyValue) string {
 	return Default().RenderDottedKeyValues(entries...)
