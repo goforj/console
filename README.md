@@ -434,21 +434,85 @@ Debug output is enabled by a nonzero `FORJ_DEBUG`, `APP_DEBUG`, or `DEBUG` value
 
 ## Runnable examples
 
-| Example | Command |
-| --- | --- |
-| [Terminal gallery](#terminal-gallery) | `go -C examples run ./gallery prompts` |
-| Live spinner, build steps, and upload progress | `go -C examples run ./release` |
-| Semantic messages and custom writers | `go -C examples run ./messages` |
-| Boxes, key/value rows, dot leaders, and tables | `go -C examples run ./layout` |
-| Bordered, compact, and ASCII tables | `go -C examples run ./tables` |
-| Redirect-safe loader lifecycle | `go -C examples run ./loader` |
-| Redirect-safe progress lifecycle | `go -C examples run ./progress` |
-| Deployment status with badges | `go -C examples run ./status` |
-| Scripted questions and confirmation | `go -C examples run ./prompts` |
-| Interactive worker count with validation | `go -C examples run ./workers` |
-| Complete deployment lifecycle | `go -C examples run ./deploy` |
-| Actionable validation report | `go -C examples run ./validation` |
-| Machine stdout and status stderr | `go -C examples run ./ci` |
+Run each command from the repository root. Select a title to open its Go source.
+
+**[Interactive prompts from the terminal gallery](examples/gallery/main.go)**
+
+```sh
+go -C examples run ./gallery prompts
+```
+
+**[Live spinner, build steps, and upload progress](examples/release/main.go)**
+
+```sh
+go -C examples run ./release
+```
+
+**[Action, info, and success messages](examples/messages/main.go)**
+
+```sh
+go -C examples run ./messages
+```
+
+**[Boxes, key/value rows, dot leaders, and tables](examples/layout/main.go)**
+
+```sh
+go -C examples run ./layout
+```
+
+**[Bordered, compact, and ASCII tables](examples/tables/main.go)**
+
+```sh
+go -C examples run ./tables
+```
+
+**[Redirect-safe loader lifecycle](examples/loader/main.go)**
+
+```sh
+go -C examples run ./loader
+```
+
+**[Redirect-safe progress lifecycle](examples/progress/main.go)**
+
+```sh
+go -C examples run ./progress
+```
+
+**[Deployment status with badges](examples/status/main.go)**
+
+```sh
+go -C examples run ./status
+```
+
+**[Scripted questions and confirmation](examples/prompts/main.go)**
+
+```sh
+go -C examples run ./prompts
+```
+
+**[Interactive worker count with validation](examples/workers/main.go)**
+
+```sh
+go -C examples run ./workers
+```
+
+**[Complete deployment lifecycle](examples/deploy/main.go)**
+
+```sh
+go -C examples run ./deploy
+```
+
+**[Actionable validation report](examples/validation/main.go)**
+
+```sh
+go -C examples run ./validation
+```
+
+**[Machine stdout and status stderr](examples/ci/main.go)**
+
+```sh
+go -C examples run ./ci
+```
 
 <!-- api:embed:start -->
 
@@ -479,7 +543,7 @@ Complete declaration documentation is available on [pkg.go.dev](https://pkg.go.d
 
 ## API examples
 
-These examples are generated from package GoDoc comments. Package-level helpers are shown in preference to equivalent `Console` methods.
+These examples are generated from package GoDoc comments. Animated previews slow down the work so you can see each update. The code comments show the output when the command runs without animation.
 
 ### Boxes
 
@@ -755,6 +819,13 @@ Loader presents one transient activity line on terminals and stable semantic lin
 A Loader is concurrency-safe, single-use, and must be constructed with Console.Loader or NewLoader;
 the first call to Stop, Success, Warn, or Fail wins.
 
+<picture>
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="./docs/assets/api-loader-dark.png">
+  <source media="(prefers-reduced-motion: reduce)" srcset="./docs/assets/api-loader-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/api-loader-dark.gif">
+  <img src="./docs/assets/api-loader-light.gif" width="324" alt="A build spinner turns into an application ready checkmark.">
+</picture>
+
 ```go
 var loader *console.Loader = console.NewLoader("Building application")
 if err := loader.Start(); err != nil {
@@ -801,6 +872,13 @@ StepLoader shows concurrent steps on one animated line. Create it when work
 begins so elapsed time includes any delay before Start. Step indexes start at
 zero. Redirected output contains the initial label and the outcome only.
 
+<picture>
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="./docs/assets/api-steploader-dark.png">
+  <source media="(prefers-reduced-motion: reduce)" srcset="./docs/assets/api-steploader-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/api-steploader-dark.gif">
+  <img src="./docs/assets/api-steploader-light.gif" width="458" alt="Compile and Test finish in order on one line.">
+</picture>
+
 ```go
 var steps *console.StepLoader = console.NewStepLoader("Building", "Compile", "Test")
 if err := steps.Start(); err != nil {
@@ -819,6 +897,13 @@ steps.Success("Tests passed")
 
 Task runs work with a loader on the default console and returns any error.
 Live terminals show elapsed time when it fits. Redirected output omits timing.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="./docs/assets/api-task-dark.png">
+  <source media="(prefers-reduced-motion: reduce)" srcset="./docs/assets/api-task-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/api-task-dark.gif">
+  <img src="./docs/assets/api-task-light.gif" width="458" alt="A configuration check finishes with its elapsed time.">
+</picture>
 
 ```go
 check := func() error { return nil }
@@ -1285,6 +1370,13 @@ Each runs work once per item in slice order, showing progress on the default
 console. It stops at the first error and returns it unchanged. An empty slice
 produces no output. If the display cannot start, no items are processed.
 
+<picture>
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="./docs/assets/api-each-dark.png">
+  <source media="(prefers-reduced-motion: reduce)" srcset="./docs/assets/api-each-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/api-each-dark.gif">
+  <img src="./docs/assets/api-each-light.gif" width="497" alt="The file check advances one item at a time and prints the checked files.">
+</picture>
+
 ```go
 files := []string{"app.go", "main.go"}
 var checked []string
@@ -1320,6 +1412,13 @@ progress.Complete("Services deployed")
 Progress presents determinate work as one transient terminal line and stable semantic lines in redirected output.
 A Progress is concurrency-safe, single-use, and must be constructed with Console.Progress or NewProgress;
 the first call to Complete, Fail, or Stop wins.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="./docs/assets/api-progress-dark.png">
+  <source media="(prefers-reduced-motion: reduce)" srcset="./docs/assets/api-progress-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/api-progress-dark.gif">
+  <img src="./docs/assets/api-progress-light.gif" width="478" alt="The deployment bar fills as two services finish.">
+</picture>
 
 ```go
 var progress *console.Progress = console.NewProgress(2, "Deploying services")
@@ -1500,6 +1599,13 @@ AskRequired asks for a nonempty value through the default console.
 Checks receive trimmed input and must not prompt on the same console.
 The first error becomes a warning before the question repeats.
 
+<picture>
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="./docs/assets/api-askrequired-dark.png">
+  <source media="(prefers-reduced-motion: reduce)" srcset="./docs/assets/api-askrequired-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/api-askrequired-dark.gif">
+  <img src="./docs/assets/api-askrequired-light.gif" width="343" alt="A blank project name triggers a retry. The user enters storefront.">
+</picture>
+
 ```go
 name, err := console.AskRequired("Project name")
 if err != nil {
@@ -1515,6 +1621,13 @@ console.Infof("Project: %s", name)
 #### <a id="asksecret"></a>AskSecret
 
 AskSecret reads a value without echoing it to the terminal.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="./docs/assets/api-asksecret-dark.png">
+  <source media="(prefers-reduced-motion: reduce)" srcset="./docs/assets/api-asksecret-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/api-asksecret-dark.gif">
+  <img src="./docs/assets/api-asksecret-light.gif" width="286" alt="The token stays hidden and a checkmark confirms receipt.">
+</picture>
 
 ```go
 token, err := console.AskSecret("API token")
@@ -1566,6 +1679,13 @@ fmt.Println(index)
 
 ChooseMany accepts comma-separated option numbers and returns the selected values
 in input order. Repeated numbers count once.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="./docs/assets/api-choosemany-dark.png">
+  <source media="(prefers-reduced-motion: reduce)" srcset="./docs/assets/api-choosemany-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/api-choosemany-dark.gif">
+  <img src="./docs/assets/api-choosemany-light.gif" width="554" alt="Selecting 3, 1, 3 returns Scheduler and API in that order.">
+</picture>
 
 ```go
 services, err := console.ChooseMany("Services", []string{"API", "Worker", "Scheduler"})
@@ -2327,9 +2447,14 @@ console.Tree(tree)
 
 ## Executable examples
 
-These focused snippets are generated from standard Go example tests. The test suite executes each one and verifies every inline output comment.
+These focused snippets are generated from standard Go example tests. The tests verify the output comments. The terminal previews add pauses to show how each command updates the display.
 
 ### Semantic and multiline messages
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/example-messages-dark.png">
+  <img src="./docs/assets/example-messages-light.png" width="362" alt="Action, multiline success, warning and error messages.">
+</picture>
 
 ```go
 console.Action("Building application")
@@ -2345,13 +2470,29 @@ console.Error("Port already in use")
 
 ### Plain output and coordinated writers
 
+<picture>
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="./docs/assets/example-output-dark.png">
+  <source media="(prefers-reduced-motion: reduce)" srcset="./docs/assets/example-output-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/example-output-dark.gif">
+  <img src="./docs/assets/example-output-light.gif" width="343" alt="Streamed and diagnostic lines appear above the running file check.">
+</picture>
+
 ```go
 console.Println("plain output")
 // plain output
+loader := console.NewLoader("Checking files")
+if err := loader.Start(); err != nil {
+	console.Error(err.Error())
+	return
+}
+// · Checking files
+defer loader.Stop()
 fmt.Fprintln(console.StdoutWriter(), "streamed output")
 // streamed output
 fmt.Fprintln(console.StderrWriter(), "diagnostic output")
 // diagnostic output
+loader.Success("Files checked")
+// ✔ Files checked
 ```
 
 ### Adaptive styles and marks
@@ -2392,6 +2533,11 @@ console.NumberedList("build", "test", "publish")
 
 ### Trees
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/example-trees-dark.png">
+  <img src="./docs/assets/example-trees-light.png" width="238" alt="The project tree shows the deploy command under cmd.">
+</picture>
+
 ```go
 console.Tree(console.Node("project",
 	console.Node("cmd", console.Node("deploy")),
@@ -2407,6 +2553,11 @@ console.Tree(console.Node("project",
 
 ### Boxes
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/example-boxes-dark.png">
+  <img src="./docs/assets/example-boxes-light.png" width="401" alt="A status box reports that the API and worker are healthy.">
+</picture>
+
 ```go
 console.Box(
 	"The API and worker are healthy.",
@@ -2419,6 +2570,11 @@ console.Box(
 ```
 
 ### Tables
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/example-tables-dark.png">
+  <img src="./docs/assets/example-tables-light.png" width="218" alt="A bordered table shows the API and worker in the ready state.">
+</picture>
 
 ```go
 console.Table(
@@ -2470,6 +2626,13 @@ console.Table(
 
 ### Redirect-safe loader outcomes
 
+<picture>
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="./docs/assets/example-loader-dark.png">
+  <source media="(prefers-reduced-motion: reduce)" srcset="./docs/assets/example-loader-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/example-loader-dark.gif">
+  <img src="./docs/assets/example-loader-light.gif" width="353" alt="The download succeeds and the registry refuses the upload.">
+</picture>
+
 ```go
 download := console.NewLoader("Downloading modules")
 if err := download.Start(); err != nil {
@@ -2494,6 +2657,13 @@ publish.Fail("Registry refused upload")
 
 ### Determinate progress
 
+<picture>
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="./docs/assets/example-progress-dark.png">
+  <source media="(prefers-reduced-motion: reduce)" srcset="./docs/assets/example-progress-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/example-progress-dark.gif">
+  <img src="./docs/assets/example-progress-light.gif" width="497" alt="Packaging switches to uploading at 40 percent and finishes at 100 percent.">
+</picture>
+
 ```go
 progress := console.NewProgress(100, "Packaging release")
 if err := progress.Start(); err != nil {
@@ -2509,6 +2679,13 @@ progress.Complete("Release ready")
 ```
 
 ### Questions, defaults, and confirmation
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="./docs/assets/example-prompts-dark.png">
+  <source media="(prefers-reduced-motion: reduce)" srcset="./docs/assets/example-prompts-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/example-prompts-dark.gif">
+  <img src="./docs/assets/example-prompts-light.gif" width="516" alt="The user confirms a storefront deployment to staging.">
+</picture>
 
 ```go
 name, err := console.AskRequired("Project name")
@@ -2532,6 +2709,13 @@ if err != nil || !confirmed {
 
 ### Choices and secret input
 
+<picture>
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="./docs/assets/example-selection-dark.png">
+  <source media="(prefers-reduced-motion: reduce)" srcset="./docs/assets/example-selection-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/example-selection-dark.gif">
+  <img src="./docs/assets/example-selection-light.gif" width="420" alt="The user chooses beta and enters a token without echo.">
+</picture>
+
 ```go
 channel, err := console.Choose("Release channel", []string{"stable", "beta"}, 0)
 if err != nil {
@@ -2550,6 +2734,11 @@ if err != nil || token == "" {
 ```
 
 ### ANSI-aware text utilities
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/example-text-dark.png">
+  <img src="./docs/assets/example-text-light.png" width="238" alt="Unicode width, padding, middle truncation and wrapping results.">
+</picture>
 
 ```go
 styled := "\x1b[31mGo 世界\x1b[0m"
@@ -2571,6 +2760,13 @@ fmt.Println(console.Wrap("deploying worker service", 10))
 ```
 
 ### Recipe: a deployment lifecycle
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="./docs/assets/example-deployment-recipe-dark.png">
+  <source media="(prefers-reduced-motion: reduce)" srcset="./docs/assets/example-deployment-recipe-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/example-deployment-recipe-dark.gif">
+  <img src="./docs/assets/example-deployment-recipe-light.gif" width="497" alt="The deployment updates in place and ends with a table of ready services.">
+</picture>
 
 ```go
 console.Section("Deploy production")

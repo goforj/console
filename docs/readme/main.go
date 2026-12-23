@@ -1066,7 +1066,7 @@ func renderAPIExamples(plan apiExamplePlan) string {
 	var output strings.Builder
 	output.WriteString("## API examples\n\n")
 	output.WriteString("These examples are generated from package GoDoc comments. ")
-	output.WriteString("Package-level helpers are shown in preference to equivalent `Console` methods.\n")
+	output.WriteString("Animated previews slow down the work so you can see each update. The code comments show the output when the command runs without animation.\n")
 
 	if len(plan.targets) == 0 {
 		output.WriteString("\nNo documented API examples are available yet.")
@@ -1085,6 +1085,7 @@ func renderAPIExamples(plan apiExamplePlan) string {
 			if symbol.description != "" {
 				output.WriteString(symbol.description + "\n\n")
 			}
+			writePreview(&output, "api-"+symbol.readmeAnchor())
 			for _, example := range symbol.examples {
 				if strings.TrimSpace(example.code) == "" {
 					continue
@@ -1108,10 +1109,11 @@ func renderExamples(examples []readmeExample) string {
 	var output strings.Builder
 	output.WriteString("## Executable examples\n\n")
 	output.WriteString("These focused snippets are generated from standard Go example tests. ")
-	output.WriteString("The test suite executes each one and verifies every inline output comment.\n")
+	output.WriteString("The tests verify the output comments. The terminal previews add pauses to show how each command updates the display.\n")
 
 	for _, example := range examples {
 		output.WriteString("\n### " + example.title + "\n\n")
+		writePreview(&output, "example-"+example.id)
 		output.WriteString("```go\n")
 		output.WriteString(example.code)
 		output.WriteByte('\n')

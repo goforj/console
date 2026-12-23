@@ -65,15 +65,26 @@ func ExamplePrintln() {
 
 	console.Println("plain output")
 	// plain output
+	loader := console.NewLoader("Checking files")
+	if err := loader.Start(); err != nil {
+		console.Error(err.Error())
+		return
+	}
+	// · Checking files
+	defer loader.Stop()
 	fmt.Fprintln(console.StdoutWriter(), "streamed output")
 	// streamed output
 	fmt.Fprintln(console.StderrWriter(), "diagnostic output")
 	// diagnostic output
+	loader.Success("Files checked")
+	// ✔ Files checked
 
 	// Output:
 	// plain output
+	// · Checking files
 	// streamed output
 	// diagnostic output
+	// ✔ Files checked
 }
 
 // ExampleStyle demonstrates marks and styles that follow the console's output policy.

@@ -5,6 +5,7 @@ import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync } from 'node:f
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { inlineAnswers, inlineScenes, inlineSource } from './inline.mjs'
 import { chromium } from 'playwright-core'
 
 process.chdir(fileURLToPath(new URL('.', import.meta.url)))
@@ -27,6 +28,7 @@ const fps = 10
 
 // Each row sets the terminal width, cropped height and optional live interaction.
 const scenes = [
+  ...inlineScenes,
   ['status', 48, 11], ['layout', 48, 6], ['release', 56, 7, 'live'],
   ['prompts', 40, 6, 'input'], ['services', 54, 6, 'input'],
   ['logs', 38, 4, 'live'], ['resize', 44, 1, 'resize'],
@@ -36,8 +38,9 @@ const scenes = [
 
 async function record(name, cols, animation) {
   const bin = join(dir, name)
-  const gallery = !['status', 'layout', 'release', 'validation'].includes(name)
-  execFileSync('go', ['-C', '../../examples', 'build', '-o', bin, gallery ? './gallery' : './' + name])
+  const source = inlineSource(name, bin)
+  const gallery = !source && !['status', 'layout', 'release', 'validation'].includes(name)
+  execFileSync('go', ['-C', '../../examples', 'build', '-o', bin, source ?? (gallery ? './gallery' : './' + name)])
   const child = spawn(bin, gallery ? [name] : [], {
     cols, rows: 24, name: 'xterm-256color',
     env: { TERM: 'xterm-256color', LANG: 'en_US.UTF-8', HOME: dir, PATH: process.env.PATH },
@@ -48,7 +51,7 @@ async function record(name, cols, animation) {
   const timers = []
   const later = (delay, fn) => timers.push(setTimeout(fn, delay))
   function interact() {
-    const answers = { prompts: ['', 'storefront', '', 'y'], services: ['3, 1, 3'] }
+    const answers = { ...inlineAnswers, prompts: ['', 'storefront', '', 'y'], services: ['3, 1, 3'] }
     let delay = 0
     for (const answer of answers[name] ?? []) {
       delay += 700
@@ -77,6 +80,7 @@ async function record(name, cols, animation) {
   if (code !== 0 || !frames.length || (animation && frames.length < 10)) {
     throw new Error('Could not record ' + name)
   }
+  if (frames.join('').includes('sample-only')) throw new Error('Secret input was echoed')
   return { frames, widths, animation }
 }
 
@@ -141,13 +145,13 @@ async function render(browser, name, cols, rows, { frames, widths, animation }, 
 let browser
 try {
   browser = await chromium.launch({ channel: 'chrome' })
-  const selected = process.argv.slice(2)
+  const selected = process.argv.slice(2).flatMap(arg => arg === 'inline' ? inlineScenes.map(([name]) => name) : [arg])
   if (selected.some(key => !scenes.some(([name]) => name === key))) throw new Error('Unknown preview')
   for (const [name, cols, rows, animation] of scenes) {
     if (selected.length && !selected.includes(name)) continue
     console.log('Recording', name)
     const frames = await record(name, cols, animation)
-    for (const mode of Object.keys(themes)) await render(browser, name, cols, rows, frames, mode)
+    await Promise.all(Object.keys(themes).map(mode => render(browser, name, cols, rows, frames, mode)))
   }
 } finally {
   await browser?.close()

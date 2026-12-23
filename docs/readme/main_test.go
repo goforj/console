@@ -638,7 +638,7 @@ func TestRenderExamples(t *testing.T) {
 	want := strings.Join([]string{
 		"## Executable examples",
 		"",
-		"These focused snippets are generated from standard Go example tests. The test suite executes each one and verifies every inline output comment.",
+		"These focused snippets are generated from standard Go example tests. The tests verify the output comments. The terminal previews add pauses to show how each command updates the display.",
 		"",
 		"### A workflow",
 		"",
@@ -789,6 +789,43 @@ func TestReplaceMarkedSectionRejectsMalformedMarkers(t *testing.T) {
 			}
 			if !strings.Contains(err.Error(), test.want) {
 				t.Fatalf("replaceMarkedSection() error = %q, want text %q", err, test.want)
+			}
+		})
+	}
+}
+
+// TestInlinePreviews checks both themes and the reduced-motion frames beside the generated code.
+func TestInlinePreviews(t *testing.T) {
+	root, err := findRoot()
+	if err != nil {
+		t.Fatal(err)
+	}
+	readme, err := os.ReadFile(filepath.Join(root, "README.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, p := range inlinePreviews {
+		t.Run(name, func(t *testing.T) {
+			var picture strings.Builder
+			writePreview(&picture, name)
+			if strings.Count(string(readme), picture.String()+"```go\n") != 1 {
+				t.Fatal("expected one preview directly above the example")
+			}
+			for _, mode := range []string{"light", "dark"} {
+				extensions := []string{"png"}
+				if p.animated {
+					extensions = append(extensions, "gif")
+				}
+				for _, ext := range extensions {
+					path := "docs/assets/" + name + "-" + mode + "." + ext
+					if !strings.Contains(picture.String(), path) {
+						t.Errorf("missing reference to %s", path)
+					}
+					info, err := os.Stat(filepath.Join(root, path))
+					if err != nil || info.Size() == 0 {
+						t.Errorf("missing or empty preview %s", path)
+					}
+				}
 			}
 		})
 	}

@@ -14,3 +14,15 @@ Check the files in [docs/assets](../assets) before committing them. The status i
 If you change a sample's dimensions, adjust the column and row counts in [capture.mjs](capture.mjs). The recorder saves images at twice their display resolution. Use the width it prints for the README image.
 
 To refresh individual previews, pass their names after `--`. For example, `npm --prefix docs/preview run capture -- prompts services` records the two interactive examples. The recorder types the sample answers into the pseudo-terminal. For `resize`, it changes the width from 44 columns to 31, then 16 and back. Check that the percentage stays visible at the narrowest width. For `logs`, check that service messages appear above the spinner.
+
+## Inline examples
+
+After editing GoDoc or an executable example, regenerate the README before recording. The recorder compiles the Go block directly below each preview, adds short pauses to make instant operations visible and supplies sample answers in a pseudo-terminal. Secret prompts receive a fixed dummy value. Capture fails if that value appears in the output.
+
+```sh
+go -C docs run ./readme
+npm --prefix docs/preview run capture -- inline
+go -C docs test ./readme
+```
+
+To update one example, replace `inline` with its asset name, such as `api-steploader`. The preview list, display widths and alternative text live in `docs/readme/previews.go`. The row counts and simulated inputs live in `docs/preview/inline.mjs`.
