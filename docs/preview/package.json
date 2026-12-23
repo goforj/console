@@ -1,0 +1,13 @@
+{
+  "name": "console-terminal-previews",
+  "private": true,
+  "scripts": {
+    "capture": "node capture.mjs"
+  },
+  "dependencies": {
+    "@fontsource/jetbrains-mono": "5.3.1",
+    "@xterm/xterm": "6.0.0",
+    "node-pty": "1.1.0",
+    "playwright-core": "1.66.1"
+  }
+}

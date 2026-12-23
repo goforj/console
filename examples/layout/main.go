@@ -17,7 +17,6 @@ func main() {
 func run(stdout io.Writer) {
 	console.SetDefault(console.New(console.Config{
 		Stdout:     stdout,
-		Color:      console.ColorNever,
 		Characters: console.Unicode,
 		Width:      48,
 	}))
@@ -30,6 +29,14 @@ func run(stdout io.Writer) {
 	)
 	// Environment  production
 	// Region       eu-west-1
+	console.DottedKeyValues(
+		console.KV("Workers", 12),
+		console.KV("Pending migrations", 0),
+		console.KV("Failed jobs", 1),
+	)
+	// Workers ..................................... 12
+	// Pending migrations ........................... 0
+	// Failed jobs .................................. 1
 	console.Box(
 		"The API and worker are healthy.",
 		console.BoxTitle("Status"),

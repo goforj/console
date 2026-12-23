@@ -32,12 +32,14 @@ Use `console` to show progress, ask questions, and print summaries in a Go comma
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/goforj/console/main/docs/assets/status-dark.png">
-    <img src="https://raw.githubusercontent.com/goforj/console/main/docs/assets/status-light.png" width="625" alt="Production status example with a release and region summary. The API and scheduler are ready. One of two workers is starting.">
+    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="./docs/assets/release-dark.png">
+    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: light)" srcset="./docs/assets/release-light.png">
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/release-dark.gif">
+    <img src="./docs/assets/release-light.gif" width="574" alt="A configuration check finishes, the build tracks assets and the Go binary together, then an upload bar advances through 20 files.">
   </picture>
 </p>
 
-Run the [status example](examples/status/main.go) from this repository with `go -C examples run ./status`.
+Run the [release example](examples/release/main.go) with `go -C examples run ./release`. It simulates the work on your machine. Redirect the output to see just the summary and the start and finish of each operation.
 
 ## Installation
 
@@ -121,7 +123,7 @@ The generic function `Each` uses the default console. For an isolated console, u
 
 ## Layout
 
-Use [`Rule`](#rule) to divide sections and [`DottedKeyValues`](#dottedkeyvalues) to align values at the right edge. [`Badge`](#badge) returns a label you can place in a table, box, or summary. A color terminal highlights the label. Plain output uses brackets.
+Use [`Rule`](#rule) to divide sections. [`Badge`](#badge) returns a label you can place in a table, box, or summary. A color terminal highlights the label. Plain output uses brackets.
 
 Layout helpers write through a `Console`. The matching `Render` functions return the same text without a trailing newline. Use [`Width`](#width) and [`Height`](#height) to check how much space is available. If the terminal cannot report its size, the console checks `COLUMNS` and `LINES` before falling back to 80 columns and 24 rows.
 
@@ -141,11 +143,47 @@ fmt.Println(console.RenderBox(
 // └────────────────────────┘
 ```
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/status-dark.png">
+    <img src="./docs/assets/status-light.png" width="497" alt="Production status with right-aligned release and region values. The API and scheduler are ready. One of two workers is starting.">
+  </picture>
+</p>
+
+Run the [status example](examples/status/main.go) with `go -C examples run ./status` to see badges in a compact table.
+
 Tables are bordered and content-preserving by default: columns shrink and wrap when needed. `TableCompact`, `TableWidths`, `TableRightAlign`, and `TableCenterAlign` cover the common presentation changes without exposing a theme system or a large style vocabulary. Trees intentionally have no options beyond the console's Unicode/ASCII policy.
 
 Borders, marks, list bullets, tree connectors, progress bars, and loader frames have ASCII fallbacks. Set `Characters` to `console.ASCII` for a constrained terminal. Text measurement remains Unicode-aware.
 
+### Dot leaders
+
+Use [`DottedKeyValues`](#dottedkeyvalues) to connect each label to a right-aligned value. The dots fill the available space. This example fixes the width at 48 columns so the rows match the output of `go -C examples run ./layout`.
+
+```go
+c := console.New(console.Config{Width: 48})
+c.DottedKeyValues(
+	console.KV("Workers", 12),
+	console.KV("Pending migrations", 0),
+	console.KV("Failed jobs", 1),
+)
+// Workers ..................................... 12
+// Pending migrations ........................... 0
+// Failed jobs .................................. 1
+```
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/layout-dark.png">
+    <img src="./docs/assets/layout-light.png" width="497" alt="Deployment summary with dot leaders aligning 12 workers, 0 pending migrations and 1 failed job.">
+  </picture>
+</p>
+
+Use `console.DottedKeyValues(...)` to follow the default console's width. If you need the rows as a string, [`RenderDottedKeyValues`](#renderdottedkeyvalues) returns them without a trailing newline.
+
 ## Loaders and progress
+
+The [release example](examples/release/main.go) uses [`StepLoader`](#steploader) to show overlapping work. Each step has its own indicator. When the assets finish, the Go build stays visible until packaging begins.
 
 Use [`Task`](#task) for one operation and [`Each`](#each) for a slice. In this example, `check` has the signature `func() error` and `upload` has the signature `func(string) error`.
 
@@ -281,8 +319,9 @@ Debug output is enabled by a nonzero `FORJ_DEBUG`, `APP_DEBUG`, or `DEBUG` value
 
 | Example | Command |
 | --- | --- |
+| Live spinner, build steps, and upload progress | `go -C examples run ./release` |
 | Semantic messages and custom writers | `go -C examples run ./messages` |
-| Boxes, key/value rows, and tables | `go -C examples run ./layout` |
+| Boxes, key/value rows, dot leaders, and tables | `go -C examples run ./layout` |
 | Bordered, compact, and ASCII tables | `go -C examples run ./tables` |
 | Redirect-safe loader lifecycle | `go -C examples run ./loader` |
 | Redirect-safe progress lifecycle | `go -C examples run ./progress` |
@@ -413,7 +452,7 @@ fmt.Println(console.RenderBox("complete", console.BoxColor("")))
 
 #### <a id="dottedkeyvalues"></a>DottedKeyValues
 
-DottedKeyValues prints a summary with dotted leaders on the default console.
+DottedKeyValues prints a summary with dot leaders on the default console.
 
 ```go
 console.SetDefault(console.New(console.Config{Width: 20}))
@@ -492,7 +531,7 @@ console.NumberedList("build", "test", "publish")
 
 #### <a id="renderdottedkeyvalues"></a>RenderDottedKeyValues
 
-RenderDottedKeyValues formats a dotted summary for composition.
+RenderDottedKeyValues returns a summary with dot leaders and no trailing newline.
 
 ```go
 console.SetDefault(console.New(console.Config{Width: 20}))

@@ -33,7 +33,7 @@ func (c *Console) Badge(label, color string) string {
 //	// [Running]
 func Badge(label, color string) string { return Default().Badge(label, color) }
 
-// DottedKeyValues prints a summary with right-aligned values and dotted leaders.
+// DottedKeyValues prints a summary with right-aligned values and dot leaders.
 func (c *Console) DottedKeyValues(entries ...KeyValue) {
 	c.printLayout(c.RenderDottedKeyValues(entries...))
 }
@@ -72,7 +72,7 @@ func dottedLine(key, value string, width int, color bool) string {
 	return key + " " + dots + " " + value
 }
 
-// DottedKeyValues prints a summary with dotted leaders on the default console.
+// DottedKeyValues prints a summary with dot leaders on the default console.
 //
 // Example:
 //
@@ -82,7 +82,7 @@ func dottedLine(key, value string, width int, color bool) string {
 //	// Workers .......... 4
 func DottedKeyValues(entries ...KeyValue) { Default().DottedKeyValues(entries...) }
 
-// RenderDottedKeyValues formats a dotted summary for composition.
+// RenderDottedKeyValues returns a summary with dot leaders and no trailing newline.
 //
 // Example:
 //
