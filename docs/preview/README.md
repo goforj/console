@@ -25,4 +25,4 @@ npm --prefix docs/preview run capture -- inline
 go -C docs test ./readme
 ```
 
-To update one example, replace `inline` with its asset name, such as `api-steploader`. The preview list, display widths and alternative text live in `docs/readme/previews.go`. The row counts and simulated inputs live in `docs/preview/inline.mjs`.
+To update one example, replace `inline` with its asset name, such as `api-steploader`. The API and recipe previews are listed in [docs/readme/previews.go](../readme/previews.go). The loader guide defines its previews directly in the README. The recorder supplies local callbacks for the configuration check and file upload. The row counts and simulated inputs live in `docs/preview/inline.mjs`.

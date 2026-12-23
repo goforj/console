@@ -5,12 +5,14 @@ import { readFileSync, writeFileSync } from 'node:fs'
 const readme = readFileSync(new URL('../../README.md', import.meta.url), 'utf8')
 const code = new Map()
 export const inlineScenes = []
-for (const match of readme.matchAll(/<img src="\.\/docs\/assets\/((?:api|example)-[\w-]+)-light\.(gif|png)" width="(\d+)"[^>]*>\s*<\/picture>\s*```go\n([\s\S]*?)\n```/g)) {
+for (const match of readme.matchAll(/<img src="\.\/docs\/assets\/((?:api|example|guide)-[\w-]+)-light\.(gif|png)" width="(\d+)"[^>]*>\s*<\/picture>\s*```go\n([\s\S]*?)\n```/g)) {
   const [, name, ext, width, snippet] = match
   code.set(name, snippet)
   // Display width includes the outer margin and 9.6 pixels per terminal cell.
   const cols = Math.round((Number(width) - 36) / 9.6)
   const rows = {
+    'guide-upload': 2, 'guide-modules': 1,
+    'api-newloader': 1, 'api-newsteploader': 1, 'api-newprogress': 1,
     'api-loader': 1, 'api-steploader': 1, 'api-task': 1, 'api-progress': 1,
     'api-each': 2, 'api-askrequired': 4, 'api-choosemany': 6, 'api-asksecret': 2,
     'example-output': 4, 'example-loader': 2, 'example-progress': 1,
@@ -34,9 +36,21 @@ export function inlineSource(name, bin) {
   let body = code.get(name)
   if (!body) return
   // Leave completed steps visible before the next terminal update.
-  body = body.replace(/^(loader\.Success|download\.Success|publish\.Fail|steps\.Complete|progress\.(?:Step|Add|Complete)|fmt\.Fprintln)/gm, 'pause()\n$1')
+  body = body.replace(/^(loader\.(?:Update|Success)|download\.Success|publish\.Fail|steps\.Complete|progress\.(?:Step|Add|Complete)|fmt\.Fprintln)/gm, 'pause()\n$1')
     .replace('func() error { return nil }', 'func() error { pause(); return nil }')
     .replace('checked = append', 'pause(); checked = append')
+  // The guide accepts real callbacks and propagates errors to its caller.
+  if (name.startsWith('guide-')) {
+    const callbacks = name === 'guide-upload' ? `
+check := func() error { pause(); return nil }
+upload := func(string) error { time.Sleep(450 * time.Millisecond); return nil }
+` : ''
+    body = `${callbacks}
+if err := func() error {
+${body}
+return nil
+}(); err != nil { panic(err) }`
+  }
   const imports = ['"goforj.dev/console"']
   if (body.includes('fmt.')) imports.push('"fmt"')
   const delay = body.includes('pause()')

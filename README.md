@@ -291,6 +291,13 @@ The [release example](examples/release/main.go) uses [`StepLoader`](#steploader)
 
 Use [`Task`](#task) for one operation and [`Each`](#each) for a slice. In this example, `check` has the signature `func() error` and `upload` has the signature `func(string) error`.
 
+<picture>
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="./docs/assets/guide-upload-dark.png">
+  <source media="(prefers-reduced-motion: reduce)" srcset="./docs/assets/guide-upload-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/guide-upload-dark.gif">
+  <img src="./docs/assets/guide-upload-light.gif" width="535" alt="A configuration check finishes, then five files upload one at a time.">
+</picture>
+
 ```go
 if err := console.Task("Check configuration", check); err != nil {
 	return err
@@ -304,14 +311,7 @@ if err := console.Each("Upload files", files, upload); err != nil {
 // Upload files [██████████████░░░░░░░░░░]  60% 3/5
 ```
 
-The comments show one live frame per operation. Each display updates in place. At 14 columns, the same upload frame reads `Upload fi… 60%`. When the work finishes, a wider terminal shows the result and elapsed time.
-
-```text
-✔ Check configuration ........................ 106ms
-✔ Upload files (5/5) ......................... 328ms
-```
-
-Redirect the same command to a file and you get just the start and outcome of each operation.
+Each display updates in place. At 14 columns, the upload frame reads `Upload fi… 60%`. Redirect output to a file to record just the start and outcome of each operation.
 
 ```text
 · Check configuration
@@ -327,6 +327,13 @@ Redirect the same command to a file and you get just the start and outcome of ea
 ### Control the display yourself
 
 Use [`NewLoader`](#newloader) to change the label or finish with a warning. Use [`NewProgress`](#newprogress) to track a known total. Call `Start` and defer `Stop` so an early return releases the line.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="./docs/assets/guide-modules-dark.png">
+  <source media="(prefers-reduced-motion: reduce)" srcset="./docs/assets/guide-modules-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/guide-modules-dark.gif">
+  <img src="./docs/assets/guide-modules-light.gif" width="382" alt="The spinner changes from downloading to verifying modules before the success message.">
+</picture>
 
 ```go
 loader := console.NewLoader("Downloading modules")
@@ -824,6 +831,13 @@ loader.Success("Application ready")
 NewLoader constructs a loader using a snapshot of the current default console.
 It does not start the loader.
 
+<picture>
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="./docs/assets/api-newloader-dark.png">
+  <source media="(prefers-reduced-motion: reduce)" srcset="./docs/assets/api-newloader-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/api-newloader-dark.gif">
+  <img src="./docs/assets/api-newloader-light.gif" width="382" alt="A spinner runs while modules download, then a checkmark confirms they are ready.">
+</picture>
+
 ```go
 loader := console.NewLoader("Downloading modules")
 if err := loader.Start(); err != nil {
@@ -839,13 +853,27 @@ loader.Success("Modules ready")
 
 NewStepLoader constructs a step display on the current default console.
 
+<picture>
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="./docs/assets/api-newsteploader-dark.png">
+  <source media="(prefers-reduced-motion: reduce)" srcset="./docs/assets/api-newsteploader-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/api-newsteploader-dark.gif">
+  <img src="./docs/assets/api-newsteploader-light.gif" width="497" alt="Assets and Binary start together. Assets finish first and the binary keeps building.">
+</picture>
+
 ```go
-steps := console.NewStepLoader("Deploying", "Upload", "Restart")
+steps := console.NewStepLoader("Building", "Assets", "Binary")
+steps.Begin(0)
+steps.Begin(1)
 if err := steps.Start(); err != nil {
-    return
+	console.Error(err.Error())
+	return
 }
-// · Deploying
-steps.Stop()
+// · Building
+defer steps.Stop()
+steps.Complete(0)
+steps.Complete(1)
+steps.Success("Build ready")
+// ✔ Build ready
 ```
 
 #### StepLoader
@@ -1379,6 +1407,13 @@ fmt.Println(checked, err)
 NewProgress constructs a progress display using a snapshot of the current default console.
 It does not start the display.
 
+<picture>
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="./docs/assets/api-newprogress-dark.png">
+  <source media="(prefers-reduced-motion: reduce)" srcset="./docs/assets/api-newprogress-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/api-newprogress-dark.gif">
+  <img src="./docs/assets/api-newprogress-light.gif" width="478" alt="The deployment advances from zero to one to two services, then reports success.">
+</picture>
+
 ```go
 progress := console.NewProgress(2, "Deploying services")
 if err := progress.Start(); err != nil {
@@ -1386,7 +1421,9 @@ if err := progress.Start(); err != nil {
 	return
 }
 // · Deploying services
-progress.Add(2)
+defer progress.Stop()
+progress.Step(1, "Deploying API")
+progress.Step(2, "Deploying worker")
 progress.Complete("Services deployed")
 // ✔ Services deployed
 ```
@@ -1411,7 +1448,8 @@ if err := progress.Start(); err != nil {
 	return
 }
 // · Deploying services
-progress.Add(2)
+progress.Add(1)
+progress.Add(1)
 progress.Complete("Services deployed")
 // ✔ Services deployed
 ```

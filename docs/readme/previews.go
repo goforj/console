@@ -14,6 +14,9 @@ type preview struct {
 
 // inlinePreviews keeps the preview with its example even when sections move.
 var inlinePreviews = map[string]preview{
+	"api-newloader":             {382, true, "A spinner runs while modules download, then a checkmark confirms they are ready."},
+	"api-newsteploader":         {497, true, "Assets and Binary start together. Assets finish first and the binary keeps building."},
+	"api-newprogress":           {478, true, "The deployment advances from zero to one to two services, then reports success."},
 	"api-loader":                {324, true, "A build spinner turns into an application ready checkmark."},
 	"api-steploader":            {458, true, "Compile and Test finish in order on one line."},
 	"api-task":                  {458, true, "A configuration check finishes with its elapsed time."},
