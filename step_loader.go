@@ -60,12 +60,19 @@ func (c *Console) StepLoader(title string, steps ...string) *StepLoader {
 //
 // Example:
 //
-//	steps := console.NewStepLoader("Deploying", "Upload", "Restart")
+//	steps := console.NewStepLoader("Building", "Assets", "Binary")
+//	steps.Begin(0)
+//	steps.Begin(1)
 //	if err := steps.Start(); err != nil {
-//	    return
+//		console.Error(err.Error())
+//		return
 //	}
-//	// · Deploying
-//	steps.Stop()
+//	// · Building
+//	defer steps.Stop()
+//	steps.Complete(0)
+//	steps.Complete(1)
+//	steps.Success("Build ready")
+//	// ✔ Build ready
 func NewStepLoader(title string, steps ...string) *StepLoader {
 	return Default().StepLoader(title, steps...)
 }

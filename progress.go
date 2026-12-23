@@ -24,7 +24,8 @@ var errInvalidProgressTotal = errors.New("console: progress total must be greate
 //		return
 //	}
 //	// · Deploying services
-//	progress.Add(2)
+//	progress.Add(1)
+//	progress.Add(1)
 //	progress.Complete("Services deployed")
 //	// ✔ Services deployed
 type Progress struct {
@@ -69,7 +70,9 @@ func (c *Console) Progress(total int, message string) *Progress {
 //		return
 //	}
 //	// · Deploying services
-//	progress.Add(2)
+//	defer progress.Stop()
+//	progress.Step(1, "Deploying API")
+//	progress.Step(2, "Deploying worker")
 //	progress.Complete("Services deployed")
 //	// ✔ Services deployed
 func NewProgress(total int, message string) *Progress {
