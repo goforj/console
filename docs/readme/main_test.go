@@ -414,7 +414,7 @@ func TestOrderREADMEExamplesRejectsInvalidSelections(t *testing.T) {
 	}
 }
 
-// TestRenderAPI verifies global-first columns and local links to resolved source-comment examples.
+// TestRenderAPI keeps each example link once and labels lifecycle methods by receiver.
 func TestRenderAPI(t *testing.T) {
 	t.Parallel()
 
@@ -433,11 +433,13 @@ func TestRenderAPI(t *testing.T) {
 	want := strings.Join([]string{
 		"## API index",
 		"",
-		"Complete declaration documentation is available on [pkg.go.dev](https://pkg.go.dev/goforj.dev/console). The links below open source-comment examples in this README. Package declarations and global helpers come first; `Console` methods provide the isolated equivalent, while loader and progress lifecycle methods remain on their returned values.",
+		"Complete declaration documentation is available on [pkg.go.dev](https://pkg.go.dev/goforj.dev/console). Links open examples below. Package helpers and equivalent `Console` methods share one entry. On a `Console` instance, use `Loader`, `StepLoader` and `Progress` for `NewLoader`, `NewStepLoader` and `NewProgress`.",
 		"",
-		"| Group | Package API | Instance and lifecycle API |",
-		"| --- | --- | --- |",
-		`| Activity | [Start](#start) | [Console.Start](#start) · [Loader.Start](#loader-start) · [Spinner.Start](#spinner-start) |`,
+		"| Group | API |",
+		"| --- | --- |",
+		`| Activity | [Start](#start) |`,
+		`| Loader methods | [Start](#loader-start) |`,
+		`| Spinner methods | [Start](#spinner-start) |`,
 	}, "\n")
 	if got != want {
 		t.Fatalf("renderAPI() =\n%s\nwant:\n%s", got, want)

@@ -1025,43 +1025,38 @@ func renderAPI(symbols []apiSymbol, plan apiExamplePlan) string {
 	output.WriteString("## API index\n\n")
 	output.WriteString("Complete declaration documentation is available on [pkg.go.dev](")
 	output.WriteString(documentation)
-	output.WriteString("). The links below open source-comment examples in this README. Package declarations and global helpers come first; `Console` methods provide the isolated equivalent, while loader and progress lifecycle methods remain on their returned values.\n")
+	output.WriteString("). Links open examples below. Package helpers and equivalent `Console` methods share one entry. On a `Console` instance, use `Loader`, `StepLoader` and `Progress` for `NewLoader`, `NewStepLoader` and `NewProgress`.\n")
 
 	if len(ordered) == 0 {
 		output.WriteString("\nNo documented exported API is available yet.")
 		return output.String()
 	}
 
-	output.WriteString("\n| Group | Package API | Instance and lifecycle API |\n")
-	output.WriteString("| --- | --- | --- |\n")
-	for start := 0; start < len(ordered); {
-		end := start + 1
-		for end < len(ordered) && ordered[end].group == ordered[start].group {
-			end++
+	output.WriteString("\n| Group | API |\n")
+	output.WriteString("| --- | --- |\n")
+	var row string
+	for _, symbol := range ordered {
+		anchor := plan.anchors[symbol.identity()]
+		// A forwarded Console method already has a link in its package group.
+		if symbol.receiver == "Console" && anchor != symbol.readmeAnchor() {
+			continue
 		}
-
-		packageLinks := make([]string, 0, end-start)
-		methodLinks := make([]string, 0, end-start)
-		for _, symbol := range ordered[start:end] {
-			link := fmt.Sprintf("[%s](#%s)", symbol.displayName(), plan.anchors[symbol.identity()])
-			if symbol.receiver == "" {
-				packageLinks = append(packageLinks, link)
-			} else {
-				methodLinks = append(methodLinks, link)
+		group := symbol.group
+		if symbol.receiver != "" {
+			group = symbol.receiver + " methods"
+		}
+		if group != row {
+			if row != "" {
+				output.WriteString(" |\n")
 			}
+			fmt.Fprintf(&output, "| %s | ", group)
+			row = group
+		} else {
+			output.WriteString(" · ")
 		}
-
-		packageAPI := strings.Join(packageLinks, " · ")
-		if packageAPI == "" {
-			packageAPI = "-"
-		}
-		methodAPI := strings.Join(methodLinks, " · ")
-		if methodAPI == "" {
-			methodAPI = "-"
-		}
-		fmt.Fprintf(&output, "| %s | %s | %s |\n", ordered[start].group, packageAPI, methodAPI)
-		start = end
+		fmt.Fprintf(&output, "[%s](#%s)", symbol.name, anchor)
 	}
+	output.WriteString(" |\n")
 
 	return strings.TrimRight(output.String(), "\n")
 }

@@ -18,7 +18,6 @@ func run(stdout, stderr io.Writer) {
 	console.SetDefault(console.New(console.Config{
 		Stdout:     stdout,
 		Stderr:     stderr,
-		Color:      console.ColorNever,
 		Characters: console.Unicode,
 	}))
 

@@ -22,6 +22,7 @@
 <!-- goforj:navigation:start -->
 <p align="center">
   <a href="#quick-start">Quick Start</a> ·
+  <a href="#terminal-gallery">Gallery</a> ·
   <a href="#output-behavior">Behavior</a> ·
   <a href="#runnable-examples">Examples</a> ·
   <a href="#api-index">API</a>
@@ -97,6 +98,131 @@ Omit either mode to use automatic detection. Explicit modes take priority over t
 
 The generic function `Each` uses the default console. For an isolated console, use `c.Progress` to control the display while you process items.
 
+## Terminal gallery
+
+Select a title to see the API and a preview to open its Go source. Run a demo from the repository root with `go -C examples run ./gallery prompts`. Replace `prompts` with the name under another preview. The last two examples have their own commands.
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <a href="#askrequired"><strong>Prompt validation</strong></a><br>
+      <a href="examples/gallery/main.go">
+        <picture>
+          <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="./docs/assets/prompts-dark.png">
+          <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: light)" srcset="./docs/assets/prompts-light.png">
+          <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/prompts-dark.gif">
+          <img src="./docs/assets/prompts-light.gif" width="400" alt="A blank project name triggers a retry. The user accepts the default region and confirms.">
+        </picture>
+      </a><br>
+      <code>prompts</code>
+    </td>
+    <td width="50%" align="center">
+      <a href="#choosemany"><strong>Multiple selection</strong></a><br>
+      <a href="examples/gallery/main.go">
+        <picture>
+          <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="./docs/assets/services-dark.png">
+          <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: light)" srcset="./docs/assets/services-light.png">
+          <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/services-dark.gif">
+          <img src="./docs/assets/services-light.gif" width="400" alt="Selecting 3, 1, 3 returns Scheduler and API once each.">
+        </picture>
+      </a><br>
+      <code>services</code>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <a href="#control-the-display-yourself"><strong>Logs during a service check</strong></a><br>
+      <a href="examples/gallery/main.go">
+        <picture>
+          <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="./docs/assets/logs-dark.png">
+          <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: light)" srcset="./docs/assets/logs-light.png">
+          <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/logs-dark.gif">
+          <img src="./docs/assets/logs-light.gif" width="400" alt="Three service checks print above a spinner that keeps running.">
+        </picture>
+      </a><br>
+      <code>logs</code>
+    </td>
+    <td width="50%" align="center">
+      <a href="#newprogress"><strong>Responsive progress</strong></a><br>
+      <a href="examples/gallery/main.go">
+        <picture>
+          <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="./docs/assets/resize-dark.png">
+          <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: light)" srcset="./docs/assets/resize-light.png">
+          <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/resize-dark.gif">
+          <img src="./docs/assets/resize-light.gif" width="400" alt="The progress bar shrinks to a short label and percentage at 16 columns, then expands again.">
+        </picture>
+      </a><br>
+      <code>resize</code>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <a href="#output-behavior"><strong>Message levels</strong></a><br>
+      <a href="examples/gallery/main.go">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/messages-dark.png">
+          <img src="./docs/assets/messages-light.png" width="372" alt="Action, debug, info, success, warning and error marks distinguish service messages.">
+        </picture>
+      </a><br>
+      <code>messages</code>
+    </td>
+    <td width="50%" align="center">
+      <a href="#box"><strong>Boxes and badges</strong></a><br>
+      <a href="examples/gallery/main.go">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/boxes-dark.png">
+          <img src="./docs/assets/boxes-light.png" width="343" alt="A service health box shows a green Ready badge and an amber Starting badge.">
+        </picture>
+      </a><br>
+      <code>boxes</code>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <a href="#tree"><strong>Project tree</strong></a><br>
+      <a href="examples/gallery/main.go">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/tree-dark.png">
+          <img src="./docs/assets/tree-light.png" width="266" alt="The storefront tree shows cmd/app/main.go, internal packages and go.mod.">
+        </picture>
+      </a><br>
+      <code>tree</code>
+    </td>
+    <td width="50%" align="center">
+      <a href="#table"><strong>Table layouts</strong></a><br>
+      <a href="examples/gallery/main.go">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/tables-dark.png">
+          <img src="./docs/assets/tables-light.png" width="266" alt="A bordered table aligns replica counts. A compact table wraps a long task name.">
+        </picture>
+      </a><br>
+      <code>tables</code>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <a href="#list"><strong>Validation report</strong></a><br>
+      <a href="examples/validation/main.go">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/validation-dark.png">
+          <img src="./docs/assets/validation-light.png" width="400" alt="Six of eight checks pass. The database URL is missing and the port is outside the allowed range.">
+        </picture>
+      </a><br>
+      <code>go -C examples run ./validation</code>
+    </td>
+    <td width="50%" align="center">
+      <a href="#badge"><strong>Service status</strong></a><br>
+      <a href="examples/status/main.go">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/status-dark.png">
+          <img src="./docs/assets/status-light.png" width="400" alt="A compact table shows replica counts, latency and a starting worker.">
+        </picture>
+      </a><br>
+      <code>go -C examples run ./status</code>
+    </td>
+  </tr>
+</table>
+
 ## What it provides
 
 - Semantic action, information, success, warning, error, fatal, and debug messages.
@@ -142,15 +268,6 @@ fmt.Println(console.RenderBox(
 // │ All services healthy.  │
 // └────────────────────────┘
 ```
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/status-dark.png">
-    <img src="./docs/assets/status-light.png" width="497" alt="Production status with right-aligned release and region values. The API and scheduler are ready. One of two workers is starting.">
-  </picture>
-</p>
-
-Run the [status example](examples/status/main.go) with `go -C examples run ./status` to see badges in a compact table.
 
 Tables are bordered and content-preserving by default: columns shrink and wrap when needed. `TableCompact`, `TableWidths`, `TableRightAlign`, and `TableCenterAlign` cover the common presentation changes without exposing a theme system or a large style vocabulary. Trees intentionally have no options beyond the console's Unicode/ASCII policy.
 
@@ -319,6 +436,7 @@ Debug output is enabled by a nonzero `FORJ_DEBUG`, `APP_DEBUG`, or `DEBUG` value
 
 | Example | Command |
 | --- | --- |
+| [Terminal gallery](#terminal-gallery) | `go -C examples run ./gallery prompts` |
 | Live spinner, build steps, and upload progress | `go -C examples run ./release` |
 | Semantic messages and custom writers | `go -C examples run ./messages` |
 | Boxes, key/value rows, dot leaders, and tables | `go -C examples run ./layout` |
@@ -336,24 +454,28 @@ Debug output is enabled by a nonzero `FORJ_DEBUG`, `APP_DEBUG`, or `DEBUG` value
 
 ## API index
 
-Complete declaration documentation is available on [pkg.go.dev](https://pkg.go.dev/goforj.dev/console). The links below open source-comment examples in this README. Package declarations and global helpers come first; `Console` methods provide the isolated equivalent, while loader and progress lifecycle methods remain on their returned values.
+Complete declaration documentation is available on [pkg.go.dev](https://pkg.go.dev/goforj.dev/console). Links open examples below. Package helpers and equivalent `Console` methods share one entry. On a `Console` instance, use `Loader`, `StepLoader` and `Progress` for `NewLoader`, `NewStepLoader` and `NewProgress`.
 
-| Group | Package API | Instance and lifecycle API |
-| --- | --- | --- |
-| Boxes | [Box](#box) · [BoxColor](#boxcolor) · [BoxOption](#boxoption) · [BoxPadding](#boxpadding) · [BoxTitle](#boxtitle) · [BoxWidth](#boxwidth) · [RenderBox](#renderbox) | [Console.Box](#box) · [Console.RenderBox](#renderbox) |
-| Layout | [DottedKeyValues](#dottedkeyvalues) · [KV](#kv) · [KeyValue](#keyvalue) · [KeyValueMap](#keyvaluemap) · [KeyValues](#keyvalues) · [List](#list) · [NumberedList](#numberedlist) · [RenderDottedKeyValues](#renderdottedkeyvalues) · [RenderKeyValueMap](#renderkeyvaluemap) · [RenderKeyValues](#renderkeyvalues) · [RenderList](#renderlist) · [RenderNumberedList](#rendernumberedlist) · [RenderRule](#renderrule) · [RenderSection](#rendersection) · [Rule](#rule) · [Section](#section) | [Console.DottedKeyValues](#dottedkeyvalues) · [Console.KeyValueMap](#keyvaluemap) · [Console.KeyValues](#keyvalues) · [Console.List](#list) · [Console.NumberedList](#numberedlist) · [Console.RenderDottedKeyValues](#renderdottedkeyvalues) · [Console.RenderKeyValueMap](#renderkeyvaluemap) · [Console.RenderKeyValues](#renderkeyvalues) · [Console.RenderList](#renderlist) · [Console.RenderNumberedList](#rendernumberedlist) · [Console.RenderRule](#renderrule) · [Console.RenderSection](#rendersection) · [Console.Rule](#rule) · [Console.Section](#section) |
-| Loaders | [Loader](#loader) · [NewLoader](#newloader) · [NewStepLoader](#newsteploader) · [StepLoader](#steploader) · [Task](#task) | [Console.Loader](#newloader) · [Console.StepLoader](#newsteploader) · [Console.Task](#task) · [Loader.Fail](#loader-fail) · [Loader.Start](#loader-start) · [Loader.Stop](#loader-stop) · [Loader.Success](#loader-success) · [Loader.Update](#loader-update) · [Loader.Warn](#loader-warn) · [StepLoader.Begin](#steploader-begin) · [StepLoader.Complete](#steploader-complete) · [StepLoader.Fail](#steploader-fail) · [StepLoader.Start](#steploader-start) · [StepLoader.Stop](#steploader-stop) · [StepLoader.Success](#steploader-success) |
-| Marks | [ActionMark](#actionmark) · [DebugMark](#debugmark) · [ErrorMark](#errormark) · [InfoMark](#infomark) · [SuccessMark](#successmark) · [WarnMark](#warnmark) | [Console.ActionMark](#actionmark) · [Console.DebugMark](#debugmark) · [Console.ErrorMark](#errormark) · [Console.InfoMark](#infomark) · [Console.SuccessMark](#successmark) · [Console.WarnMark](#warnmark) |
-| Messages | [Action](#action) · [Actionf](#actionf) · [Debug](#debug) · [Debugf](#debugf) · [Error](#error) · [Errorf](#errorf) · [Fatal](#fatal) · [Fatalf](#fatalf) · [Info](#info) · [Infof](#infof) · [Success](#success) · [Successf](#successf) · [Warn](#warn) · [Warnf](#warnf) | [Console.Action](#action) · [Console.Actionf](#actionf) · [Console.Debug](#debug) · [Console.Debugf](#debugf) · [Console.Error](#error) · [Console.Errorf](#errorf) · [Console.Fatal](#fatal) · [Console.Fatalf](#fatalf) · [Console.Info](#info) · [Console.Infof](#infof) · [Console.Success](#success) · [Console.Successf](#successf) · [Console.Warn](#warn) · [Console.Warnf](#warnf) |
-| Output | [NewLine](#newline) · [Print](#print) · [Printf](#printf) · [Println](#println) · [StderrWriter](#stderrwriter) · [StdoutWriter](#stdoutwriter) | [Console.NewLine](#newline) · [Console.Print](#print) · [Console.Printf](#printf) · [Console.Println](#println) · [Console.StderrWriter](#stderrwriter) · [Console.StdoutWriter](#stdoutwriter) |
-| Progress | [Each](#each) · [NewProgress](#newprogress) · [Progress](#progress) | [Console.Progress](#newprogress) · [Progress.Add](#progress-add) · [Progress.Complete](#progress-complete) · [Progress.Fail](#progress-fail) · [Progress.Set](#progress-set) · [Progress.Start](#progress-start) · [Progress.Step](#progress-step) · [Progress.Stop](#progress-stop) · [Progress.Update](#progress-update) |
-| Prompts | [Ask](#ask) · [AskDefault](#askdefault) · [AskRequired](#askrequired) · [AskSecret](#asksecret) · [Choose](#choose) · [ChooseIndex](#chooseindex) · [ChooseMany](#choosemany) · [Confirm](#confirm) · [ErrNonInteractive](#errnoninteractive) · [Pause](#pause) | [Console.Ask](#ask) · [Console.AskDefault](#askdefault) · [Console.AskRequired](#askrequired) · [Console.AskSecret](#asksecret) · [Console.Choose](#choose) · [Console.ChooseIndex](#chooseindex) · [Console.ChooseMany](#choosemany) · [Console.Confirm](#confirm) · [Console.Pause](#pause) |
-| Runtime | [ASCII](#charactermode) · [ASCIIMarks](#asciimarks) · [CharacterMode](#charactermode) · [CharactersAuto](#charactermode) · [ColorAlways](#colormode) · [ColorAuto](#colormode) · [ColorMode](#colormode) · [ColorNever](#colormode) · [Config](#config) · [Console](#console) · [Default](#default) · [DefaultMarks](#defaultmarks) · [Marks](#marks) · [New](#new) · [SetDefault](#setdefault) · [SetOutputStyle](#setoutputstyle) · [Unicode](#charactermode) | [Console.SetOutputStyle](#setoutputstyle) · [Marks.WithLabels](#marks-withlabels) |
-| Styling | [Badge](#badge) · [ColorBlack](#colorblack) · [ColorBlue](#colorblue) · [ColorBoldGreen](#colorboldgreen) · [ColorBoldWhite](#colorboldwhite) · [ColorCyan](#colorcyan) · [ColorGray](#colorgray) · [ColorGreen](#colorgreen) · [ColorMagenta](#colormagenta) · [ColorRed](#colorred) · [ColorReset](#colorreset) · [ColorWhite](#colorwhite) · [ColorYellow](#coloryellow) · [Colorize](#colorize) · [Style](#style) · [StyleBold](#stylebold) · [StyleDim](#styledim) · [StyleUnderline](#styleunderline) | [Console.Badge](#badge) · [Console.Colorize](#colorize) · [Console.Style](#style) |
-| Tables | [RenderTable](#rendertable) · [Table](#table) · [TableCenterAlign](#tablecenteralign) · [TableCompact](#tablecompact) · [TableOption](#tableoption) · [TableRightAlign](#tablerightalign) · [TableWidths](#tablewidths) | [Console.RenderTable](#rendertable) · [Console.Table](#table) |
-| Terminal | [ErrTransientActive](#errtransientactive) · [Height](#height) · [IsInteractive](#isinteractive) · [SupportsColor](#supportscolor) · [SupportsUnicode](#supportsunicode) · [Width](#width) | [Console.Height](#height) · [Console.IsInteractive](#isinteractive) · [Console.SupportsColor](#supportscolor) · [Console.SupportsUnicode](#supportsunicode) · [Console.Width](#width) |
-| Text | [ExpandTabs](#expandtabs) · [Indent](#indent) · [PadCenter](#padcenter) · [PadLeft](#padleft) · [PadRight](#padright) · [StripANSI](#stripansi) · [Truncate](#truncate) · [TruncateMiddle](#truncatemiddle) · [VisibleWidth](#visiblewidth) · [Wrap](#wrap) | [Console.ExpandTabs](#expandtabs) · [Console.Indent](#indent) · [Console.PadCenter](#padcenter) · [Console.PadLeft](#padleft) · [Console.PadRight](#padright) · [Console.StripANSI](#stripansi) · [Console.Truncate](#truncate) · [Console.TruncateMiddle](#truncatemiddle) · [Console.VisibleWidth](#visiblewidth) · [Console.Wrap](#wrap) |
-| Trees | [Node](#node) · [RenderTree](#rendertree) · [Tree](#tree) · [TreeNode](#treenode) | [Console.RenderTree](#rendertree) · [Console.Tree](#tree) |
+| Group | API |
+| --- | --- |
+| Boxes | [Box](#box) · [BoxColor](#boxcolor) · [BoxOption](#boxoption) · [BoxPadding](#boxpadding) · [BoxTitle](#boxtitle) · [BoxWidth](#boxwidth) · [RenderBox](#renderbox) |
+| Layout | [DottedKeyValues](#dottedkeyvalues) · [KV](#kv) · [KeyValue](#keyvalue) · [KeyValueMap](#keyvaluemap) · [KeyValues](#keyvalues) · [List](#list) · [NumberedList](#numberedlist) · [RenderDottedKeyValues](#renderdottedkeyvalues) · [RenderKeyValueMap](#renderkeyvaluemap) · [RenderKeyValues](#renderkeyvalues) · [RenderList](#renderlist) · [RenderNumberedList](#rendernumberedlist) · [RenderRule](#renderrule) · [RenderSection](#rendersection) · [Rule](#rule) · [Section](#section) |
+| Loaders | [Loader](#loader) · [NewLoader](#newloader) · [NewStepLoader](#newsteploader) · [StepLoader](#steploader) · [Task](#task) |
+| Loader methods | [Fail](#loader-fail) · [Start](#loader-start) · [Stop](#loader-stop) · [Success](#loader-success) · [Update](#loader-update) · [Warn](#loader-warn) |
+| StepLoader methods | [Begin](#steploader-begin) · [Complete](#steploader-complete) · [Fail](#steploader-fail) · [Start](#steploader-start) · [Stop](#steploader-stop) · [Success](#steploader-success) |
+| Marks | [ActionMark](#actionmark) · [DebugMark](#debugmark) · [ErrorMark](#errormark) · [InfoMark](#infomark) · [SuccessMark](#successmark) · [WarnMark](#warnmark) |
+| Messages | [Action](#action) · [Actionf](#actionf) · [Debug](#debug) · [Debugf](#debugf) · [Error](#error) · [Errorf](#errorf) · [Fatal](#fatal) · [Fatalf](#fatalf) · [Info](#info) · [Infof](#infof) · [Success](#success) · [Successf](#successf) · [Warn](#warn) · [Warnf](#warnf) |
+| Output | [NewLine](#newline) · [Print](#print) · [Printf](#printf) · [Println](#println) · [StderrWriter](#stderrwriter) · [StdoutWriter](#stdoutwriter) |
+| Progress | [Each](#each) · [NewProgress](#newprogress) · [Progress](#progress) |
+| Progress methods | [Add](#progress-add) · [Complete](#progress-complete) · [Fail](#progress-fail) · [Set](#progress-set) · [Start](#progress-start) · [Step](#progress-step) · [Stop](#progress-stop) · [Update](#progress-update) |
+| Prompts | [Ask](#ask) · [AskDefault](#askdefault) · [AskRequired](#askrequired) · [AskSecret](#asksecret) · [Choose](#choose) · [ChooseIndex](#chooseindex) · [ChooseMany](#choosemany) · [Confirm](#confirm) · [ErrNonInteractive](#errnoninteractive) · [Pause](#pause) |
+| Runtime | [ASCII](#charactermode) · [ASCIIMarks](#asciimarks) · [CharacterMode](#charactermode) · [CharactersAuto](#charactermode) · [ColorAlways](#colormode) · [ColorAuto](#colormode) · [ColorMode](#colormode) · [ColorNever](#colormode) · [Config](#config) · [Console](#console) · [Default](#default) · [DefaultMarks](#defaultmarks) · [Marks](#marks) · [New](#new) · [SetDefault](#setdefault) · [SetOutputStyle](#setoutputstyle) · [Unicode](#charactermode) |
+| Marks methods | [WithLabels](#marks-withlabels) |
+| Styling | [Badge](#badge) · [ColorBlack](#colorblack) · [ColorBlue](#colorblue) · [ColorBoldGreen](#colorboldgreen) · [ColorBoldWhite](#colorboldwhite) · [ColorCyan](#colorcyan) · [ColorGray](#colorgray) · [ColorGreen](#colorgreen) · [ColorMagenta](#colormagenta) · [ColorRed](#colorred) · [ColorReset](#colorreset) · [ColorWhite](#colorwhite) · [ColorYellow](#coloryellow) · [Colorize](#colorize) · [Style](#style) · [StyleBold](#stylebold) · [StyleDim](#styledim) · [StyleUnderline](#styleunderline) |
+| Tables | [RenderTable](#rendertable) · [Table](#table) · [TableCenterAlign](#tablecenteralign) · [TableCompact](#tablecompact) · [TableOption](#tableoption) · [TableRightAlign](#tablerightalign) · [TableWidths](#tablewidths) |
+| Terminal | [ErrTransientActive](#errtransientactive) · [Height](#height) · [IsInteractive](#isinteractive) · [SupportsColor](#supportscolor) · [SupportsUnicode](#supportsunicode) · [Width](#width) |
+| Text | [ExpandTabs](#expandtabs) · [Indent](#indent) · [PadCenter](#padcenter) · [PadLeft](#padleft) · [PadRight](#padright) · [StripANSI](#stripansi) · [Truncate](#truncate) · [TruncateMiddle](#truncatemiddle) · [VisibleWidth](#visiblewidth) · [Wrap](#wrap) |
+| Trees | [Node](#node) · [RenderTree](#rendertree) · [Tree](#tree) · [TreeNode](#treenode) |
 
 ## API examples
 

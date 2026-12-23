@@ -12,3 +12,5 @@ The recorder builds the local examples, runs each in a pseudo-terminal and repla
 Check the files in [docs/assets](../assets) before committing them. The status image shows the full table. The layout crop ends after the last dot leader. The release GIF should show both build steps at once, then one remaining step, packaging and the upload bar. Its PNG shows the completed release for readers who prefer reduced motion.
 
 If you change a sample's dimensions, adjust the column and row counts in [capture.mjs](capture.mjs). The recorder saves images at twice their display resolution. Use the width it prints for the README image.
+
+To refresh individual previews, pass their names after `--`. For example, `npm --prefix docs/preview run capture -- prompts services` records the two interactive examples. The recorder types the sample answers into the pseudo-terminal. For `resize`, it changes the width from 44 columns to 31, then 16 and back. Check that the percentage stays visible at the narrowest width. For `logs`, check that service messages appear above the spinner.
