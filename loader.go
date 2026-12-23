@@ -24,6 +24,7 @@ type Loader struct {
 
 	mu      sync.Mutex
 	message string
+	steps   *stepDisplay
 	state   loaderState
 	dynamic bool
 	frame   int
@@ -327,7 +328,11 @@ func (l *Loader) renderTransient() string {
 	if messageWidth < 1 {
 		return clearTransientLine + value
 	}
-	message := style.truncate(l.message, messageWidth)
+	message := l.message
+	if l.steps != nil {
+		message = l.steps.render(style, messageWidth, time.Since(l.steps.created))
+	}
+	message = style.truncate(message, messageWidth)
 	if message == "" {
 		return clearTransientLine + value
 	}
