@@ -26,7 +26,7 @@ func (c *Console) Task(label string, work func() error) error {
 	return nil
 }
 
-// Task runs work with a loader on the default console and returns any error.
+// Task runs work with a loader and returns any error.
 // Live terminals show elapsed time when it fits. Redirected output omits timing.
 //
 // Example:

@@ -147,7 +147,7 @@ func (c *Console) RenderBox(content string, options ...BoxOption) string {
 	return strings.Join(lines, "\n")
 }
 
-// Box prints a box through the default console.
+// Box prints text inside a border.
 //
 // Example: print a boxed result
 //
@@ -157,7 +157,7 @@ func (c *Console) RenderBox(content string, options ...BoxOption) string {
 //	// └─────────┘
 func Box(content string, options ...BoxOption) { Default().Box(content, options...) }
 
-// RenderBox renders a box using the default console.
+// RenderBox returns the box without a trailing newline.
 //
 // Example: compose a box without printing it directly
 //

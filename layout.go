@@ -175,7 +175,7 @@ func (c *Console) RenderNumberedList(items ...string) string {
 	return strings.TrimSuffix(c.renderList(items, true), "\n")
 }
 
-// Section prints a section heading through the default console.
+// Section prints a section heading.
 //
 // Example: print a deployment section
 //
@@ -183,7 +183,7 @@ func (c *Console) RenderNumberedList(items ...string) string {
 //	// ◇ Deployment
 func Section(title string) { Default().Section(title) }
 
-// RenderSection renders a section heading through the default console.
+// RenderSection renders a section heading.
 //
 // Example: compose a section heading
 //
@@ -191,7 +191,7 @@ func Section(title string) { Default().Section(title) }
 //	// ◇ Deployment
 func RenderSection(title string) string { return Default().RenderSection(title) }
 
-// Rule prints a horizontal rule through the default console.
+// Rule prints a horizontal rule.
 //
 // Example: separate two phases
 //
@@ -202,7 +202,7 @@ func RenderSection(title string) string { return Default().RenderSection(title) 
 //	// ── Next ────────
 func Rule(title string) { Default().Rule(title) }
 
-// RenderRule renders a horizontal rule through the default console.
+// RenderRule renders a horizontal rule.
 //
 // Example: compose a phase separator
 //
@@ -213,7 +213,7 @@ func Rule(title string) { Default().Rule(title) }
 //	// ── Next ────────
 func RenderRule(title string) string { return Default().RenderRule(title) }
 
-// KeyValues prints ordered key/value entries through the default console.
+// KeyValues prints ordered key/value entries.
 //
 // Example: print an ordered deployment summary
 //
@@ -225,7 +225,7 @@ func RenderRule(title string) string { return Default().RenderRule(title) }
 //	// Port  8080
 func KeyValues(entries ...KeyValue) { Default().KeyValues(entries...) }
 
-// RenderKeyValues renders ordered key/value entries through the default console.
+// RenderKeyValues renders ordered key/value entries.
 //
 // Example: compose an ordered summary
 //
@@ -237,7 +237,7 @@ func KeyValues(entries ...KeyValue) { Default().KeyValues(entries...) }
 //	// Port  8080
 func RenderKeyValues(entries ...KeyValue) string { return Default().RenderKeyValues(entries...) }
 
-// KeyValueMap prints a sorted key/value map through the default console.
+// KeyValueMap prints a sorted key/value map.
 //
 // Example: print map values in stable key order
 //
@@ -246,7 +246,7 @@ func RenderKeyValues(entries ...KeyValue) string { return Default().RenderKeyVal
 //	// port  8080
 func KeyValueMap(values map[string]any) { Default().KeyValueMap(values) }
 
-// RenderKeyValueMap renders a sorted key/value map through the default console.
+// RenderKeyValueMap renders a sorted key/value map.
 //
 // Example: compose deterministic map output
 //
@@ -255,7 +255,7 @@ func KeyValueMap(values map[string]any) { Default().KeyValueMap(values) }
 //	// port  8080
 func RenderKeyValueMap(values map[string]any) string { return Default().RenderKeyValueMap(values) }
 
-// List prints an unordered list through the default console.
+// List prints an unordered list.
 //
 // Example: print a short checklist
 //
@@ -265,7 +265,7 @@ func RenderKeyValueMap(values map[string]any) string { return Default().RenderKe
 //	// • publish
 func List(items ...string) { Default().List(items...) }
 
-// RenderList renders an unordered list through the default console.
+// RenderList renders an unordered list.
 //
 // Example: compose an unordered list
 //
@@ -274,7 +274,7 @@ func List(items ...string) { Default().List(items...) }
 //	// • test
 func RenderList(items ...string) string { return Default().RenderList(items...) }
 
-// NumberedList prints an ordered list through the default console.
+// NumberedList prints an ordered list.
 //
 // Example: print release steps
 //
@@ -284,7 +284,7 @@ func RenderList(items ...string) string { return Default().RenderList(items...) 
 //	// 3. publish
 func NumberedList(items ...string) { Default().NumberedList(items...) }
 
-// RenderNumberedList renders an ordered list through the default console.
+// RenderNumberedList renders an ordered list.
 //
 // Example: compose ordered steps
 //

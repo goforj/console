@@ -273,7 +273,7 @@ func (c *Console) Colorize(color, value string) string {
 	return c.Style(value, color)
 }
 
-// Print writes values through the default console without adding a newline.
+// Print writes values without adding a newline.
 //
 // Example: print without a newline
 //
@@ -284,7 +284,7 @@ func (c *Console) Colorize(color, value string) string {
 //	// "deploying"
 func Print(values ...any) { Default().Print(values...) }
 
-// Printf writes formatted output through the default console without adding a newline.
+// Printf writes formatted output without adding a newline.
 //
 // Example: print formatted output
 //
@@ -295,7 +295,7 @@ func Print(values ...any) { Default().Print(values...) }
 //	// "copied 3 files"
 func Printf(format string, arguments ...any) { Default().Printf(format, arguments...) }
 
-// Println writes values through the default console followed by a newline.
+// Println writes values followed by a newline.
 //
 // Example: print a line
 //
@@ -303,7 +303,7 @@ func Printf(format string, arguments ...any) { Default().Printf(format, argument
 //	// deployment complete
 func Println(values ...any) { Default().Println(values...) }
 
-// NewLine writes one blank line through the default console.
+// NewLine writes one blank line.
 //
 // Example: separate output
 //
@@ -381,7 +381,7 @@ func ErrorMark() string { return Default().ErrorMark() }
 //	// ?
 func DebugMark() string { return Default().DebugMark() }
 
-// Action prints an action message through the default console.
+// Action prints an action message.
 //
 // Example: announce work
 //
@@ -389,7 +389,7 @@ func DebugMark() string { return Default().DebugMark() }
 //	// · building release
 func Action(message string) { Default().Action(message) }
 
-// Actionf prints a formatted action message through the default console.
+// Actionf prints a formatted action message.
 //
 // Example: announce formatted work
 //
@@ -397,7 +397,7 @@ func Action(message string) { Default().Action(message) }
 //	// · building release
 func Actionf(format string, arguments ...any) { Default().Actionf(format, arguments...) }
 
-// Info prints an informational message through the default console.
+// Info prints an informational message.
 //
 // Example: share information
 //
@@ -405,7 +405,7 @@ func Actionf(format string, arguments ...any) { Default().Actionf(format, argume
 //	// · using cached dependencies
 func Info(message string) { Default().Info(message) }
 
-// Infof prints a formatted informational message through the default console.
+// Infof prints a formatted informational message.
 //
 // Example: share formatted information
 //
@@ -413,7 +413,7 @@ func Info(message string) { Default().Info(message) }
 //	// · using cached dependencies
 func Infof(format string, arguments ...any) { Default().Infof(format, arguments...) }
 
-// Success prints a success message through the default console.
+// Success prints a success message.
 //
 // Example: report success
 //
@@ -421,7 +421,7 @@ func Infof(format string, arguments ...any) { Default().Infof(format, arguments.
 //	// ✔ release published
 func Success(message string) { Default().Success(message) }
 
-// Successf prints a formatted success message through the default console.
+// Successf prints a formatted success message.
 //
 // Example: report formatted success
 //
@@ -429,7 +429,7 @@ func Success(message string) { Default().Success(message) }
 //	// ✔ published v1.2.0
 func Successf(format string, arguments ...any) { Default().Successf(format, arguments...) }
 
-// Warn prints a warning message through the default console.
+// Warn prints a warning message.
 //
 // Example: report a warning
 //
@@ -437,7 +437,7 @@ func Successf(format string, arguments ...any) { Default().Successf(format, argu
 //	// ! configuration is deprecated
 func Warn(message string) { Default().Warn(message) }
 
-// Warnf prints a formatted warning message through the default console.
+// Warnf prints a formatted warning message.
 //
 // Example: report a formatted warning
 //
@@ -445,7 +445,7 @@ func Warn(message string) { Default().Warn(message) }
 //	// ! retrying in 5 seconds
 func Warnf(format string, arguments ...any) { Default().Warnf(format, arguments...) }
 
-// Error prints an error message through the default console.
+// Error prints an error message.
 //
 // Example: report an error
 //
@@ -453,7 +453,7 @@ func Warnf(format string, arguments ...any) { Default().Warnf(format, arguments.
 //	// ✖ deployment failed
 func Error(message string) { Default().Error(message) }
 
-// Errorf prints a formatted error message through the default console.
+// Errorf prints a formatted error message.
 //
 // Example: report a formatted error
 //
@@ -461,7 +461,7 @@ func Error(message string) { Default().Error(message) }
 //	// ✖ deployment failed: timeout
 func Errorf(format string, arguments ...any) { Default().Errorf(format, arguments...) }
 
-// Fatal prints an error through the default console and exits with status 1.
+// Fatal prints an error and exits with status 1.
 //
 // Example: report a fatal error
 //
@@ -473,7 +473,7 @@ func Errorf(format string, arguments ...any) { Default().Errorf(format, argument
 //	// exit 1
 func Fatal(message string) { Default().Fatal(message) }
 
-// Fatalf prints a formatted error through the default console and exits with status 1.
+// Fatalf prints a formatted error and exits with status 1.
 //
 // Example: report a formatted fatal error
 //
@@ -485,7 +485,7 @@ func Fatal(message string) { Default().Fatal(message) }
 //	// exit 1
 func Fatalf(format string, arguments ...any) { Default().Fatalf(format, arguments...) }
 
-// Debug prints a diagnostic message through the default console when enabled.
+// Debug prints a diagnostic message when enabled.
 //
 // Example: print diagnostics
 //
@@ -495,7 +495,7 @@ func Fatalf(format string, arguments ...any) { Default().Fatalf(format, argument
 //	// ? cache miss
 func Debug(message string) { Default().Debug(message) }
 
-// Debugf prints a formatted diagnostic message through the default console when enabled.
+// Debugf prints a formatted diagnostic message when enabled.
 //
 // Example: print formatted diagnostics
 //

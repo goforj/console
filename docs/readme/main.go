@@ -1023,9 +1023,9 @@ func renderAPI(symbols []apiSymbol, plan apiExamplePlan) string {
 
 	var output strings.Builder
 	output.WriteString("## API index\n\n")
-	output.WriteString("Complete declaration documentation is available on [pkg.go.dev](")
+	output.WriteString("See [pkg.go.dev](")
 	output.WriteString(documentation)
-	output.WriteString("). Links open examples below. Package helpers and equivalent `Console` methods share one entry. On a `Console` instance, use `Loader`, `StepLoader` and `Progress` for `NewLoader`, `NewStepLoader` and `NewProgress`.\n")
+	output.WriteString(") for full declarations. Each link below opens an example. Package functions and equivalent `Console` methods share one entry. On a `Console` instance, use `Loader`, `StepLoader` and `Progress` for `NewLoader`, `NewStepLoader` and `NewProgress`.\n")
 
 	if len(ordered) == 0 {
 		output.WriteString("\nNo documented exported API is available yet.")
@@ -1065,8 +1065,8 @@ func renderAPI(symbols []apiSymbol, plan apiExamplePlan) string {
 func renderAPIExamples(plan apiExamplePlan) string {
 	var output strings.Builder
 	output.WriteString("## API examples\n\n")
-	output.WriteString("These examples are generated from package GoDoc comments. ")
-	output.WriteString("Animated previews slow down the work so you can see each update. The code comments show the output when the command runs without animation.\n")
+	output.WriteString("Package functions use the default console. ")
+	output.WriteString("Previews pause between updates. Comments show the output without animation.\n")
 
 	if len(plan.targets) == 0 {
 		output.WriteString("\nNo documented API examples are available yet.")
@@ -1079,9 +1079,14 @@ func renderAPIExamples(plan apiExamplePlan) string {
 			end++
 		}
 
-		output.WriteString("\n### " + plan.targets[start].group + "\n\n")
+		output.WriteString("\n### " + plan.targets[start].group + " API\n\n")
 		for _, symbol := range plan.targets[start:end] {
-			fmt.Fprintf(&output, "#### <a id=\"%s\"></a>%s\n\n", symbol.readmeAnchor(), symbol.displayName())
+			// GitHub generates the package anchors, but drops the dot in method names.
+			if symbol.receiver == "" {
+				fmt.Fprintf(&output, "#### %s\n\n", symbol.name)
+			} else {
+				fmt.Fprintf(&output, "#### <a id=\"%s\"></a>%s\n\n", symbol.readmeAnchor(), symbol.displayName())
+			}
 			if symbol.description != "" {
 				output.WriteString(symbol.description + "\n\n")
 			}
@@ -1098,6 +1103,7 @@ func renderAPIExamples(plan apiExamplePlan) string {
 				output.WriteString("\n```\n\n")
 			}
 		}
+		output.WriteString("[Back to API index](#api-index)\n")
 		start = end
 	}
 
@@ -1107,9 +1113,8 @@ func renderAPIExamples(plan apiExamplePlan) string {
 // renderExamples presents each tested snippet with exact output comments beside the calls that produce it.
 func renderExamples(examples []readmeExample) string {
 	var output strings.Builder
-	output.WriteString("## Executable examples\n\n")
-	output.WriteString("These focused snippets are generated from standard Go example tests. ")
-	output.WriteString("The tests verify the output comments. The terminal previews add pauses to show how each command updates the display.\n")
+	output.WriteString(`<a id="executable-examples"></a>` + "\n\n## Recipes\n\n")
+	output.WriteString("Go example tests verify the output shown in each recipe.\n")
 
 	for _, example := range examples {
 		output.WriteString("\n### " + example.title + "\n\n")

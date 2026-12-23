@@ -58,7 +58,7 @@ func (c *Console) RenderTree(nodes ...TreeNode) string {
 	return strings.Join(lines, "\n")
 }
 
-// Tree prints a static tree through the default console.
+// Tree prints a static tree.
 //
 // Example: print a project tree
 //
@@ -72,7 +72,7 @@ func (c *Console) RenderTree(nodes ...TreeNode) string {
 //	// └── README.md
 func Tree(nodes ...TreeNode) { Default().Tree(nodes...) }
 
-// RenderTree renders a static tree through the default console.
+// RenderTree returns the tree without a trailing newline.
 //
 // Example: compose a service tree
 //

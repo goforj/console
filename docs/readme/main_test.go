@@ -201,9 +201,9 @@ func TestGenDeclsRenderLocalExamples(t *testing.T) {
 		}
 	}
 	for _, want := range []string{
-		`#### <a id="config"></a>Config`,
-		`#### <a id="colorred"></a>ColorRed`,
-		`#### <a id="errclosed"></a>ErrClosed`,
+		`#### Config`,
+		`#### ColorRed`,
+		`#### ErrClosed`,
 	} {
 		if !strings.Contains(examples, want) {
 			t.Fatalf("renderAPIExamples() missing %q:\n%s", want, examples)
@@ -433,7 +433,7 @@ func TestRenderAPI(t *testing.T) {
 	want := strings.Join([]string{
 		"## API index",
 		"",
-		"Complete declaration documentation is available on [pkg.go.dev](https://pkg.go.dev/goforj.dev/console). Links open examples below. Package helpers and equivalent `Console` methods share one entry. On a `Console` instance, use `Loader`, `StepLoader` and `Progress` for `NewLoader`, `NewStepLoader` and `NewProgress`.",
+		"See [pkg.go.dev](https://pkg.go.dev/goforj.dev/console) for full declarations. Each link below opens an example. Package functions and equivalent `Console` methods share one entry. On a `Console` instance, use `Loader`, `StepLoader` and `Progress` for `NewLoader`, `NewStepLoader` and `NewProgress`.",
 		"",
 		"| Group | API |",
 		"| --- | --- |",
@@ -636,9 +636,11 @@ func TestRenderExamples(t *testing.T) {
 	}
 	got := renderExamples(examples)
 	want := strings.Join([]string{
-		"## Executable examples",
+		`<a id="executable-examples"></a>`,
 		"",
-		"These focused snippets are generated from standard Go example tests. The tests verify the output comments. The terminal previews add pauses to show how each command updates the display.",
+		"## Recipes",
+		"",
+		"Go example tests verify the output shown in each recipe.",
 		"",
 		"### A workflow",
 		"",
@@ -828,5 +830,27 @@ func TestInlinePreviews(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+// TestAPIGroupNavigation keeps index links pointed at declarations when a group shares their name.
+func TestAPIGroupNavigation(t *testing.T) {
+	t.Parallel()
+
+	plan, err := planAPIExamples([]apiSymbol{
+		{name: "Marks", group: "Marks", examples: []apiExample{{code: "fmt.Printf(\"%T\", console.Marks{})\n// console.Marks"}}},
+		{name: "Progress", group: "Progress", examples: []apiExample{{code: "fmt.Printf(\"%T\", console.Progress{})\n// console.Progress"}}},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := renderAPIExamples(plan)
+	for _, name := range []string{"Marks", "Progress"} {
+		if !strings.Contains(got, "### "+name+" API\n\n#### "+name+"\n") {
+			t.Errorf("missing distinct group and declaration headings for %s", name)
+		}
+	}
+	if count := strings.Count(got, "[Back to API index](#api-index)"); count != 2 {
+		t.Errorf("got %d index links, want one per group (2)", count)
 	}
 }

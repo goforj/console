@@ -346,7 +346,7 @@ func ChooseIndex(prompt string, options []string, defaultIndex int) (int, error)
 	return Default().ChooseIndex(prompt, options, defaultIndex)
 }
 
-// AskRequired asks for a nonempty value through the default console.
+// AskRequired asks for a nonempty value.
 // Checks receive trimmed input and must not prompt on the same console.
 // The first error becomes a warning before the question repeats.
 //

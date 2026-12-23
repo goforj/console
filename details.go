@@ -72,7 +72,7 @@ func dottedLine(key, value string, width int, color bool) string {
 	return key + " " + dots + " " + value
 }
 
-// DottedKeyValues prints a summary with dot leaders on the default console.
+// DottedKeyValues prints a summary with dot leaders.
 //
 // Example:
 //
