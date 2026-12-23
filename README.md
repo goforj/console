@@ -434,145 +434,23 @@ Debug output is enabled by a nonzero `FORJ_DEBUG`, `APP_DEBUG`, or `DEBUG` value
 
 ## Runnable examples
 
-Run from the repository root. Select an example to view its source or expand a command to copy it.
+Run these commands from the repository root. Each example links to its Go source.
 
-<table>
-<thead>
-<tr><th>Example</th><th>Command</th></tr>
-</thead>
-<tbody>
-<tr>
-<td><a href="examples/gallery/main.go">Interactive prompts</a></td>
-<td><details><summary>go -C examples run ./gallery prompts</summary>
-
-```sh
-go -C examples run ./gallery prompts
-```
-
-</details></td>
-</tr>
-<tr>
-<td><a href="examples/release/main.go">Live build and upload</a></td>
-<td><details><summary>go -C examples run ./release</summary>
-
-```sh
-go -C examples run ./release
-```
-
-</details></td>
-</tr>
-<tr>
-<td><a href="examples/messages/main.go">Message levels</a></td>
-<td><details><summary>go -C examples run ./messages</summary>
-
-```sh
-go -C examples run ./messages
-```
-
-</details></td>
-</tr>
-<tr>
-<td><a href="examples/layout/main.go">Boxes, dot leaders, and tables</a></td>
-<td><details><summary>go -C examples run ./layout</summary>
-
-```sh
-go -C examples run ./layout
-```
-
-</details></td>
-</tr>
-<tr>
-<td><a href="examples/tables/main.go">Table styles</a></td>
-<td><details><summary>go -C examples run ./tables</summary>
-
-```sh
-go -C examples run ./tables
-```
-
-</details></td>
-</tr>
-<tr>
-<td><a href="examples/loader/main.go">Redirected loader output</a></td>
-<td><details><summary>go -C examples run ./loader</summary>
-
-```sh
-go -C examples run ./loader
-```
-
-</details></td>
-</tr>
-<tr>
-<td><a href="examples/progress/main.go">Redirected progress output</a></td>
-<td><details><summary>go -C examples run ./progress</summary>
-
-```sh
-go -C examples run ./progress
-```
-
-</details></td>
-</tr>
-<tr>
-<td><a href="examples/status/main.go">Status badges</a></td>
-<td><details><summary>go -C examples run ./status</summary>
-
-```sh
-go -C examples run ./status
-```
-
-</details></td>
-</tr>
-<tr>
-<td><a href="examples/prompts/main.go">Scripted prompts</a></td>
-<td><details><summary>go -C examples run ./prompts</summary>
-
-```sh
-go -C examples run ./prompts
-```
-
-</details></td>
-</tr>
-<tr>
-<td><a href="examples/workers/main.go">Worker count validation</a></td>
-<td><details><summary>go -C examples run ./workers</summary>
-
-```sh
-go -C examples run ./workers
-```
-
-</details></td>
-</tr>
-<tr>
-<td><a href="examples/deploy/main.go">Deployment lifecycle</a></td>
-<td><details><summary>go -C examples run ./deploy</summary>
-
-```sh
-go -C examples run ./deploy
-```
-
-</details></td>
-</tr>
-<tr>
-<td><a href="examples/validation/main.go">Configuration report</a></td>
-<td><details><summary>go -C examples run ./validation</summary>
-
-```sh
-go -C examples run ./validation
-```
-
-</details></td>
-</tr>
-<tr>
-<td><a href="examples/ci/main.go">Separate stdout and stderr</a></td>
-<td><details><summary>go -C examples run ./ci</summary>
-
-```sh
-go -C examples run ./ci
-```
-
-</details></td>
-</tr>
-</tbody>
-</table>
+| Example | Command |
+| --- | --- |
+| [Interactive prompts](examples/gallery/main.go) | go -C examples run ./gallery prompts |
+| [Live build and upload](examples/release/main.go) | go -C examples run ./release |
+| [Message levels](examples/messages/main.go) | go -C examples run ./messages |
+| [Boxes, dot leaders, and tables](examples/layout/main.go) | go -C examples run ./layout |
+| [Table styles](examples/tables/main.go) | go -C examples run ./tables |
+| [Redirected loader output](examples/loader/main.go) | go -C examples run ./loader |
+| [Redirected progress output](examples/progress/main.go) | go -C examples run ./progress |
+| [Status badges](examples/status/main.go) | go -C examples run ./status |
+| [Scripted prompts](examples/prompts/main.go) | go -C examples run ./prompts |
+| [Worker count validation](examples/workers/main.go) | go -C examples run ./workers |
+| [Deployment lifecycle](examples/deploy/main.go) | go -C examples run ./deploy |
+| [Configuration report](examples/validation/main.go) | go -C examples run ./validation |
+| [Separate stdout and stderr](examples/ci/main.go) | go -C examples run ./ci |
 
 <!-- api:embed:start -->
 
