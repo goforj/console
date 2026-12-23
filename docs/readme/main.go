@@ -48,7 +48,7 @@ var apiGroupManifest = []apiGroupDefinition{
 		"RenderDottedKeyValues", "RenderKeyValueMap", "RenderKeyValues", "RenderList", "RenderNumberedList",
 		"RenderRule", "RenderSection", "Rule", "Section",
 	}},
-	{name: "Loaders", symbols: []string{"Loader", "NewLoader", "Task"}},
+	{name: "Loaders", symbols: []string{"Loader", "NewLoader", "StepLoader", "NewStepLoader", "Task"}},
 	{name: "Marks", symbols: []string{
 		"ActionMark", "DebugMark", "ErrorMark", "InfoMark", "SuccessMark", "WarnMark",
 	}},
@@ -939,6 +939,8 @@ func apiExampleTargetIdentity(symbol apiSymbol, symbols map[string]apiSymbol) st
 	switch symbol.name {
 	case "Loader":
 		return "NewLoader"
+	case "StepLoader":
+		return "NewStepLoader"
 	case "Progress":
 		return "NewProgress"
 	}

@@ -303,7 +303,7 @@ Complete declaration documentation is available on [pkg.go.dev](https://pkg.go.d
 | --- | --- | --- |
 | Boxes | [Box](#box) · [BoxColor](#boxcolor) · [BoxOption](#boxoption) · [BoxPadding](#boxpadding) · [BoxTitle](#boxtitle) · [BoxWidth](#boxwidth) · [RenderBox](#renderbox) | [Console.Box](#box) · [Console.RenderBox](#renderbox) |
 | Layout | [DottedKeyValues](#dottedkeyvalues) · [KV](#kv) · [KeyValue](#keyvalue) · [KeyValueMap](#keyvaluemap) · [KeyValues](#keyvalues) · [List](#list) · [NumberedList](#numberedlist) · [RenderDottedKeyValues](#renderdottedkeyvalues) · [RenderKeyValueMap](#renderkeyvaluemap) · [RenderKeyValues](#renderkeyvalues) · [RenderList](#renderlist) · [RenderNumberedList](#rendernumberedlist) · [RenderRule](#renderrule) · [RenderSection](#rendersection) · [Rule](#rule) · [Section](#section) | [Console.DottedKeyValues](#dottedkeyvalues) · [Console.KeyValueMap](#keyvaluemap) · [Console.KeyValues](#keyvalues) · [Console.List](#list) · [Console.NumberedList](#numberedlist) · [Console.RenderDottedKeyValues](#renderdottedkeyvalues) · [Console.RenderKeyValueMap](#renderkeyvaluemap) · [Console.RenderKeyValues](#renderkeyvalues) · [Console.RenderList](#renderlist) · [Console.RenderNumberedList](#rendernumberedlist) · [Console.RenderRule](#renderrule) · [Console.RenderSection](#rendersection) · [Console.Rule](#rule) · [Console.Section](#section) |
-| Loaders | [Loader](#loader) · [NewLoader](#newloader) · [Task](#task) | [Console.Loader](#newloader) · [Console.Task](#task) · [Loader.Fail](#loader-fail) · [Loader.Start](#loader-start) · [Loader.Stop](#loader-stop) · [Loader.Success](#loader-success) · [Loader.Update](#loader-update) · [Loader.Warn](#loader-warn) |
+| Loaders | [Loader](#loader) · [NewLoader](#newloader) · [NewStepLoader](#newsteploader) · [StepLoader](#steploader) · [Task](#task) | [Console.Loader](#newloader) · [Console.StepLoader](#newsteploader) · [Console.Task](#task) · [Loader.Fail](#loader-fail) · [Loader.Start](#loader-start) · [Loader.Stop](#loader-stop) · [Loader.Success](#loader-success) · [Loader.Update](#loader-update) · [Loader.Warn](#loader-warn) · [StepLoader.Begin](#steploader-begin) · [StepLoader.Complete](#steploader-complete) · [StepLoader.Fail](#steploader-fail) · [StepLoader.Start](#steploader-start) · [StepLoader.Stop](#steploader-stop) · [StepLoader.Success](#steploader-success) |
 | Marks | [ActionMark](#actionmark) · [DebugMark](#debugmark) · [ErrorMark](#errormark) · [InfoMark](#infomark) · [SuccessMark](#successmark) · [WarnMark](#warnmark) | [Console.ActionMark](#actionmark) · [Console.DebugMark](#debugmark) · [Console.ErrorMark](#errormark) · [Console.InfoMark](#infomark) · [Console.SuccessMark](#successmark) · [Console.WarnMark](#warnmark) |
 | Messages | [Action](#action) · [Actionf](#actionf) · [Debug](#debug) · [Debugf](#debugf) · [Error](#error) · [Errorf](#errorf) · [Fatal](#fatal) · [Fatalf](#fatalf) · [Info](#info) · [Infof](#infof) · [Success](#success) · [Successf](#successf) · [Warn](#warn) · [Warnf](#warnf) | [Console.Action](#action) · [Console.Actionf](#actionf) · [Console.Debug](#debug) · [Console.Debugf](#debugf) · [Console.Error](#error) · [Console.Errorf](#errorf) · [Console.Fatal](#fatal) · [Console.Fatalf](#fatalf) · [Console.Info](#info) · [Console.Infof](#infof) · [Console.Success](#success) · [Console.Successf](#successf) · [Console.Warn](#warn) · [Console.Warnf](#warnf) |
 | Output | [NewLine](#newline) · [Print](#print) · [Printf](#printf) · [Println](#println) · [StderrWriter](#stderrwriter) · [StdoutWriter](#stdoutwriter) | [Console.NewLine](#newline) · [Console.Print](#print) · [Console.Printf](#printf) · [Console.Println](#println) · [Console.StderrWriter](#stderrwriter) · [Console.StdoutWriter](#stdoutwriter) |
@@ -621,6 +621,39 @@ loader.Success("Modules ready")
 // ✔ Modules ready
 ```
 
+#### <a id="newsteploader"></a>NewStepLoader
+
+NewStepLoader constructs a step display on the current default console.
+
+```go
+steps := console.NewStepLoader("Deploying", "Upload", "Restart")
+if err := steps.Start(); err != nil {
+    return
+}
+// · Deploying
+steps.Stop()
+```
+
+#### <a id="steploader"></a>StepLoader
+
+StepLoader shows concurrent steps on one animated line. Create it when work
+begins so elapsed time includes any delay before Start. Step indexes start at
+zero. Redirected output contains the initial label and the outcome only.
+
+```go
+var steps *console.StepLoader = console.NewStepLoader("Building", "Compile", "Test")
+if err := steps.Start(); err != nil {
+    return
+}
+// · Building
+steps.Begin(0)
+steps.Complete(0)
+steps.Begin(1)
+steps.Complete(1)
+steps.Success("Tests passed")
+// ✔ Tests passed
+```
+
 #### <a id="task"></a>Task
 
 Task runs work with a loader on the default console and returns any error.
@@ -727,6 +760,92 @@ if err := loader.Start(); err != nil {
 // · Checking optional tools
 loader.Warn("Optional tool not found")
 // ! Optional tool not found
+```
+
+#### <a id="steploader-begin"></a>StepLoader.Begin
+
+Begin marks a step active without completing other steps. Invalid indexes are ignored.
+
+```go
+steps := console.NewStepLoader("Building", "Assets", "Compile")
+if err := steps.Start(); err != nil {
+    return
+}
+// · Building
+steps.Begin(0)
+steps.Begin(1)
+steps.Stop()
+```
+
+#### <a id="steploader-complete"></a>StepLoader.Complete
+
+Complete marks one step finished. A finished step can start again for a retry.
+
+```go
+steps := console.NewStepLoader("Testing", "Unit tests")
+if err := steps.Start(); err != nil {
+    return
+}
+// · Testing
+steps.Begin(0)
+steps.Complete(0)
+steps.Success("Tests passed")
+// ✔ Tests passed
+```
+
+#### <a id="steploader-fail"></a>StepLoader.Fail
+
+Fail replaces the step display with a durable error message on stderr.
+
+```go
+steps := console.NewStepLoader("Building", "Compile")
+if err := steps.Start(); err != nil {
+    return
+}
+// · Building
+steps.Fail("Compilation failed")
+// ✖ Compilation failed
+```
+
+#### <a id="steploader-start"></a>StepLoader.Start
+
+Start acquires the transient line. Steps may begin before the first frame.
+
+```go
+steps := console.NewStepLoader("Testing", "Unit tests")
+steps.Begin(0)
+if err := steps.Start(); err != nil {
+    return
+}
+// · Testing
+steps.Stop()
+```
+
+#### <a id="steploader-stop"></a>StepLoader.Stop
+
+Stop clears a live step display without a final message.
+
+```go
+steps := console.NewStepLoader("Checking", "Configuration")
+if err := steps.Start(); err != nil {
+    return
+}
+// · Checking
+steps.Stop()
+```
+
+#### <a id="steploader-success"></a>StepLoader.Success
+
+Success replaces the step display with a durable success message.
+
+```go
+steps := console.NewStepLoader("Building", "Compile")
+if err := steps.Start(); err != nil {
+    return
+}
+// · Building
+steps.Success("Built app")
+// ✔ Built app
 ```
 
 

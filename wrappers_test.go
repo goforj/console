@@ -46,6 +46,7 @@ func TestConsoleMethodsHavePackageHelpers(t *testing.T) {
 		"KeyValues":             KeyValues,
 		"List":                  List,
 		"Loader":                NewLoader,
+		"StepLoader":            NewStepLoader,
 		"NewLine":               NewLine,
 		"NumberedList":          NumberedList,
 		"PadCenter":             PadCenter,
