@@ -12,8 +12,7 @@ import (
 
 // main enables debug messages for the gallery without changing the caller's environment.
 func main() {
-	debug := true
-	c := console.New(console.Config{DebugEnabled: &debug})
+	c := console.New(console.Config{DebugEnabled: new(true)})
 	if err := show(c, os.Args[1:], time.Sleep); err != nil {
 		c.Error(err.Error())
 		os.Exit(1)
@@ -47,26 +46,34 @@ func show(c *console.Console, args []string, pause func(time.Duration)) error {
 		c.Warn("Worker is starting")
 		c.Error("Scheduler is offline")
 	case "tree":
-		c.Tree(console.Node("storefront",
-			console.Node("cmd", console.Node("app", console.Node("main.go"))),
-			console.Node("internal", console.Node("orders"), console.Node("payments")),
-			console.Node("go.mod"),
-		))
+		cmd := console.Node("app").Child("main.go")
+		project := console.Node("storefront").
+			Child("cmd", cmd).
+			Child("internal", console.Node("orders"), console.Node("payments")).
+			Child("go.mod")
+		c.Tree(project)
 	case "boxes":
-		c.Box(c.Badge("Ready", console.ColorGreen)+"    API\n"+
-			c.Badge("Starting", console.ColorYellow)+" Worker",
-			console.BoxTitle("Service health"),
-			console.BoxWidth(32),
-			console.BoxColor(console.ColorCyan),
-		)
+		health := c.Badge("Ready", console.ColorGreen) + "    API\n" +
+			c.Badge("Starting", console.ColorYellow) + " Worker"
+		c.NewBox(health).
+			Title("Service health").
+			Width(32).
+			Color(console.ColorCyan).
+			Print()
 	case "tables":
-		c.Table([]string{"Service", "Replicas"}, [][]string{
-			{"API", "12"}, {"Worker", "2"},
-		}, console.TableRightAlign(1))
+		c.NewTable("Service", "Replicas").
+			Row("API", "12").
+			Row("Worker", "2").
+			RightAlign(1).
+			Print()
 		c.NewLine()
-		c.Table([]string{"Task", "Seconds"}, [][]string{
-			{"Compile packages", "12"}, {"Test", "3"},
-		}, console.TableCompact(), console.TableWidths(10, 8), console.TableRightAlign(1))
+		c.NewTable("Task", "Seconds").
+			Row("Compile packages", "12").
+			Row("Test", "3").
+			Compact().
+			Widths(10, 8).
+			RightAlign(1).
+			Print()
 	default:
 		return errors.New(usage)
 	}

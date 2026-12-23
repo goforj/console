@@ -195,10 +195,8 @@ func RenderSection(title string) string { return Default().RenderSection(title) 
 //
 // Example: separate two phases
 //
-//	previous := console.Default()
-//	defer console.SetDefault(previous)
-//	console.SetDefault(console.New(console.Config{Width: 16}))
-//	console.Rule("Next")
+//	c := console.New(console.Config{Width: 16})
+//	c.Rule("Next")
 //	// ── Next ────────
 func Rule(title string) { Default().Rule(title) }
 
@@ -206,10 +204,8 @@ func Rule(title string) { Default().Rule(title) }
 //
 // Example: compose a phase separator
 //
-//	previous := console.Default()
-//	defer console.SetDefault(previous)
-//	console.SetDefault(console.New(console.Config{Width: 16}))
-//	fmt.Println(console.RenderRule("Next"))
+//	c := console.New(console.Config{Width: 16})
+//	fmt.Println(c.RenderRule("Next"))
 //	// ── Next ────────
 func RenderRule(title string) string { return Default().RenderRule(title) }
 

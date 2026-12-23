@@ -15,27 +15,27 @@ func main() {
 
 // run writes the validation report to injected streams for exact verification.
 func run(stdout, stderr io.Writer) {
-	console.SetDefault(console.New(console.Config{
+	c := console.New(console.Config{
 		Stdout:     stdout,
 		Stderr:     stderr,
 		Characters: console.Unicode,
-	}))
+	})
 
-	console.Section("Configuration check")
+	c.Section("Configuration check")
 	// ◇ Configuration check
-	console.KeyValues(
-		console.KV("Checks", 8),
-		console.KV("Passed", 6),
-		console.KV("Failed", 2),
-	)
+	c.Summary().
+		Row("Checks", 8).
+		Row("Passed", 6).
+		Row("Failed", 2).
+		Print()
 	// Checks  8
 	// Passed  6
 	// Failed  2
-	console.Warn("2 issues need attention")
+	c.Warn("2 issues need attention")
 	// ! 2 issues need attention
-	console.List("DATABASE_URL is missing", "PORT must be between 1 and 65535")
+	c.List("DATABASE_URL is missing", "PORT must be between 1 and 65535")
 	// • DATABASE_URL is missing
 	// • PORT must be between 1 and 65535
-	console.Error("Validation failed")
+	c.Error("Validation failed")
 	// stderr: ✖ Validation failed
 }

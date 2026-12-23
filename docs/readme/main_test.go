@@ -854,3 +854,42 @@ func TestAPIGroupNavigation(t *testing.T) {
 		t.Errorf("got %d index links, want one per group (2)", count)
 	}
 }
+
+// TestBuilderExamples keeps each method discoverable in the chain linked by the index.
+func TestBuilderExamples(t *testing.T) {
+	t.Parallel()
+	root, err := findRoot()
+	if err != nil {
+		t.Fatal(err)
+	}
+	symbols, err := parseAPISymbols(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	plan, err := planAPIExamples(symbols)
+	if err != nil {
+		t.Fatal(err)
+	}
+	targets := make(map[string]apiSymbol)
+	for _, target := range plan.targets {
+		targets[target.readmeAnchor()] = target
+	}
+	links := map[string]string{
+		"BoxBuilder":     "newbox",
+		"SummaryBuilder": "summary",
+		"TableBuilder":   "newtable",
+		"TreeNode":       "node",
+	}
+	for _, symbol := range symbols {
+		anchor, ok := links[symbol.receiver]
+		if !ok {
+			continue
+		}
+		if got := plan.anchors[symbol.identity()]; got != anchor {
+			t.Errorf("%s links to %q, want %q", symbol.identity(), got, anchor)
+		}
+		if !strings.Contains(targets[anchor].description, symbol.name) {
+			t.Errorf("%s missing from %s overview", symbol.identity(), anchor)
+		}
+	}
+}

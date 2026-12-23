@@ -15,18 +15,17 @@ func main() {
 
 // run writes the loader lifecycle to injected streams so its durable output is testable.
 func run(stdout, stderr io.Writer) {
-	animations := false
-	console.SetDefault(console.New(console.Config{
+	c := console.New(console.Config{
 		Stdout:            stdout,
 		Stderr:            stderr,
 		Color:             console.ColorNever,
 		Characters:        console.Unicode,
-		AnimationsEnabled: &animations,
-	}))
+		AnimationsEnabled: new(false),
+	})
 
-	loader := console.NewLoader("Downloading modules")
+	loader := c.Loader("Downloading modules")
 	if err := loader.Start(); err != nil {
-		console.Error(err.Error())
+		c.Error(err.Error())
 		return
 	}
 	// · Downloading modules

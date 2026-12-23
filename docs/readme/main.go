@@ -41,10 +41,10 @@ type apiGroupDefinition struct {
 // on lifecycle types inherit the group of their receiver.
 var apiGroupManifest = []apiGroupDefinition{
 	{name: "Boxes", symbols: []string{
-		"Box", "BoxColor", "BoxOption", "BoxPadding", "BoxTitle", "BoxWidth", "RenderBox",
+		"NewBox", "BoxBuilder", "Box", "BoxColor", "BoxOption", "BoxPadding", "BoxTitle", "BoxWidth", "RenderBox",
 	}},
 	{name: "Layout", symbols: []string{
-		"DottedKeyValues", "KV", "KeyValue", "KeyValueMap", "KeyValues", "List", "NumberedList",
+		"Summary", "SummaryBuilder", "DottedKeyValues", "KV", "KeyValue", "KeyValueMap", "KeyValues", "List", "NumberedList",
 		"RenderDottedKeyValues", "RenderKeyValueMap", "RenderKeyValues", "RenderList", "RenderNumberedList",
 		"RenderRule", "RenderSection", "Rule", "Section",
 	}},
@@ -73,7 +73,7 @@ var apiGroupManifest = []apiGroupDefinition{
 		"Colorize", "Style", "StyleBold", "StyleDim", "StyleUnderline",
 	}},
 	{name: "Tables", symbols: []string{
-		"RenderTable", "Table", "TableCenterAlign", "TableCompact", "TableOption",
+		"NewTable", "TableBuilder", "RenderTable", "Table", "TableCenterAlign", "TableCompact", "TableOption",
 		"TableRightAlign", "TableWidths",
 	}},
 	{name: "Terminal", symbols: []string{
@@ -924,6 +924,23 @@ func planAPIExamples(symbols []apiSymbol) (apiExamplePlan, error) {
 
 // apiExampleTargetIdentity applies the global-first README policy without hiding instance API entries.
 func apiExampleTargetIdentity(symbol apiSymbol, symbols map[string]apiSymbol) string {
+	// Builder methods share a complete chain so readers see where to start and finish.
+	owner := symbol.receiver
+	if owner == "" {
+		owner = symbol.name
+	}
+	switch owner {
+	case "BoxBuilder":
+		return "NewBox"
+	case "TableBuilder":
+		return "NewTable"
+	case "SummaryBuilder":
+		return "Summary"
+	case "TreeNode":
+		if symbol.receiver != "" {
+			return "Node"
+		}
+	}
 	if symbol.receiver == "" {
 		switch symbol.name {
 		case "ColorAuto", "ColorAlways", "ColorNever":

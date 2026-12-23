@@ -399,7 +399,7 @@ func (c *Console) Height() int {
 //
 // Example:
 //
-//	console.SetDefault(console.New(console.Config{
+//	c := console.New(console.Config{
 //		Stdout: &bytes.Buffer{},
 //		Getenv: func(key string) string {
 //			if key == "LINES" {
@@ -407,8 +407,8 @@ func (c *Console) Height() int {
 //			}
 //			return ""
 //		},
-//	}))
-//	fmt.Println(console.Height())
+//	})
+//	fmt.Println(c.Height())
 //	// 40
 func Height() int { return Default().Height() }
 
@@ -439,11 +439,9 @@ func (c *Console) SupportsUnicode() bool {
 //
 // Example:
 //
-//	previous := console.Default()
-//	defer console.SetDefault(previous)
-//	console.SetDefault(console.New(console.Config{Width: 100}))
+//	c := console.New(console.Config{Width: 100})
 //
-//	fmt.Println(console.Width())
+//	fmt.Println(c.Width())
 //	// 100
 func Width() int {
 	return Default().Width()
@@ -453,12 +451,9 @@ func Width() int {
 //
 // Example:
 //
-//	previous := console.Default()
-//	defer console.SetDefault(previous)
-//	interactive := true
-//	console.SetDefault(console.New(console.Config{InteractiveEnabled: &interactive}))
+//	c := console.New(console.Config{InteractiveEnabled: new(true)})
 //
-//	fmt.Println(console.IsInteractive())
+//	fmt.Println(c.IsInteractive())
 //	// true
 func IsInteractive() bool {
 	return Default().IsInteractive()
@@ -468,11 +463,9 @@ func IsInteractive() bool {
 //
 // Example:
 //
-//	previous := console.Default()
-//	defer console.SetDefault(previous)
-//	console.SetDefault(console.New(console.Config{Color: console.ColorAlways}))
+//	c := console.New(console.Config{Color: console.ColorAlways})
 //
-//	fmt.Println(console.SupportsColor())
+//	fmt.Println(c.SupportsColor())
 //	// true
 func SupportsColor() bool {
 	return Default().SupportsColor()
@@ -482,11 +475,9 @@ func SupportsColor() bool {
 //
 // Example:
 //
-//	previous := console.Default()
-//	defer console.SetDefault(previous)
-//	console.SetDefault(console.New(console.Config{Characters: console.ASCII}))
+//	c := console.New(console.Config{Characters: console.ASCII})
 //
-//	fmt.Println(console.SupportsUnicode())
+//	fmt.Println(c.SupportsUnicode())
 //	// false
 func SupportsUnicode() bool {
 	return Default().SupportsUnicode()

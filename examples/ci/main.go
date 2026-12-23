@@ -16,15 +16,15 @@ func main() {
 
 // run keeps the two output contracts independently testable.
 func run(stdout, stderr io.Writer) {
-	console.SetDefault(console.New(console.Config{
+	c := console.New(console.Config{
 		Stdout:     stdout,
 		Stderr:     stderr,
 		Color:      console.ColorNever,
 		Characters: console.ASCII,
-	}))
+	})
 
-	fmt.Fprintln(console.StdoutWriter(), `{"artifact":"app.tar.gz","status":"ready"}`)
+	fmt.Fprintln(c.StdoutWriter(), `{"artifact":"app.tar.gz","status":"ready"}`)
 	// stdout: {"artifact":"app.tar.gz","status":"ready"}
-	fmt.Fprintln(console.StderrWriter(), "status: uploading app.tar.gz")
+	fmt.Fprintln(c.StderrWriter(), "status: uploading app.tar.gz")
 	// stderr: status: uploading app.tar.gz
 }

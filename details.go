@@ -28,8 +28,8 @@ func (c *Console) Badge(label, color string) string {
 //
 // Example:
 //
-//	console.SetDefault(console.New(console.Config{Color: console.ColorNever}))
-//	fmt.Println(console.Badge("Running", console.ColorGreen))
+//	c := console.New(console.Config{Color: console.ColorNever})
+//	fmt.Println(c.Badge("Running", console.ColorGreen))
 //	// [Running]
 func Badge(label, color string) string { return Default().Badge(label, color) }
 
@@ -76,8 +76,8 @@ func dottedLine(key, value string, width int, color bool) string {
 //
 // Example:
 //
-//	console.SetDefault(console.New(console.Config{Width: 20}))
-//	console.DottedKeyValues(console.KV("Region", "west"), console.KV("Workers", 4))
+//	c := console.New(console.Config{Width: 20})
+//	c.DottedKeyValues(console.KV("Region", "west"), console.KV("Workers", 4))
 //	// Region ........ west
 //	// Workers .......... 4
 func DottedKeyValues(entries ...KeyValue) { Default().DottedKeyValues(entries...) }
@@ -86,8 +86,8 @@ func DottedKeyValues(entries ...KeyValue) { Default().DottedKeyValues(entries...
 //
 // Example:
 //
-//	console.SetDefault(console.New(console.Config{Width: 20}))
-//	fmt.Println(console.RenderDottedKeyValues(console.KV("Region", "west")))
+//	c := console.New(console.Config{Width: 20})
+//	fmt.Println(c.RenderDottedKeyValues(console.KV("Region", "west")))
 //	// Region ........ west
 func RenderDottedKeyValues(entries ...KeyValue) string {
 	return Default().RenderDottedKeyValues(entries...)

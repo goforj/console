@@ -1,4 +1,4 @@
-// Command deploy demonstrates a complete deployment console experience with package helpers.
+// Command deploy demonstrates a deployment with a local console.
 package main
 
 import (
@@ -15,27 +15,26 @@ func main() {
 
 // run writes a deterministic deployment lifecycle to injected streams.
 func run(stdout, stderr io.Writer) {
-	animations := false
-	console.SetDefault(console.New(console.Config{
+	c := console.New(console.Config{
 		Stdout:            stdout,
 		Stderr:            stderr,
 		Color:             console.ColorNever,
 		Characters:        console.Unicode,
-		AnimationsEnabled: &animations,
-	}))
+		AnimationsEnabled: new(false),
+	})
 
-	console.Section("Deploy production")
+	c.Section("Deploy production")
 	// ◇ Deploy production
-	console.KeyValues(
-		console.KV("Environment", "production"),
-		console.KV("Region", "eu-west-1"),
-	)
+	c.Summary().
+		Row("Environment", "production").
+		Row("Region", "eu-west-1").
+		Print()
 	// Environment  production
 	// Region       eu-west-1
 
-	progress := console.NewProgress(2, "Deploying services")
+	progress := c.Progress(2, "Deploying services")
 	if err := progress.Start(); err != nil {
-		console.Error(err.Error())
+		c.Error(err.Error())
 		return
 	}
 	// · Deploying services
@@ -44,16 +43,16 @@ func run(stdout, stderr io.Writer) {
 	progress.Complete("Services deployed")
 	// ✔ Services deployed
 
-	console.Table(
-		[]string{"Service", "State"},
-		[][]string{{"api", "ready"}, {"worker", "ready"}},
-	)
+	c.NewTable("Service", "State").
+		Row("api", "ready").
+		Row("worker", "ready").
+		Print()
 	// ┌─────────┬───────┐
 	// │ Service │ State │
 	// ├─────────┼───────┤
 	// │ api     │ ready │
 	// │ worker  │ ready │
 	// └─────────┴───────┘
-	console.Success("Deployment complete")
+	c.Success("Deployment complete")
 	// ✔ Deployment complete
 }

@@ -15,9 +15,8 @@ import (
 //
 // Example: recognize a non-interactive prompt
 //
-//	interactive := false
-//	console.SetDefault(console.New(console.Config{InteractiveEnabled: &interactive}))
-//	_, err := console.Ask("Name")
+//	c := console.New(console.Config{InteractiveEnabled: new(false)})
+//	_, err := c.Ask("Name")
 //	fmt.Println(errors.Is(err, console.ErrNonInteractive))
 //	// true
 var ErrNonInteractive = errors.New("console: prompting requires an interactive console")

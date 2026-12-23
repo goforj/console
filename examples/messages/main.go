@@ -1,4 +1,4 @@
-// Command messages demonstrates semantic output through package-level helpers.
+// Command messages demonstrates semantic output with a local console.
 package main
 
 import (
@@ -16,17 +16,17 @@ func main() {
 // run writes the example to injected streams so its documented output stays testable.
 func run(stdout, stderr io.Writer) {
 	// Pin the output style so the markers are the same in terminals and logs.
-	console.SetDefault(console.New(console.Config{
+	c := console.New(console.Config{
 		Stdout:     stdout,
 		Stderr:     stderr,
 		Color:      console.ColorNever,
 		Characters: console.Unicode,
-	}))
+	})
 
-	console.Action("Building application")
+	c.Action("Building application")
 	// · Building application
-	console.Infof("Environment: %s", "development")
+	c.Infof("Environment: %s", "development")
 	// · Environment: development
-	console.Success("Application ready")
+	c.Success("Application ready")
 	// ✔ Application ready
 }

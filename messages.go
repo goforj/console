@@ -278,8 +278,8 @@ func (c *Console) Colorize(color, value string) string {
 // Example: print without a newline
 //
 //	var output bytes.Buffer
-//	console.SetDefault(console.New(console.Config{Stdout: &output}))
-//	console.Print("deploying")
+//	c := console.New(console.Config{Stdout: &output})
+//	c.Print("deploying")
 //	fmt.Printf("%q\n", output.String())
 //	// "deploying"
 func Print(values ...any) { Default().Print(values...) }
@@ -289,8 +289,8 @@ func Print(values ...any) { Default().Print(values...) }
 // Example: print formatted output
 //
 //	var output bytes.Buffer
-//	console.SetDefault(console.New(console.Config{Stdout: &output}))
-//	console.Printf("copied %d files", 3)
+//	c := console.New(console.Config{Stdout: &output})
+//	c.Printf("copied %d files", 3)
 //	fmt.Printf("%q\n", output.String())
 //	// "copied 3 files"
 func Printf(format string, arguments ...any) { Default().Printf(format, arguments...) }
@@ -465,10 +465,10 @@ func Errorf(format string, arguments ...any) { Default().Errorf(format, argument
 //
 // Example: report a fatal error
 //
-//	console.SetDefault(console.New(console.Config{
+//	c := console.New(console.Config{
 //		Exit: func(code int) { fmt.Println("exit", code) },
-//	}))
-//	console.Fatal("invalid configuration")
+//	})
+//	c.Fatal("invalid configuration")
 //	// ✖ invalid configuration
 //	// exit 1
 func Fatal(message string) { Default().Fatal(message) }
@@ -477,10 +477,10 @@ func Fatal(message string) { Default().Fatal(message) }
 //
 // Example: report a formatted fatal error
 //
-//	console.SetDefault(console.New(console.Config{
+//	c := console.New(console.Config{
 //		Exit: func(code int) { fmt.Println("exit", code) },
-//	}))
-//	console.Fatalf("invalid port: %d", 0)
+//	})
+//	c.Fatalf("invalid port: %d", 0)
 //	// ✖ invalid port: 0
 //	// exit 1
 func Fatalf(format string, arguments ...any) { Default().Fatalf(format, arguments...) }
@@ -489,9 +489,8 @@ func Fatalf(format string, arguments ...any) { Default().Fatalf(format, argument
 //
 // Example: print diagnostics
 //
-//	debug := true
-//	console.SetDefault(console.New(console.Config{DebugEnabled: &debug}))
-//	console.Debug("cache miss")
+//	c := console.New(console.Config{DebugEnabled: new(true)})
+//	c.Debug("cache miss")
 //	// ? cache miss
 func Debug(message string) { Default().Debug(message) }
 
@@ -499,9 +498,8 @@ func Debug(message string) { Default().Debug(message) }
 //
 // Example: print formatted diagnostics
 //
-//	debug := true
-//	console.SetDefault(console.New(console.Config{DebugEnabled: &debug}))
-//	console.Debugf("attempt %d of %d", 1, 3)
+//	c := console.New(console.Config{DebugEnabled: new(true)})
+//	c.Debugf("attempt %d of %d", 1, 3)
 //	// ? attempt 1 of 3
 func Debugf(format string, arguments ...any) { Default().Debugf(format, arguments...) }
 
@@ -509,8 +507,8 @@ func Debugf(format string, arguments ...any) { Default().Debugf(format, argument
 //
 // Example: compose text styles
 //
-//	console.SetDefault(console.New(console.Config{Color: console.ColorAlways}))
-//	fmt.Printf("%q\n", console.Style("ready", console.StyleBold, console.ColorGreen))
+//	c := console.New(console.Config{Color: console.ColorAlways})
+//	fmt.Printf("%q\n", c.Style("ready", console.StyleBold, console.ColorGreen))
 //	// "\x1b[1m\x1b[32mready\x1b[0m"
 func Style(value string, styles ...string) string { return Default().Style(value, styles...) }
 
@@ -518,8 +516,8 @@ func Style(value string, styles ...string) string { return Default().Style(value
 //
 // Example: color text
 //
-//	console.SetDefault(console.New(console.Config{Color: console.ColorAlways}))
-//	fmt.Printf("%q\n", console.Colorize(console.ColorCyan, "connected"))
+//	c := console.New(console.Config{Color: console.ColorAlways})
+//	fmt.Printf("%q\n", c.Colorize(console.ColorCyan, "connected"))
 //	// "\x1b[36mconnected\x1b[0m"
 func Colorize(color, value string) string { return Default().Colorize(color, value) }
 

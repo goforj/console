@@ -30,18 +30,14 @@ func (c *Console) SetOutputStyle(color ColorMode, characters CharacterMode) {
 //
 // Example:
 //
-//	previous := console.Default()
-//	defer console.SetDefault(previous)
-//
 //	var output bytes.Buffer
 //	c := console.New(console.Config{
 //		Stdout:     &output,
 //		Color:      console.ColorNever,
 //		Characters: console.Unicode,
 //	})
-//	console.SetDefault(c)
 //	c.Success("Connected")
-//	console.SetOutputStyle(console.ColorNever, console.ASCII)
+//	c.SetOutputStyle(console.ColorNever, console.ASCII)
 //	c.Success("Saved")
 //	fmt.Print(output.String())
 //	// ✔ Connected

@@ -19,7 +19,7 @@ func useExampleDefault(config console.Config) func() {
 	}
 }
 
-// ExampleAction demonstrates semantic messages and hanging indentation through package-level helpers.
+// ExampleAction demonstrates semantic messages and hanging indentation with the default console.
 //
 // @readme messages
 func ExampleAction() {
@@ -32,14 +32,15 @@ func ExampleAction() {
 	})()
 	// @readme:setup:end
 
-	console.Action("Building application")
+	c := console.Default()
+	c.Action("Building application")
 	// · Building application
-	console.Success("API ready\nWorker ready")
+	c.Success("API ready\nWorker ready")
 	// ✔ API ready
 	//   Worker ready
-	console.Warn("Configuration is incomplete")
+	c.Warn("Configuration is incomplete")
 	// ! Configuration is incomplete
-	console.Error("Port already in use")
+	c.Error("Port already in use")
 	// ✖ Port already in use
 
 	// Output:
@@ -63,18 +64,19 @@ func ExamplePrintln() {
 	})()
 	// @readme:setup:end
 
-	console.Println("plain output")
+	c := console.Default()
+	c.Println("plain output")
 	// plain output
-	loader := console.NewLoader("Checking files")
+	loader := c.Loader("Checking files")
 	if err := loader.Start(); err != nil {
-		console.Error(err.Error())
+		c.Error(err.Error())
 		return
 	}
 	// · Checking files
 	defer loader.Stop()
-	fmt.Fprintln(console.StdoutWriter(), "streamed output")
+	fmt.Fprintln(c.StdoutWriter(), "streamed output")
 	// streamed output
-	fmt.Fprintln(console.StderrWriter(), "diagnostic output")
+	fmt.Fprintln(c.StderrWriter(), "diagnostic output")
 	// diagnostic output
 	loader.Success("Files checked")
 	// ✔ Files checked
@@ -98,9 +100,10 @@ func ExampleStyle() {
 	})()
 	// @readme:setup:end
 
-	fmt.Println(console.ActionMark(), console.SuccessMark(), console.ErrorMark())
+	c := console.Default()
+	fmt.Println(c.ActionMark(), c.SuccessMark(), c.ErrorMark())
 	// · ✔ ✖
-	fmt.Println(console.Style("release ready", console.StyleBold, console.ColorGreen))
+	fmt.Println(c.Style("release ready", console.StyleBold, console.ColorGreen))
 	// release ready
 
 	// Output:
@@ -108,7 +111,7 @@ func ExampleStyle() {
 	// release ready
 }
 
-// ExampleSection demonstrates render-only layout helpers for composing deployment summaries.
+// ExampleSection demonstrates how to group a summary between two headings.
 //
 // @readme summaries
 func ExampleSection() {
@@ -120,15 +123,16 @@ func ExampleSection() {
 	})()
 	// @readme:setup:end
 
-	fmt.Println(console.RenderSection("Deployment"))
+	c := console.Default()
+	c.Section("Deployment")
 	// ◇ Deployment
-	fmt.Println(console.RenderKeyValues(
-		console.KV("Environment", "production"),
-		console.KV("Region", "eu-west-1"),
-	))
+	c.Summary().
+		Row("Environment", "production").
+		Row("Region", "eu-west-1").
+		Print()
 	// Environment  production
 	// Region       eu-west-1
-	fmt.Println(console.RenderRule("Next"))
+	c.Rule("Next")
 	// ── Next ────────────────
 
 	// Output:
@@ -178,11 +182,11 @@ func ExampleTree() {
 	})()
 	// @readme:setup:end
 
-	console.Tree(console.Node("project",
-		console.Node("cmd", console.Node("deploy")),
-		console.Node("internal"),
-		console.Node("README.md"),
-	))
+	console.Node("project").
+		Child("cmd", console.Node("deploy")).
+		Child("internal").
+		Child("README.md").
+		Print()
 	// project
 	// ├── cmd
 	// │   └── deploy
@@ -209,11 +213,10 @@ func ExampleBox() {
 	})()
 	// @readme:setup:end
 
-	console.Box(
-		"The API and worker are healthy.",
-		console.BoxTitle("Status"),
-		console.BoxWidth(38),
-	)
+	console.NewBox("The API and worker are healthy.").
+		Title("Status").
+		Width(38).
+		Print()
 	// ┌─ Status ───────────────────────────┐
 	// │ The API and worker are healthy.    │
 	// └────────────────────────────────────┘
@@ -236,10 +239,10 @@ func ExampleTable() {
 	})()
 	// @readme:setup:end
 
-	console.Table(
-		[]string{"Service", "State"},
-		[][]string{{"api", "ready"}, {"worker", "ready"}},
-	)
+	console.NewTable("Service", "State").
+		Row("api", "ready").
+		Row("worker", "ready").
+		Print()
 	// ┌─────────┬───────┐
 	// │ Service │ State │
 	// ├─────────┼───────┤
@@ -268,13 +271,13 @@ func ExampleTable_options() {
 	})()
 	// @readme:setup:end
 
-	console.Table(
-		[]string{"Task", "Seconds"},
-		[][]string{{"compile packages", "12"}, {"test", "3"}},
-		console.TableCompact(),
-		console.TableWidths(8, 7),
-		console.TableRightAlign(1),
-	)
+	console.NewTable("Task", "Seconds").
+		Row("compile packages", "12").
+		Row("test", "3").
+		Compact().
+		Widths(8, 7).
+		RightAlign(1).
+		Print()
 	// Task      Seconds
 	// ────────  ───────
 	// compile        12
@@ -293,21 +296,14 @@ func ExampleTable_options() {
 //
 // @readme table-ascii
 func ExampleTable_ascii() {
-	// @readme:setup:start
-	defer useExampleDefault(console.Config{
-		Stdout:     os.Stdout,
-		Color:      console.ColorNever,
-		Characters: console.ASCII,
-	})()
-	// @readme:setup:end
-
-	console.Table(
-		[]string{"Status", "Count"},
-		[][]string{{"ready", "2"}, {"waiting", "12"}},
-		console.TableWidths(8, 5),
-		console.TableCenterAlign(0),
-		console.TableRightAlign(1),
-	)
+	c := console.New(console.Config{Characters: console.ASCII})
+	c.NewTable("Status", "Count").
+		Row("ready", "2").
+		Row("waiting", "12").
+		Widths(8, 5).
+		CenterAlign(0).
+		RightAlign(1).
+		Print()
 	// +----------+-------+
 	// |  Status  | Count |
 	// +----------+-------+
@@ -329,19 +325,19 @@ func ExampleTable_ascii() {
 // @readme loader
 func ExampleNewLoader() {
 	// @readme:setup:start
-	animations := false
 	defer useExampleDefault(console.Config{
 		Stdout:            os.Stdout,
 		Stderr:            os.Stdout,
 		Color:             console.ColorNever,
 		Characters:        console.Unicode,
-		AnimationsEnabled: &animations,
+		AnimationsEnabled: new(false),
 	})()
 	// @readme:setup:end
 
-	download := console.NewLoader("Downloading modules")
+	c := console.Default()
+	download := c.Loader("Downloading modules")
 	if err := download.Start(); err != nil {
-		console.Error(err.Error())
+		c.Error(err.Error())
 		return
 	}
 	// · Downloading modules
@@ -349,9 +345,9 @@ func ExampleNewLoader() {
 	download.Success("Modules ready")
 	// ✔ Modules ready
 
-	publish := console.NewLoader("Publishing release")
+	publish := c.Loader("Publishing release")
 	if err := publish.Start(); err != nil {
-		console.Error(err.Error())
+		c.Error(err.Error())
 		return
 	}
 	// · Publishing release
@@ -371,18 +367,18 @@ func ExampleNewLoader() {
 // @readme progress
 func ExampleNewProgress() {
 	// @readme:setup:start
-	animations := false
 	defer useExampleDefault(console.Config{
 		Stdout:            os.Stdout,
 		Color:             console.ColorNever,
 		Characters:        console.Unicode,
-		AnimationsEnabled: &animations,
+		AnimationsEnabled: new(false),
 	})()
 	// @readme:setup:end
 
-	progress := console.NewProgress(100, "Packaging release")
+	c := console.Default()
+	progress := c.Progress(100, "Packaging release")
 	if err := progress.Start(); err != nil {
-		console.Error(err.Error())
+		c.Error(err.Error())
 		return
 	}
 	// · Packaging release
@@ -402,31 +398,31 @@ func ExampleNewProgress() {
 // @readme prompts
 func ExampleAsk() {
 	// @readme:setup:start
-	interactive := true
 	input := io.MultiReader(strings.NewReader("storefront\n"), strings.NewReader("staging\n"), strings.NewReader("yes\n"))
 	defer useExampleDefault(console.Config{
 		Stdin:              io.TeeReader(input, os.Stdout),
 		Stdout:             os.Stdout,
-		InteractiveEnabled: &interactive,
+		InteractiveEnabled: new(true),
 		Width:              80,
 		Color:              console.ColorNever,
 		Characters:         console.Unicode,
 	})()
 	// @readme:setup:end
 
-	name, err := console.AskRequired("Project name")
+	c := console.Default()
+	name, err := c.AskRequired("Project name")
 	if err != nil {
 		return
 	}
 	// › Project name: storefront
 
-	environment, err := console.AskDefault("Environment", "production")
+	environment, err := c.AskDefault("Environment", "production")
 	if err != nil {
 		return
 	}
 	// › Environment [production]: staging
 
-	confirmed, err := console.Confirm("Deploy "+name+" to "+environment+"?", false)
+	confirmed, err := c.Confirm("Deploy "+name+" to "+environment+"?", false)
 	if err != nil || !confirmed {
 		return
 	}
@@ -443,11 +439,10 @@ func ExampleAsk() {
 // @readme selection
 func ExampleChoose() {
 	// @readme:setup:start
-	interactive := true
 	defer useExampleDefault(console.Config{
 		Stdin:              io.TeeReader(strings.NewReader("2\n"), os.Stdout),
 		Stdout:             os.Stdout,
-		InteractiveEnabled: &interactive,
+		InteractiveEnabled: new(true),
 		Width:              80,
 		Color:              console.ColorNever,
 		Characters:         console.Unicode,
@@ -455,7 +450,8 @@ func ExampleChoose() {
 	})()
 	// @readme:setup:end
 
-	channel, err := console.Choose("Release channel", []string{"stable", "beta"}, 0)
+	c := console.Default()
+	channel, err := c.Choose("Release channel", []string{"stable", "beta"}, 0)
 	if err != nil {
 		return
 	}
@@ -464,7 +460,7 @@ func ExampleChoose() {
 	// 2. beta
 	// › Choose [1-2, default 1]: 2
 
-	token, err := console.AskSecret("API token for " + channel)
+	token, err := c.AskSecret("API token for " + channel)
 	if err != nil || token == "" {
 		return
 	}
@@ -482,19 +478,20 @@ func ExampleChoose() {
 //
 // @readme text
 func ExampleStripANSI() {
+	c := console.Default()
 	styled := "\x1b[31mGo 世界\x1b[0m"
 
-	fmt.Println(console.StripANSI(styled))
+	fmt.Println(c.StripANSI(styled))
 	// Go 世界
-	fmt.Println(console.VisibleWidth(styled))
+	fmt.Println(c.VisibleWidth(styled))
 	// 7
-	fmt.Printf("%q\n", console.PadLeft("Go", 6))
+	fmt.Printf("%q\n", c.PadLeft("Go", 6))
 	// "    Go"
-	fmt.Printf("%q\n", console.PadCenter("Go", 6))
+	fmt.Printf("%q\n", c.PadCenter("Go", 6))
 	// "  Go  "
-	fmt.Println(console.TruncateMiddle("goforj.dev/console", 15))
+	fmt.Println(c.TruncateMiddle("goforj.dev/console", 15))
 	// goforj.…console
-	fmt.Println(console.Wrap("deploying worker service", 10))
+	fmt.Println(c.Wrap("deploying worker service", 10))
 	// deploying
 	// worker
 	// service
@@ -510,33 +507,33 @@ func ExampleStripANSI() {
 	// service
 }
 
-// Example_deploymentRecipe demonstrates a complete deployment lifecycle with concise package helpers.
+// Example_deploymentRecipe demonstrates a deployment with a single console.
 //
 // @readme deployment-recipe
 func Example_deploymentRecipe() {
 	// @readme:setup:start
-	animations := false
 	defer useExampleDefault(console.Config{
 		Stdout:            os.Stdout,
 		Stderr:            os.Stdout,
 		Color:             console.ColorNever,
 		Characters:        console.Unicode,
-		AnimationsEnabled: &animations,
+		AnimationsEnabled: new(false),
 	})()
 	// @readme:setup:end
 
-	console.Section("Deploy production")
+	c := console.Default()
+	c.Section("Deploy production")
 	// ◇ Deploy production
-	console.KeyValues(
-		console.KV("Environment", "production"),
-		console.KV("Region", "eu-west-1"),
-	)
+	c.Summary().
+		Row("Environment", "production").
+		Row("Region", "eu-west-1").
+		Print()
 	// Environment  production
 	// Region       eu-west-1
 
-	progress := console.NewProgress(2, "Deploying services")
+	progress := c.Progress(2, "Deploying services")
 	if err := progress.Start(); err != nil {
-		console.Error(err.Error())
+		c.Error(err.Error())
 		return
 	}
 	// · Deploying services
@@ -545,17 +542,17 @@ func Example_deploymentRecipe() {
 	progress.Complete("Services deployed")
 	// ✔ Services deployed
 
-	console.Table(
-		[]string{"Service", "State"},
-		[][]string{{"api", "ready"}, {"worker", "ready"}},
-	)
+	c.NewTable("Service", "State").
+		Row("api", "ready").
+		Row("worker", "ready").
+		Print()
 	// ┌─────────┬───────┐
 	// │ Service │ State │
 	// ├─────────┼───────┤
 	// │ api     │ ready │
 	// │ worker  │ ready │
 	// └─────────┴───────┘
-	console.Success("Deployment complete")
+	c.Success("Deployment complete")
 	// ✔ Deployment complete
 
 	// Output:
@@ -586,22 +583,23 @@ func Example_validationRecipe() {
 	})()
 	// @readme:setup:end
 
-	console.Section("Configuration check")
+	c := console.Default()
+	c.Section("Configuration check")
 	// ◇ Configuration check
-	console.KeyValues(
-		console.KV("Checks", 8),
-		console.KV("Passed", 6),
-		console.KV("Failed", 2),
-	)
+	c.Summary().
+		Row("Checks", 8).
+		Row("Passed", 6).
+		Row("Failed", 2).
+		Print()
 	// Checks  8
 	// Passed  6
 	// Failed  2
-	console.Warn("2 issues need attention")
+	c.Warn("2 issues need attention")
 	// ! 2 issues need attention
-	console.List("DATABASE_URL is missing", "PORT must be between 1 and 65535")
+	c.List("DATABASE_URL is missing", "PORT must be between 1 and 65535")
 	// • DATABASE_URL is missing
 	// • PORT must be between 1 and 65535
-	console.Error("Validation failed")
+	c.Error("Validation failed")
 	// ✖ Validation failed
 
 	// Output:
@@ -621,19 +619,15 @@ func Example_validationRecipe() {
 func Example_ciRecipe() {
 	var machineOutput bytes.Buffer
 	var statusOutput bytes.Buffer
-	// @readme:setup:start
-	previous := console.Default()
-	defer console.SetDefault(previous)
-	// @readme:setup:end
-	console.SetDefault(console.New(console.Config{
+	c := console.New(console.Config{
 		Stdout:     &machineOutput,
 		Stderr:     &statusOutput,
 		Color:      console.ColorNever,
 		Characters: console.ASCII,
-	}))
+	})
 
-	fmt.Fprintln(console.StdoutWriter(), `{"artifact":"app.tar.gz","status":"ready"}`)
-	fmt.Fprintln(console.StderrWriter(), "status: uploading app.tar.gz")
+	fmt.Fprintln(c.StdoutWriter(), `{"artifact":"app.tar.gz","status":"ready"}`)
+	fmt.Fprintln(c.StderrWriter(), "status: uploading app.tar.gz")
 	fmt.Println("stdout:")
 	// stdout:
 	fmt.Print(machineOutput.String())

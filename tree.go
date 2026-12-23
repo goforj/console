@@ -1,6 +1,9 @@
 package console
 
-import "strings"
+import (
+	"slices"
+	"strings"
+)
 
 // TreeNode contains one label and its ordered child nodes.
 //
@@ -25,15 +28,34 @@ type TreeNode struct {
 }
 
 // Node creates a tree node and preserves the supplied child order.
+// Child returns an updated parent. Call Print to write the tree or Render to return it as a string.
 //
-// Example: build a nested command node
+// Example: build a project tree
 //
-//	console.Tree(console.Node("cmd", console.Node("deploy")))
-//	// cmd
-//	// └── deploy
+//	console.Node("project").
+//		Child("cmd", console.Node("deploy")).
+//		Child("README.md").
+//		Print()
+//	// project
+//	// ├── cmd
+//	// │   └── deploy
+//	// └── README.md
 func Node(label string, children ...TreeNode) TreeNode {
 	return TreeNode{Label: label, Children: append([]TreeNode(nil), children...)}
 }
+
+// Child returns a new parent with one more child, leaving sibling branches independent.
+// For many children, pass the entire slice to Node in one call.
+func (n TreeNode) Child(label string, children ...TreeNode) TreeNode {
+	n.Children = append(slices.Clip(n.Children), Node(label, children...))
+	return n
+}
+
+// Render returns this tree using the default console's style without a trailing newline.
+func (n TreeNode) Render() string { return RenderTree(n) }
+
+// Print writes this tree to the default console. Use c.Tree(n) for a specific console.
+func (n TreeNode) Print() { Tree(n) }
 
 // Tree prints a static tree followed by a newline.
 // Empty trees produce no output.
@@ -62,10 +84,10 @@ func (c *Console) RenderTree(nodes ...TreeNode) string {
 //
 // Example: print a project tree
 //
-//	console.Tree(console.Node("project",
-//		console.Node("cmd", console.Node("deploy")),
-//		console.Node("README.md"),
-//	))
+//	project := console.Node("project").
+//		Child("cmd", console.Node("deploy")).
+//		Child("README.md")
+//	console.Tree(project)
 //	// project
 //	// ├── cmd
 //	// │   └── deploy
@@ -76,10 +98,8 @@ func Tree(nodes ...TreeNode) { Default().Tree(nodes...) }
 //
 // Example: compose a service tree
 //
-//	fmt.Println(console.RenderTree(console.Node("services",
-//		console.Node("api"),
-//		console.Node("worker"),
-//	)))
+//	services := console.Node("services").Child("api").Child("worker")
+//	fmt.Println(console.RenderTree(services))
 //	// services
 //	// ├── api
 //	// └── worker

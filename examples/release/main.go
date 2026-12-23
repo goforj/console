@@ -24,7 +24,11 @@ func main() {
 // release uses the same steps for the live preview and its redirected output test.
 func release(c *console.Console, pause func(time.Duration)) error {
 	c.Rule("Release v1.8.0")
-	c.DottedKeyValues(console.KV("Environment", "production"), console.KV("Region", "eu-west-1"))
+	c.Summary().
+		Row("Environment", "production").
+		Row("Region", "eu-west-1").
+		Dotted().
+		Print()
 	c.NewLine()
 	if err := c.Task("Check configuration", func() error {
 		pause(900 * time.Millisecond)
