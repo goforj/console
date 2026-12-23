@@ -434,7 +434,7 @@ Debug output is enabled by a nonzero `FORJ_DEBUG`, `APP_DEBUG`, or `DEBUG` value
 
 ## Runnable examples
 
-Run these commands from the repository root. Each example links to its Go source.
+Run from the repository root. Select an example to view its source or expand a command to copy it.
 
 <table>
 <thead>
@@ -443,133 +443,133 @@ Run these commands from the repository root. Each example links to its Go source
 <tbody>
 <tr>
 <td><a href="examples/gallery/main.go">Interactive prompts</a></td>
-<td>
+<td><details><summary>go -C examples run ./gallery prompts</summary>
 
 ```sh
 go -C examples run ./gallery prompts
 ```
 
-</td>
+</details></td>
 </tr>
 <tr>
 <td><a href="examples/release/main.go">Live build and upload</a></td>
-<td>
+<td><details><summary>go -C examples run ./release</summary>
 
 ```sh
 go -C examples run ./release
 ```
 
-</td>
+</details></td>
 </tr>
 <tr>
 <td><a href="examples/messages/main.go">Message levels</a></td>
-<td>
+<td><details><summary>go -C examples run ./messages</summary>
 
 ```sh
 go -C examples run ./messages
 ```
 
-</td>
+</details></td>
 </tr>
 <tr>
 <td><a href="examples/layout/main.go">Boxes, dot leaders, and tables</a></td>
-<td>
+<td><details><summary>go -C examples run ./layout</summary>
 
 ```sh
 go -C examples run ./layout
 ```
 
-</td>
+</details></td>
 </tr>
 <tr>
 <td><a href="examples/tables/main.go">Table styles</a></td>
-<td>
+<td><details><summary>go -C examples run ./tables</summary>
 
 ```sh
 go -C examples run ./tables
 ```
 
-</td>
+</details></td>
 </tr>
 <tr>
 <td><a href="examples/loader/main.go">Redirected loader output</a></td>
-<td>
+<td><details><summary>go -C examples run ./loader</summary>
 
 ```sh
 go -C examples run ./loader
 ```
 
-</td>
+</details></td>
 </tr>
 <tr>
 <td><a href="examples/progress/main.go">Redirected progress output</a></td>
-<td>
+<td><details><summary>go -C examples run ./progress</summary>
 
 ```sh
 go -C examples run ./progress
 ```
 
-</td>
+</details></td>
 </tr>
 <tr>
 <td><a href="examples/status/main.go">Status badges</a></td>
-<td>
+<td><details><summary>go -C examples run ./status</summary>
 
 ```sh
 go -C examples run ./status
 ```
 
-</td>
+</details></td>
 </tr>
 <tr>
 <td><a href="examples/prompts/main.go">Scripted prompts</a></td>
-<td>
+<td><details><summary>go -C examples run ./prompts</summary>
 
 ```sh
 go -C examples run ./prompts
 ```
 
-</td>
+</details></td>
 </tr>
 <tr>
 <td><a href="examples/workers/main.go">Worker count validation</a></td>
-<td>
+<td><details><summary>go -C examples run ./workers</summary>
 
 ```sh
 go -C examples run ./workers
 ```
 
-</td>
+</details></td>
 </tr>
 <tr>
 <td><a href="examples/deploy/main.go">Deployment lifecycle</a></td>
-<td>
+<td><details><summary>go -C examples run ./deploy</summary>
 
 ```sh
 go -C examples run ./deploy
 ```
 
-</td>
+</details></td>
 </tr>
 <tr>
 <td><a href="examples/validation/main.go">Configuration report</a></td>
-<td>
+<td><details><summary>go -C examples run ./validation</summary>
 
 ```sh
 go -C examples run ./validation
 ```
 
-</td>
+</details></td>
 </tr>
 <tr>
 <td><a href="examples/ci/main.go">Separate stdout and stderr</a></td>
-<td>
+<td><details><summary>go -C examples run ./ci</summary>
 
 ```sh
 go -C examples run ./ci
 ```
 
-</td>
+</details></td>
 </tr>
 </tbody>
 </table>
