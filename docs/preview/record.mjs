@@ -35,17 +35,19 @@ function options(args) {
       !(speed >= 0.5 && speed <= 4)) throw Error(help)
   const dirs = before === undefined && after === undefined ? [process.cwd()] : [before, after]
   if (!dirs.every(dir => dir && statSync(dir).isDirectory())) throw Error(help)
-  if (dirs.length === 2 && realpathSync(before) === realpathSync(after)) {
+  // node-pty also exports cwd as PWD. Resolve relative paths before spawning.
+  const roots = dirs.map(dir => realpathSync(dir))
+  if (roots.length === 2 && roots[0] === roots[1]) {
     throw Error('Choose distinct before and after directories.')
   }
-  return { file: resolve(file), dirs, theme, cols, speed, command: args.slice(split + 1) }
+  return { file: resolve(file), dirs: roots, theme, cols, speed, command: args.slice(split + 1) }
 }
 
 async function capture(cwd, { command, cols, speed }) {
   const [bin, ...args] = command
   const child = spawn(bin, args, {
     cwd, cols, rows: 24, name: 'xterm-256color',
-    env: { ...process.env, TERM: 'xterm-256color', COLUMNS: String(cols), LINES: '24', PWD: cwd },
+    env: { ...process.env, TERM: 'xterm-256color', COLUMNS: String(cols), LINES: '24' },
   })
   const frames = []
   const start = performance.now()

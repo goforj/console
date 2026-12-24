@@ -24,6 +24,7 @@ test('records two real terminals once each and preserves command arguments', t =
   for (const name of ['before', 'after']) {
     mkdirSync(join(cwd, name))
     writeFileSync(join(cwd, name, 'demo.cjs'), [
+      'if (process.env.PWD !== process.cwd()) process.exit(3)',
       'if (!process.stdout.isTTY || process.stdout.columns !== 40) process.exit(1)',
       'require("fs").appendFileSync("runs", JSON.stringify(process.argv.slice(2)))',
       'console.log("' + name + '")',

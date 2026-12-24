@@ -32,8 +32,10 @@ export async function prepareTerminal(page, mode) {
 }
 
 export function encodeGIF(pattern, count, output) {
-  execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-framerate', String(fps),
-    '-i', pattern, '-frames:v', String(count),
-    '-filter_complex', 'split[a][b];[a]palettegen[p];[b][p]paletteuse=dither=none',
-    '-loop', '0', '-final_delay', '200', output])
+  // Generate the palette first so FFmpeg need not buffer the entire decoded recording.
+  const input = ['-loglevel', 'error', '-y', '-framerate', String(fps), '-i', pattern]
+  const palette = pattern.replace('%d.png', 'palette.png')
+  execFileSync('ffmpeg', [...input, '-vf', 'palettegen', '-frames:v', '1', palette])
+  execFileSync('ffmpeg', [...input, '-i', palette, '-frames:v', String(count),
+    '-filter_complex', 'paletteuse=dither=none', '-loop', '0', '-final_delay', '200', output])
 }
