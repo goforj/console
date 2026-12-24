@@ -1,19 +1,26 @@
 # Record terminal previews
 
-Run these commands from the repository root on macOS or Linux. Install Go, Node.js 22, Chrome and FFmpeg first. The capture tools live in this private npm package. The library and its Go examples do not depend on them.
+## Install the recorder
+
+On macOS or Linux, install Node.js 22 or later, Google Chrome and FFmpeg. Linux also needs Python 3, Make and a C++ compiler for `node-pty`.
+
+Download the `forj-record` artifact from the [recorder workflow](https://github.com/goforj/console/actions/workflows/recorder.yml) on `main`. Extract the ZIP and run these commands in the directory that contains the package.
 
 ```sh
-npm --prefix docs/preview ci
+npm install -g ./goforj-terminal-recorder-0.1.0.tgz
+forj-record --help
 ```
+
+The installed command runs from any directory. To record without installing it globally, use `npm install --prefix ./tools ./goforj-terminal-recorder-0.1.0.tgz` and run `./tools/node_modules/.bin/forj-record`.
 
 ## Record a command
 
-Save the path to the recorder from the Console repository root. You can then run it from any checkout. The file extension selects a looping GIF or a PNG of the final screen.
+Choose a looping GIF or a PNG of the final screen with the file extension. Try the first command in any Go project. The other two commands use the examples in the Console repository.
 
 ```sh
-record="$PWD/docs/preview/record.mjs"
-"$record" --cols 56 release.gif -- go -C examples run ./release
-"$record" --cols 48 --theme light status.png -- go -C examples run ./status
+forj-record version.png -- go version
+forj-record --cols 56 release.gif -- go -C examples run ./release
+forj-record --cols 48 --theme light status.png -- go -C examples run ./status
 ```
 
 Open `release.gif` to see the spinner, build steps and upload progress. The recorder keeps the tallest frame visible and holds the final result for two seconds. Use `--speed 0.5` to slow playback or `--speed 2` to double it.
@@ -25,12 +32,20 @@ Choose a command that finishes within 30 seconds without input. It runs with you
 Run the same command in two directories to get a single GIF with labeled panels. For example, from the Console repository root, compare the layout example in a sibling checkout named `console-main` with your working tree.
 
 ```sh
-"$record" --before ../console-main --after . --cols 52 layout.gif -- go -C examples run ./layout
+forj-record --before ../console-main --after . --cols 52 layout.gif -- go -C examples run ./layout
 ```
 
 The recorder runs the command once in each directory, starting with `--before`. Both panels replay from the same starting time. To compare local binaries, use a relative path such as `./bin/forj` in both checkouts. A command on your `PATH` can select the same installed binary twice. For commands that change data, configure a separate disposable database in each directory.
 
-Run `"$record" --help` for available options. Run `npm --prefix docs/preview test` to check the recorder.
+## Build from source
+
+Run these commands at the Console repository root to test and package the recorder. The archive contains the CLI and renderer. npm installs their dependencies when you install the archive.
+
+```sh
+npm --prefix docs/preview ci
+npm --prefix docs/preview test
+npm pack ./docs/preview
+```
 
 ## Refresh the Console gallery
 

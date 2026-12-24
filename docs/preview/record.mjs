@@ -9,7 +9,7 @@ import { chromium } from 'playwright-core'
 import { encodeGIF, fps, prepareTerminal, themes } from './terminal.mjs'
 
 const help = [
-  'Usage: record.mjs [options] output.gif|output.png -- command [args...]',
+  'Usage: forj-record [options] output.gif|output.png -- command [args...]',
   '  --before DIR --after DIR   Run the same command once in each directory',
   '  --cols N                   Terminal width, 16 to 160 (default 80)',
   '  --theme dark|light         Default dark',

@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-const cli = fileURLToPath(new URL('record.mjs', import.meta.url))
+const cli = process.env.RECORDER_CLI || fileURLToPath(new URL('record.mjs', import.meta.url))
 
 test('rejects invalid requests before running a command', () => {
   for (const args of [[], ['bad.jpg'], ['--before', '.', 'a.gif'], ['--after', '.', 'a.gif'],

@@ -1,0 +1,45 @@
+name: Terminal recorder
+
+on:
+  pull_request:
+    paths:
+      - 'docs/preview/**'
+      - '.github/workflows/recorder.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'docs/preview/**'
+      - '.github/workflows/recorder.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Install FFmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg
+      - name: Test the installed command outside the checkout
+        run: |
+          npm ci --prefix docs/preview
+          npm pack ./docs/preview
+          npm install --prefix "$RUNNER_TEMP/tools" ./goforj-terminal-recorder-*.tgz
+          export RECORDER_CLI="$RUNNER_TEMP/tools/node_modules/.bin/forj-record"
+          cd "$RUNNER_TEMP"
+          "$RECORDER_CLI" --help
+          node --test "$GITHUB_WORKSPACE/docs/preview/record.test.mjs"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: forj-record
+          path: goforj-terminal-recorder-*.tgz
+          if-no-files-found: error

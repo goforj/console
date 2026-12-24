@@ -1,9 +1,10 @@
 import { execFileSync } from 'node:child_process'
 import { chmodSync, existsSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const root = fileURLToPath(new URL('.', import.meta.url))
+// npm can hoist dependencies outside the recorder's installation directory.
+const asset = specifier => fileURLToPath(import.meta.resolve(specifier))
+
 export const themes = {
   dark: {
     background: '#101822', foreground: '#e2ebf5', brightBlack: '#879db7',
@@ -15,20 +16,20 @@ export const themes = {
   },
 }
 // The npm archive ships the macOS PTY helper without its executable bit.
-const helper = join(root, `node_modules/node-pty/prebuilds/darwin-${process.arch}/spawn-helper`)
+const helper = asset(`node-pty/prebuilds/darwin-${process.arch}/spawn-helper`)
 if (process.platform === 'darwin' && existsSync(helper)) chmodSync(helper, 0o755)
 
 export const fps = 10
 
 export async function prepareTerminal(page, mode) {
-  const font = readFileSync(join(root, 'node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-500-normal.woff2'))
-  await page.addStyleTag({ path: join(root, 'node_modules/@xterm/xterm/css/xterm.css') })
+  const font = readFileSync(asset('@fontsource/jetbrains-mono/files/jetbrains-mono-latin-500-normal.woff2'))
+  await page.addStyleTag({ path: asset('@xterm/xterm/css/xterm.css') })
   await page.addStyleTag({ content: `
     @font-face { font-family: JetBrains; src:url(data:font/woff2;base64,${font.toString('base64')}) }
     body { margin:0; background:${themes[mode].background} }
     .xterm-cursor, .xterm-scroll-area, .xterm .xterm-scrollable-element > .scrollbar { visibility:hidden }
   ` })
-  await page.addScriptTag({ path: join(root, 'node_modules/@xterm/xterm/lib/xterm.js') })
+  await page.addScriptTag({ path: asset('@xterm/xterm/lib/xterm.js') })
 }
 
 export function encodeGIF(pattern, count, output) {
