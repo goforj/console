@@ -2,7 +2,8 @@
   "name": "console-terminal-previews",
   "private": true,
   "scripts": {
-    "capture": "node capture.mjs"
+    "capture": "node capture.mjs",
+    "test": "node --test record.test.mjs"
   },
   "dependencies": {
     "@fontsource/jetbrains-mono": "5.3.1",
