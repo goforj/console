@@ -1,6 +1,22 @@
 {
-  "name": "console-terminal-previews",
+  "name": "@goforj/terminal-recorder",
+  "version": "0.1.0",
   "private": true,
+  "license": "MIT",
+  "bin": {
+    "forj-record": "record.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "os": [
+    "darwin",
+    "linux"
+  ],
+  "files": [
+    "record.mjs",
+    "terminal.mjs"
+  ],
   "scripts": {
     "capture": "node capture.mjs",
     "test": "node --test record.test.mjs"
