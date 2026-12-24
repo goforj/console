@@ -4,6 +4,37 @@ Run these commands from the repository root on macOS or Linux. Install Go, Node.
 
 ```sh
 npm --prefix docs/preview ci
+```
+
+## Record a command
+
+Save the path to the recorder from the Console repository root. You can then run it from any checkout. The file extension selects a looping GIF or a PNG of the final screen.
+
+```sh
+record="$PWD/docs/preview/record.mjs"
+"$record" --cols 56 release.gif -- go -C examples run ./release
+"$record" --cols 48 --theme light status.png -- go -C examples run ./status
+```
+
+Open `release.gif` to see the spinner, build steps and upload progress. The recorder keeps the tallest frame visible and holds the final result for two seconds. Use `--speed 0.5` to slow playback or `--speed 2` to double it.
+
+Choose a command that finishes within 30 seconds without input. It runs with your environment in a 24-row terminal. The image includes the command, arguments and terminal output. Use sample data and check the recording for secrets before you share it.
+
+## Compare two checkouts
+
+Run the same command in two directories to get a single GIF with labeled panels. For example, from the Console repository root, compare the layout example in a sibling checkout named `console-main` with your working tree.
+
+```sh
+"$record" --before ../console-main --after . --cols 52 layout.gif -- go -C examples run ./layout
+```
+
+The recorder runs the command once in each directory, starting with `--before`. Both panels replay from the same starting time. To compare local binaries, use a relative path such as `./bin/forj` in both checkouts. A command on your `PATH` can select the same installed binary twice. For commands that change data, configure a separate disposable database in each directory.
+
+Run `"$record" --help` for available options. Run `npm --prefix docs/preview test` to check the recorder.
+
+## Refresh the Console gallery
+
+```sh
 npm --prefix docs/preview run capture
 ```
 

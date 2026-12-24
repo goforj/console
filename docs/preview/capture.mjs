@@ -1,30 +1,16 @@
 // Record real PTY streams once, then replay the same bytes in both terminal themes.
 import { execFileSync } from 'node:child_process'
 import { spawn } from 'node-pty'
-import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { inlineAnswers, inlineScenes, inlineSource } from './inline.mjs'
+import { encodeGIF, fps, prepareTerminal, themes } from './terminal.mjs'
 import { chromium } from 'playwright-core'
 
 process.chdir(fileURLToPath(new URL('.', import.meta.url)))
-const themes = {
-  dark: {
-    background: '#101822', foreground: '#e2ebf5', brightBlack: '#879db7',
-    green: '#60dbb3', yellow: '#ffd078', cyan: '#69cffa', red: '#ff827c',
-  },
-  light: {
-    white: '#16263b', brightWhite: '#16263b', background: '#f3f6fa', foreground: '#16263b', brightBlack: '#5f7288',
-    green: '#007657', yellow: '#945600', cyan: '#006c99', red: '#aa3040',
-  },
-}
-// The npm archive ships the macOS PTY helper without its executable bit.
-const helper = `node_modules/node-pty/prebuilds/darwin-${process.arch}/spawn-helper`
-if (process.platform === 'darwin' && existsSync(helper)) chmodSync(helper, 0o755)
-
 const dir = mkdtempSync(join(tmpdir(), 'console-preview-'))
-const fps = 10
 
 // Each row sets the terminal width, cropped height and optional live interaction.
 const scenes = [
@@ -86,14 +72,7 @@ async function record(name, cols, animation) {
 
 async function render(browser, name, cols, rows, { frames, widths, animation }, mode) {
   const page = await browser.newPage({ deviceScaleFactor: 2 })
-  const font = readFileSync('node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-500-normal.woff2')
-  await page.addStyleTag({ path: 'node_modules/@xterm/xterm/css/xterm.css' })
-  await page.addStyleTag({ content: `
-    @font-face { font-family: JetBrains; src:url(data:font/woff2;base64,${font.toString('base64')}) }
-    body { margin:0; background:${themes[mode].background} }
-    .xterm-cursor, .xterm-scroll-area, .xterm .xterm-scrollable-element > .scrollbar { visibility:hidden }
-  ` })
-  await page.addScriptTag({ path: 'node_modules/@xterm/xterm/lib/xterm.js' })
+  await prepareTerminal(page, mode)
   const clip = await page.evaluate(async ({ cols, rows, theme, crop, resize }) => {
     await document.fonts.load('16px JetBrains')
     const host = document.body.appendChild(document.createElement('div'))
@@ -130,10 +109,7 @@ async function render(browser, name, cols, rows, { frames, widths, animation }, 
       await page.screenshot({ clip, path: join(dir, name + mode + i + '.png') })
     }
     // Hold the completed summary before the loop starts again.
-    execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-framerate', String(fps),
-      '-i', join(dir, name + mode + '%d.png'), '-frames:v', String(frames.length),
-      '-filter_complex', 'split[a][b];[a]palettegen[p];[b][p]paletteuse=dither=none',
-      '-loop', '0', '-final_delay', '200', path + '.gif'])
+    encodeGIF(join(dir, name + mode + '%d.png'), frames.length, path + '.gif')
   } else {
     await page.evaluate(chunk => window.draw(chunk), frames.join(''))
   }
